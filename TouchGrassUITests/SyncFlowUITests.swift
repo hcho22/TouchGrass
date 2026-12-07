@@ -98,11 +98,13 @@ final class SyncFlowUITests: XCTestCase {
         waitFor(app.buttons["camera.card.done"])
         app.buttons["camera.card.done"].tap()
         app.buttons["camera.closeButton"].tap()
+        waitFor(app.buttons["walk.finish"])
         app.buttons["walk.finish"].tap()
         waitFor(app.alerts.firstMatch)
         app.alerts.firstMatch.buttons["Finish anyway"].firstMatch.tap()
         waitFor(app.buttons["finish.home"])
         app.buttons["finish.home"].tap()
+        waitFor(app.buttons["home.start"])
 
         app.buttons["home.journal"].tap()
         let cells = app.buttons.matching(identifier: "journal.sighting")
@@ -164,6 +166,7 @@ final class SyncFlowUITests: XCTestCase {
         waitFor(app.buttons["sleepy dragon"])
         // Give sync time to send, as a Walker would before deleting the app.
         app.navigationBars.buttons.element(boundBy: 0).tap()
+        waitFor(app.buttons["home.start"])
         app.buttons["home.settings"].tap()
         let synced = app.staticTexts["Synced with iCloud"]
         waitFor(synced, timeout: 20)

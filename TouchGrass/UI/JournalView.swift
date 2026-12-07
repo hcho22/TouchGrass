@@ -97,7 +97,7 @@ struct SightingThumbnail: View {
                 }
                 let url = photos.url(for: fileName)
                 // Thumbnails are made on each device from the stored photo (`OQ-21`).
-                image = await Task.detached(priority: .userInitiated) { loadThumbnail(at: url, maxPixelSize: 400) }.value
+                image = await ThumbnailLoader.shared.thumbnail(at: url, maxPixelSize: 400)
             }
     }
 }

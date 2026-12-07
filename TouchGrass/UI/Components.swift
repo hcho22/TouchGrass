@@ -153,18 +153,26 @@ func openAppSettings() {
     UIApplication.shared.open(url)
 }
 
-/// Loads a Sighting photo scaled down for display, without decoding the full-size image.
-nonisolated func loadThumbnail(at url: URL, maxPixelSize: Int) -> UIImage? {
-    let options: [CFString: Any] = [
-        kCGImageSourceCreateThumbnailFromImageAlways: true,
-        kCGImageSourceCreateThumbnailWithTransform: true,
-        kCGImageSourceThumbnailMaxPixelSize: maxPixelSize,
-    ]
-    guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
-          let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
-        return nil
+/// Loads Sighting photos scaled down for display, off the main thread and one photo at a time.
+///
+/// Each decode keeps a CPU core busy, and the Journal asks for one per visible cell at once. Running them all
+/// together can occupy every core of a small device and starve the rest of the app, so they take turns here.
+actor ThumbnailLoader {
+    static let shared = ThumbnailLoader()
+
+    /// The photo at `url` no larger than `maxPixelSize` on its long side, without decoding the full-size image.
+    func thumbnail(at url: URL, maxPixelSize: Int) -> UIImage? {
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixelSize,
+        ]
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
+            return nil
+        }
+        return UIImage(cgImage: image)
     }
-    return UIImage(cgImage: image)
 }
 
 /// A number with a label under it, on a card.

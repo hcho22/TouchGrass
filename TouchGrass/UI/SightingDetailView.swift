@@ -85,7 +85,7 @@ struct SightingDetailView: View {
             .task(id: sighting.photoFileName) {
                 guard !sighting.photoFileName.isEmpty else { return }
                 let url = controller.photos.url(for: sighting.photoFileName)
-                image = await Task.detached(priority: .userInitiated) { loadThumbnail(at: url, maxPixelSize: 1600) }.value
+                image = await ThumbnailLoader.shared.thumbnail(at: url, maxPixelSize: 1600)
             }
     }
 

@@ -262,7 +262,7 @@ private struct SightingCard: View {
         }
         .task {
             let url = photoURL
-            image = await Task.detached { loadThumbnail(at: url, maxPixelSize: 1200) }.value
+            image = await ThumbnailLoader.shared.thumbnail(at: url, maxPixelSize: 1200)
         }
         .confirmationDialog(L10n.Camera.deleteTitle, isPresented: $isConfirmingDelete, titleVisibility: .visible) {
             Button(L10n.Camera.deleteConfirm, role: .destructive, action: delete)

@@ -2,6 +2,7 @@
 
 An iPhone app that gets people who sit all day to take one real Walk of at least 10 minutes every day, proven with a Sighting taken along the way.
 The product is defined in [docs/prd/v1.md](docs/prd/v1.md), its language in [GLOSSARY.md](GLOSSARY.md), and its lasting decisions in [docs/adr](docs/adr).
+Every screen and on-screen feature has one name in [FEATURE_MAP.md](FEATURE_MAP.md).
 
 This is milestone M1, "A real Walk on a real iPhone": start a Walk, count walking minutes from the phone's motion records while it is locked, end itself after about 5 minutes without walking, take Sightings with the in-app camera, and finish with an outcome, all stored on the device only.
 

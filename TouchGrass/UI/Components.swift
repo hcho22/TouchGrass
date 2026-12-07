@@ -166,3 +166,28 @@ nonisolated func loadThumbnail(at url: URL, maxPixelSize: Int) -> UIImage? {
     }
     return UIImage(cgImage: image)
 }
+
+/// A number with a label under it, on a card.
+struct StatTile: View {
+    let label: String
+    let value: Int
+    let identifier: String
+
+    var body: some View {
+        VStack(spacing: 4) {
+            Text(value, format: .number)
+                .font(.system(.title, design: .rounded, weight: .bold))
+                .monospacedDigit()
+            Text(label)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 16)
+        .padding(.horizontal, 8)
+        .background(Theme.cardBackground, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier(identifier)
+    }
+}

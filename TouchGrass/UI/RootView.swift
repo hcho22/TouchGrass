@@ -1,15 +1,21 @@
 import SwiftUI
 
-/// Chooses between Home, the Walk in progress, and the finish screen, and passes scene changes to the Walk.
+/// Chooses between the first-launch restore check, Home, the Walk in progress, and the finish screen, and
+/// passes scene changes to the Walk and to sync.
 struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     let controller: WalkController
+    let sync: SyncCoordinator
+    let firstLaunch: FirstLaunch
     let makeCamera: () -> SightingCamera
     @State private var isWalkScreenShown = true
 
     var body: some View {
         ZStack {
-            if let finished = controller.finishedWalk {
+            if firstLaunch.phase != .done {
+                FirstLaunchView(firstLaunch: firstLaunch, store: controller.store)
+                    .transition(.opacity)
+            } else if let finished = controller.finishedWalk {
                 FinishView(finished: finished) {
                     controller.acknowledgeFinish()
                 }
@@ -20,7 +26,7 @@ struct RootView: View {
                 }
                 .transition(.move(edge: .bottom))
             } else {
-                HomeView(controller: controller) {
+                HomeView(controller: controller, sync: sync) {
                     isWalkScreenShown = true
                 }
                 .transition(.opacity)
@@ -31,15 +37,26 @@ struct RootView: View {
             switch phase {
             case .active:
                 Task { await controller.sceneDidBecomeActive() }
+                if firstLaunch.phase == .done {
+                    Task { await sync.sceneDidBecomeActive() }
+                }
             case .background:
                 controller.sceneDidLeaveForeground()
+                sync.sceneDidLeaveForeground()
             default:
                 break
             }
         }
+        .task {
+            // The restore check runs before anything else syncs, then normal syncing takes over (`ONB-06`).
+            guard firstLaunch.phase == .checking else { return }
+            await firstLaunch.run(sync)
+            await sync.sceneDidBecomeActive()
+        }
     }
 
     private var screenKey: Int {
+        if firstLaunch.phase != .done { return 3 }
         if controller.finishedWalk != nil { return 2 }
         return controller.activeWalk != nil && isWalkScreenShown ? 1 : 0
     }

@@ -1,0 +1,326 @@
+import Foundation
+import Observation
+
+/// Keeps the on-device store and the Walker's private iCloud in step (M2-T2 to M2-T5, M2-T7).
+///
+/// The store stays the source of truth: every feature works on it with or without iCloud (`OFF-01`, `OFF-03`).
+/// Local changes reach iCloud through the store's outbox, and changes from other devices are merged into the store
+/// by `MergeRules`, so the Walker never resolves a conflict (`SYNC-01`). Derived values such as Walked days are
+/// always computed from the merged records, so every device shows the same ones once synced (`SYNC-07`).
+@Observable
+final class SyncCoordinator: CloudTransportDelegate {
+    @ObservationIgnored let store: WalkStore
+    @ObservationIgnored let photos: SightingPhotoStore
+    @ObservationIgnored let transport: CloudTransport?
+    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let now: () -> Date
+    /// How soon after a local change it is sent; `nil` leaves sending to explicit calls, as tests do.
+    @ObservationIgnored private let sendDelay: Duration?
+    /// How often iCloud is checked for other devices' changes while the app is in the foreground.
+    @ObservationIgnored private let foregroundFetchInterval: Duration
+
+    private(set) var status: SyncStatus
+    /// The one-time Home notice that sync stopped working (`OFF-03`).
+    private(set) var isNoticeShown = false
+    private(set) var account: CloudAccountStatus?
+    private(set) var pendingCount = 0
+
+    @ObservationIgnored private var quotaExceeded = false
+    @ObservationIgnored private var networkUnavailable = false
+    @ObservationIgnored private var activeOperations = 0
+    @ObservationIgnored private var sentChangeCounts: [CloudRecordID: Int] = [:]
+    @ObservationIgnored private var hasStarted = false
+    @ObservationIgnored private var sendTask: Task<Void, Never>?
+    @ObservationIgnored private var foregroundTask: Task<Void, Never>?
+
+    static let noticeSeenKey = "TGSyncNoticeSeen"
+    static let lastSyncedKey = "TGLastSyncedAt"
+
+    init(
+        store: WalkStore,
+        photos: SightingPhotoStore,
+        transport: CloudTransport?,
+        defaults: UserDefaults = .standard,
+        now: @escaping () -> Date = { Date() },
+        sendDelay: Duration? = .seconds(2),
+        foregroundFetchInterval: Duration = .seconds(60)
+    ) {
+        self.store = store
+        self.photos = photos
+        self.transport = transport
+        self.defaults = defaults
+        self.now = now
+        self.sendDelay = sendDelay
+        self.foregroundFetchInterval = foregroundFetchInterval
+        self.status = transport == nil ? .notConfigured : .checking
+        transport?.delegate = self
+    }
+
+    var lastSyncedAt: Date? { defaults.object(forKey: Self.lastSyncedKey) as? Date }
+
+    // MARK: Lifecycle
+
+    /// Hands every pending change to the transport and lets it start. Safe to call more than once.
+    func start() {
+        guard let transport, !hasStarted else { return }
+        hasStarted = true
+        store.outboxObserver = { [weak self] added, removed in
+            self?.outboxChanged(added: added, removed: removed)
+        }
+        // Walks recorded before sync existed, such as M1's, go up once.
+        try? store.queueRecordsNeverSent()
+        transport.addPending((try? store.pendingChanges()) ?? [])
+        refreshPendingCount()
+        transport.start()
+    }
+
+    /// Checks the account and syncs, then keeps checking for other devices' changes while in the foreground.
+    func sceneDidBecomeActive() async {
+        guard transport != nil else { return }
+        start()
+        foregroundTask?.cancel()
+        let interval = foregroundFetchInterval
+        foregroundTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: interval)
+                guard !Task.isCancelled else { return }
+                await self?.syncNow()
+            }
+        }
+        await syncNow()
+    }
+
+    func sceneDidLeaveForeground() {
+        foregroundTask?.cancel()
+        foregroundTask = nil
+    }
+
+    /// Fetches other devices' changes, then sends this device's (`SYNC-01`, `OFF-02`).
+    func syncNow() async {
+        guard let transport else { return }
+        start()
+        await refreshAccountStatus()
+        guard account == .available else { return }
+        await perform {
+            try await transport.fetchChanges()
+            try await transport.sendChanges()
+        }
+    }
+
+    func sendNow() async {
+        guard let transport, account == .available else { return }
+        await perform { try await transport.sendChanges() }
+    }
+
+    func refreshAccountStatus() async {
+        guard let transport else { return }
+        let status = await transport.accountStatus()
+        if account != status, status == .available { quotaExceeded = false }
+        account = status
+        updateStatus()
+    }
+
+    private func perform(_ operation: () async throws -> Void) async {
+        activeOperations += 1
+        updateStatus()
+        defer {
+            activeOperations -= 1
+            updateStatus()
+        }
+        do {
+            try await operation()
+            networkUnavailable = false
+            defaults.set(now(), forKey: Self.lastSyncedKey)
+        } catch CloudTransportError.networkUnavailable {
+            networkUnavailable = true
+        } catch CloudTransportError.quotaExceeded {
+            quotaExceeded = true
+        } catch CloudTransportError.notAuthenticated {
+            await refreshAccountStatus()
+        } catch {
+            // Anything else is temporary: the changes stay in the outbox and go out on the next try.
+            networkUnavailable = true
+        }
+    }
+
+    // MARK: First launch
+
+    /// Looks for the Walker's existing Touch Grass data in iCloud for at most `timeout` (`ONB-06`).
+    ///
+    /// The fetch keeps going after the answer, so a restore that takes longer still completes.
+    func checkForExistingData(timeout: Duration = .seconds(10)) async -> RestoreCheck {
+        guard let transport else { return .couldNotCheck }
+        start()
+        let clock = ContinuousClock()
+        let deadline = clock.now + timeout
+        let account = await withDeadline(deadline) { await transport.accountStatus() }
+        guard let account else { return .timedOut }
+        self.account = account
+        updateStatus()
+        guard account == .available else { return .couldNotCheck }
+
+        // The fetch runs on after the answer, so a large Journal keeps arriving in the background.
+        let progress = FetchProgress()
+        Task { [weak self] in
+            await self?.perform { try await transport.fetchChanges() }
+            progress.succeeded = self?.networkUnavailable != true
+            progress.isFinished = true
+        }
+        // Answer as soon as anything arrives (`ONB-06`).
+        while clock.now < deadline {
+            if (try? store.isEmpty()) == false { return .found }
+            if progress.isFinished { return progress.succeeded ? .nothingFound : .couldNotCheck }
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+        return (try? store.isEmpty()) == false ? .found : .timedOut
+    }
+
+    private final class FetchProgress {
+        var isFinished = false
+        var succeeded = false
+    }
+
+    private func withDeadline<T: Sendable>(_ deadline: ContinuousClock.Instant, _ work: @escaping @MainActor () async -> T) async -> T? {
+        await withTaskGroup(of: T?.self) { group in
+            group.addTask { await work() }
+            group.addTask {
+                try? await Task.sleep(until: deadline, clock: .continuous)
+                return nil
+            }
+            let first = await group.next() ?? nil
+            group.cancelAll()
+            return first
+        }
+    }
+
+    // MARK: Notice
+
+    func dismissNotice() {
+        isNoticeShown = false
+        defaults.set(true, forKey: Self.noticeSeenKey)
+    }
+
+    // MARK: Status
+
+    private func updateStatus() {
+        status = computeStatus()
+        if status.unavailableReason != nil, !defaults.bool(forKey: Self.noticeSeenKey) {
+            isNoticeShown = true
+        }
+    }
+
+    private func computeStatus() -> SyncStatus {
+        guard transport != nil else { return .notConfigured }
+        switch account {
+        case nil: return .checking
+        case .noAccount: return .unavailable(.noAccount)
+        case .restricted: return .unavailable(.restricted)
+        case .temporarilyUnavailable: return .unavailable(.temporarilyUnavailable)
+        case .couldNotDetermine: return .waitingForNetwork
+        case .available: break
+        }
+        if quotaExceeded { return .unavailable(.storageFull) }
+        if activeOperations > 0 { return .syncing }
+        if networkUnavailable { return .waitingForNetwork }
+        if pendingCount > 0 { return .syncing }
+        return .upToDate(lastSynced: lastSyncedAt)
+    }
+
+    private func refreshPendingCount() {
+        pendingCount = (try? store.pendingChanges().count) ?? 0
+        updateStatus()
+    }
+
+    // MARK: Outbox
+
+    private func outboxChanged(added: [PendingChange], removed: [PendingChange]) {
+        let addedSet = Set(added)
+        transport?.removePending(removed.filter { !addedSet.contains($0) })
+        transport?.addPending(added)
+        refreshPendingCount()
+        guard !added.isEmpty, let sendDelay else { return }
+        sendTask?.cancel()
+        sendTask = Task { [weak self] in
+            try? await Task.sleep(for: sendDelay)
+            guard !Task.isCancelled else { return }
+            await self?.sendNow()
+        }
+    }
+
+    // MARK: CloudTransportDelegate
+
+    func cloudRecordToSend(_ id: CloudRecordID) -> CloudRecord? {
+        guard let state = store.recordState(id), state.needsSave,
+              let record = try? store.cloudRecord(for: id, photos: photos) else {
+            dropPendingSave(id)
+            return nil
+        }
+        sentChangeCounts[id] = state.changeCount
+        return record
+    }
+
+    private func dropPendingSave(_ id: CloudRecordID) {
+        guard let state = store.recordState(id), state.needsSave else { return }
+        state.needsSave = false
+        store.noteOutboxRemoval(.save(id))
+        try? store.commit()
+    }
+
+    func cloudTransport(didSave records: [CloudRecord]) {
+        try? store.didSave(records, sentChangeCounts: sentChangeCounts)
+        for record in records { sentChangeCounts[record.id] = nil }
+        quotaExceeded = false
+        refreshPendingCount()
+    }
+
+    func cloudTransport(didDelete ids: [CloudRecordID]) {
+        try? store.didDelete(ids)
+        refreshPendingCount()
+    }
+
+    func cloudTransport(didFailToSave failures: [(CloudRecordID, CloudSaveFailure)]) {
+        for (id, failure) in failures {
+            sentChangeCounts[id] = nil
+            switch failure {
+            case .conflict(let server):
+                try? store.resolveConflict(with: server, photos: photos)
+            case .deletedOnServer:
+                // Another device deleted it: the deletion wins over this device's edit (`SYNC-03`).
+                try? store.applyDeletions([id], photos: photos)
+            case .quotaExceeded:
+                quotaExceeded = true
+            case .notAuthenticated:
+                Task { await refreshAccountStatus() }
+            case .temporary:
+                break
+            }
+        }
+        refreshPendingCount()
+    }
+
+    func cloudTransport(didFailToDelete ids: [CloudRecordID]) {
+        refreshPendingCount()
+    }
+
+    func cloudTransport(didFetch modifications: [CloudRecord], deletions: [CloudRecordID]) {
+        _ = try? store.applyFetched(modifications, photos: photos)
+        if !deletions.isEmpty { try? store.applyDeletions(deletions, photos: photos) }
+        refreshPendingCount()
+    }
+
+    func cloudTransport(didReset reset: CloudZoneReset) {
+        switch reset {
+        case .zoneDeleted, .accountChanged:
+            // The device's data is never deleted by a reset: it is uploaded again (`REL-02`).
+            sentChangeCounts = [:]
+            try? store.requeueEverything()
+        case .signedOut:
+            Task { await refreshAccountStatus() }
+        }
+        refreshPendingCount()
+    }
+
+    func cloudTransportAccountMayHaveChanged() {
+        Task { await refreshAccountStatus() }
+    }
+}

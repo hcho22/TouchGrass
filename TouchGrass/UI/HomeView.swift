@@ -1,26 +1,71 @@
 import SwiftUI
 
-/// Home, in its M1 form: Start, or the way back to the Walk in progress.
+/// The screens Home leads to.
+enum AppRoute: Hashable {
+    case journal
+    case settings
+    case sighting(UUID)
+}
+
+/// Home: Start, or the way back to the Walk in progress, with links to the Journal and Settings.
 ///
 /// The Plant, the Streak, and the day's status arrive with later milestones (section 7.2).
 struct HomeView: View {
     let controller: WalkController
+    let sync: SyncCoordinator
     let openWalk: () -> Void
 
+    @State private var path: [AppRoute] = []
     @State private var startSheet: StartSheet?
     @State private var isFieldLogShown = false
     @ScaledMetric(relativeTo: .largeTitle) private var heroSize: CGFloat = 140
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ActionScreen {
-                hero
-                    .frame(maxHeight: .infinity)
+                VStack(spacing: 0) {
+                    if sync.isNoticeShown {
+                        syncNotice
+                            .padding(.horizontal, 20)
+                            .padding(.top, 8)
+                            .transition(.opacity)
+                    }
+                    hero
+                        .frame(maxHeight: .infinity)
+                }
             } actions: {
                 bottomAction
             }
+            .animation(.smooth(duration: 0.25), value: sync.isNoticeShown)
+            .navigationDestination(for: AppRoute.self) { route in
+                switch route {
+                case .journal:
+                    JournalView(controller: controller) {
+                        path = []
+                        tapStart()
+                    }
+                case .settings:
+                    SettingsView(sync: sync)
+                case .sighting(let id):
+                    SightingDetailView(controller: controller, sightingID: id)
+                }
+            }
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    NavigationLink(value: AppRoute.journal) {
+                        Image(systemName: "book.pages")
+                    }
+                    .accessibilityLabel(L10n.Home.journal)
+                    .accessibilityIdentifier("home.journal")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink(value: AppRoute.settings) {
+                        Image(systemName: "gearshape")
+                    }
+                    .accessibilityLabel(L10n.Home.settings)
+                    .accessibilityIdentifier("home.settings")
+                }
                 #if DEBUG
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -40,9 +85,48 @@ struct HomeView: View {
         }
         #if DEBUG
         .sheet(isPresented: $isFieldLogShown) {
-            FieldLogView(controller: controller)
+            FieldLogView(controller: controller, sync: sync)
         }
         #endif
+    }
+
+    /// The one-time notice that sync stopped working; the data stays on this phone (`OFF-03`).
+    private var syncNotice: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label {
+                Text(L10n.Home.syncNoticeTitle)
+                    .font(.headline)
+            } icon: {
+                Image(systemName: "exclamationmark.icloud")
+                    .foregroundStyle(.orange)
+            }
+            Text(L10n.Home.syncNoticeBody)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) { noticeButtons }
+                VStack(spacing: 10) { noticeButtons }
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.cardBackground, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("home.syncNotice")
+    }
+
+    @ViewBuilder
+    private var noticeButtons: some View {
+        Button(L10n.Home.syncNoticeDetails) {
+            sync.dismissNotice()
+            path = [.settings]
+        }
+        .buttonStyle(SecondaryButtonStyle())
+        .accessibilityIdentifier("home.syncNotice.details")
+        Button(L10n.Home.syncNoticeDismiss) { sync.dismissNotice() }
+            .buttonStyle(SecondaryButtonStyle())
+            .accessibilityIdentifier("home.syncNotice.dismiss")
     }
 
     private var hero: some View {

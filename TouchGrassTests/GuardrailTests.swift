@@ -36,6 +36,13 @@ struct GuardrailTests {
         #expect((info["NSMotionUsageDescription"] as? String)?.contains("walking minutes") == true)
     }
 
+    /// The default build carries no iCloud entitlement, so it must never create a CloudKit container, which would
+    /// stop the app (`Config/iCloud.xcconfig` turns sync on).
+    @Test func theDefaultBuildDoesNotTouchICloud() {
+        #expect(info["TGCloudKitContainer"] as? String == "")
+        #expect(CloudSyncConfiguration.containerIdentifier == nil)
+    }
+
     @Test func iPhoneOnly() {
         #expect(info["UIDeviceFamily"] as? [Int] == [1])
         #expect(info["MinimumOSVersion"] as? String == "26.0") // PLAT-02

@@ -37,6 +37,18 @@ nonisolated struct SightingPhotoStore: Sendable {
         try FileManager.default.removeItem(at: url)
     }
 
+    /// The file already stored for a Sighting, such as a photo that arrived from iCloud before its Sighting.
+    /// Photo files are named after their Sighting.
+    func existingFileName(forSighting id: UUID) -> String? {
+        let prefix = id.uuidString + "."
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
+        return names.first { $0.hasPrefix(prefix) }
+    }
+
+    func delete(sightingID id: UUID) throws {
+        if let fileName = existingFileName(forSighting: id) { try delete(fileName: fileName) }
+    }
+
     func removeAll() throws {
         guard FileManager.default.fileExists(atPath: directory.path) else { return }
         try FileManager.default.removeItem(at: directory)

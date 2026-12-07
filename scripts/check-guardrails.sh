@@ -4,6 +4,7 @@
 #   PLAT-03  no Apple Health or Apple Watch framework linked
 #   PLAT-05  nothing linked from outside the OS (no third-party SDK)
 #   BATT-01  no background modes
+#   DATA-01  entitlements limited to CloudKit in the private database (no iCloud Drive, no key-value store)
 # The unit test GuardrailTests checks the same things inside the Debug test host; this script covers any
 # build, including Release and archives.
 #
@@ -27,6 +28,26 @@ if echo "$keys" | grep -q '^NSLocation'; then
 fi
 if echo "$keys" | grep -qx 'UIBackgroundModes'; then
   fail "Info.plist declares background modes"
+fi
+
+# Entitlements: only signing basics and CloudKit. An unsigned or simulator build may have none, which passes.
+entitlement_problems=$(codesign -d --entitlements :- "$app" 2>/dev/null | python3 -c '
+import plistlib, sys
+data = sys.stdin.buffer.read()
+entitlements = plistlib.loads(data) if data.strip() else {}
+allowed = {
+    "application-identifier", "com.apple.developer.team-identifier", "get-task-allow", "keychain-access-groups",
+    "beta-reports-active", "aps-environment", "com.apple.developer.icloud-container-identifiers",
+    "com.apple.developer.icloud-container-environment", "com.apple.developer.icloud-services",
+}
+for key in sorted(set(entitlements) - allowed):
+    print("unexpected entitlement " + key)
+services = entitlements.get("com.apple.developer.icloud-services", [])
+if services not in ([], ["CloudKit"]):
+    print("iCloud services other than CloudKit: " + ", ".join(services))
+' || echo "could not read entitlements")
+if [ -n "$entitlement_problems" ]; then
+  while IFS= read -r problem; do fail "$problem"; done <<< "$entitlement_problems"
 fi
 
 binaries=("$app/TouchGrass")

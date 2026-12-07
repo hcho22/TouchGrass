@@ -80,9 +80,9 @@ final class WalkStore {
         if !added.isEmpty || !removed.isEmpty { outboxObserver?(added, removed) }
     }
 
-    /// Inserts a new record, owned by the current account.
-    func insert(_ record: some AccountOwned) {
-        record.account = account
+    /// Inserts a new record, owned by `owner`, or by the current account when `nil`.
+    func insert(_ record: some AccountOwned, ownedBy owner: String? = nil) {
+        record.account = owner ?? account
         context.insert(record)
     }
 
@@ -144,7 +144,10 @@ final class WalkStore {
     }
 
     func walk(id: UUID) throws -> Walk? {
-        let account = account
+        try walk(id: id, ownedBy: account)
+    }
+
+    private func walk(id: UUID, ownedBy account: String) throws -> Walk? {
         var descriptor = FetchDescriptor<Walk>(predicate: #Predicate { $0.account == account && $0.id == id })
         descriptor.fetchLimit = 1
         return try context.fetch(descriptor).first
@@ -185,14 +188,17 @@ final class WalkStore {
 
     /// Ends a Walk and settles its outcome once (`WALK-09`), then queues it and its Sightings for iCloud.
     /// An ended Walk is never edited again, so it never conflicts (`SYNC-02`).
+    ///
+    /// Everything recorded for a Walk belongs to the Walk's account. A Walk of an account that is not signed in
+    /// stays on the device, queued for that account only.
     func end(_ walk: Walk, at endTime: Date, reason: WalkEndReason, walkingSeconds: TimeInterval, outcome: WalkOutcome) throws {
         guard walk.isInProgress else { throw WalkStoreError.walkAlreadyEnded }
         walk.endTime = endTime
         walk.endReasonRawValue = reason.rawValue
         walk.walkingSeconds = walkingSeconds
         walk.outcomeRawValue = outcome.rawValue
-        markForSave(CloudRecordID(.walk, walk.id))
-        for sighting in try sightings(forWalk: walk.id) {
+        markForSave(CloudRecordID(.walk, walk.id), ownedBy: walk.account)
+        for sighting in try sightings(forWalk: walk.id, ownedBy: walk.account) {
             markSightingForSave(sighting, withPhoto: true)
         }
         try commit()
@@ -201,8 +207,11 @@ final class WalkStore {
     // MARK: Sightings
 
     func sightings(forWalk walkID: UUID) throws -> [Sighting] {
-        let account = account
-        return try context.fetch(FetchDescriptor<Sighting>(
+        try sightings(forWalk: walkID, ownedBy: account)
+    }
+
+    private func sightings(forWalk walkID: UUID, ownedBy account: String) throws -> [Sighting] {
+        try context.fetch(FetchDescriptor<Sighting>(
             predicate: #Predicate { $0.account == account && $0.walkID == walkID },
             sortBy: [SortDescriptor(\.capturedAt)]
         ))
@@ -232,7 +241,7 @@ final class WalkStore {
     func addSighting(id: UUID, toWalk walk: Walk, capturedAt: Date, photoFileName: String) throws -> Sighting {
         guard walk.isInProgress else { throw WalkStoreError.walkAlreadyEnded }
         let sighting = Sighting(id: id, walkID: walk.id, capturedAt: capturedAt, photoFileName: photoFileName)
-        insert(sighting)
+        insert(sighting, ownedBy: walk.account)
         try commit()
         return sighting
     }
@@ -241,8 +250,9 @@ final class WalkStore {
     /// The caller removes the photo file.
     func delete(_ sighting: Sighting) throws {
         // A Sighting of the Walk in progress has never left this device, so there is nothing to delete elsewhere.
-        for id in [CloudRecordID(.sighting, sighting.id), CloudRecordID(.sightingPhoto, sighting.id)] where recordState(id) != nil {
-            markForDelete(id)
+        for id in [CloudRecordID(.sighting, sighting.id), CloudRecordID(.sightingPhoto, sighting.id)]
+        where recordState(id, ownedBy: sighting.account) != nil {
+            markForDelete(id, ownedBy: sighting.account)
         }
         context.delete(sighting)
         try commit()
@@ -266,15 +276,16 @@ final class WalkStore {
     /// A Sighting syncs once its Walk has ended; until then it stays on this device with its Walk (`SYNC-02`).
     /// A Sighting whose Walk is not on this device came from another device, so it has synced already.
     func isSyncable(_ sighting: Sighting) throws -> Bool {
-        guard let walk = try walk(id: sighting.walkID) else { return true }
+        guard let walk = try walk(id: sighting.walkID, ownedBy: sighting.account) else { return true }
         return !walk.isInProgress
     }
 
     private func markSightingForSave(_ sighting: Sighting, withPhoto: Bool) {
-        markForSave(CloudRecordID(.sighting, sighting.id))
+        markForSave(CloudRecordID(.sighting, sighting.id), ownedBy: sighting.account)
         // The photo record is written once and never again (`SYNC-03`).
-        if withPhoto, !sighting.photoFileName.isEmpty, recordState(CloudRecordID(.sightingPhoto, sighting.id))?.systemFields == nil {
-            markForSave(CloudRecordID(.sightingPhoto, sighting.id))
+        let photoID = CloudRecordID(.sightingPhoto, sighting.id)
+        if withPhoto, !sighting.photoFileName.isEmpty, recordState(photoID, ownedBy: sighting.account)?.systemFields == nil {
+            markForSave(photoID, ownedBy: sighting.account)
         }
     }
 
@@ -372,8 +383,8 @@ final class WalkStore {
 
     // MARK: Sync outbox
 
-    func recordState(_ id: CloudRecordID) -> CloudRecordState? {
-        let name = id.recordName, account = account
+    func recordState(_ id: CloudRecordID, ownedBy owner: String? = nil) -> CloudRecordState? {
+        let name = id.recordName, account = owner ?? account
         var descriptor = FetchDescriptor<CloudRecordState>(predicate: #Predicate { $0.account == account && $0.recordName == name })
         descriptor.fetchLimit = 1
         return (try? context.fetch(descriptor))?.first
@@ -394,29 +405,32 @@ final class WalkStore {
         }
     }
 
-    func stateCreatingIfNeeded(_ id: CloudRecordID) -> CloudRecordState {
-        if let state = recordState(id) { return state }
+    func stateCreatingIfNeeded(_ id: CloudRecordID, ownedBy owner: String? = nil) -> CloudRecordState {
+        if let state = recordState(id, ownedBy: owner) { return state }
         let state = CloudRecordState(recordName: id.recordName)
-        insert(state)
+        insert(state, ownedBy: owner)
         return state
     }
 
     /// Queues a record to be sent with its latest local value. Saved with the next `commit()`.
-    func markForSave(_ id: CloudRecordID) {
-        let state = stateCreatingIfNeeded(id)
+    ///
+    /// A record of an account that is not signed in stays queued for that account and is not handed to sync.
+    func markForSave(_ id: CloudRecordID, ownedBy owner: String? = nil) {
+        let state = stateCreatingIfNeeded(id, ownedBy: owner)
         guard !state.needsDelete else { return }
         state.needsSave = true
         state.changeCount += 1
-        outboxAdded.append(.save(id))
+        if state.account == account { outboxAdded.append(.save(id)) }
     }
 
     /// Queues a record's deletion. The tombstone stays until iCloud confirms it, so the record cannot come back
     /// from a fetch in the meantime: a deletion wins over any concurrent edit (`SYNC-03`).
-    func markForDelete(_ id: CloudRecordID) {
-        let state = stateCreatingIfNeeded(id)
+    func markForDelete(_ id: CloudRecordID, ownedBy owner: String? = nil) {
+        let state = stateCreatingIfNeeded(id, ownedBy: owner)
         state.needsSave = false
         state.needsDelete = true
         state.changeCount += 1
+        guard state.account == account else { return }
         outboxRemoved.append(.save(id))
         outboxAdded.append(.delete(id))
     }

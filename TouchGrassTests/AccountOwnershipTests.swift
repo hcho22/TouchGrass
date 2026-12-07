@@ -129,6 +129,61 @@ struct AccountOwnershipTests {
         #expect(try phone.store.pendingChanges().isEmpty)
     }
 
+    @Test func aSightingSavedAfterASwitchStaysWithItsWalksAccount() async throws {
+        let world = SyncWorld()
+        let serverB = FakeCloudServer()
+        let phone = try world.device("phone")
+        await phone.syncNow()
+        try phone.controller.startWalk()
+        let walk = try #require(phone.controller.activeWalk)
+        phone.motion.storedRecords = [MotionRecord(start: walk.startTime, kinds: .walking, confidence: .high)]
+
+        // The capture was taken under account A; its save lands after the switch to account B.
+        phone.transport.signIn(to: serverB, as: "walkerB")
+        let fileName = try phone.photos.save(samplePhotoData(), id: UUID())
+        let sighting = try phone.store.addSighting(id: UUID(), toWalk: walk, capturedAt: world.clock.now, photoFileName: fileName)
+        #expect(sighting.account == "walker")
+        #expect(try phone.sightings().isEmpty)
+        #expect(phone.sync.pendingCount == 0)
+
+        phone.transport.signIn(to: world.server, as: "walker")
+        #expect(phone.controller.sightings.map(\.id) == [sighting.id])
+        world.clock.advance(minutes: 11)
+        await phone.controller.finish()
+        await phone.syncNow()
+        #expect(world.server.record(CloudRecordID(.sighting, sighting.id)) != nil)
+        #expect(world.server.record(CloudRecordID(.sightingPhoto, sighting.id)) != nil)
+        #expect(serverB.recordNames.isEmpty)
+    }
+
+    @Test func anAutomaticEndAfterASwitchStaysWithTheWalksAccount() async throws {
+        let world = SyncWorld()
+        let serverB = FakeCloudServer()
+        let phone = try world.device("phone")
+        await phone.syncNow()
+        try phone.controller.startWalk()
+        let walk = try #require(phone.controller.activeWalk)
+        phone.motion.storedRecords = [MotionRecord(start: walk.startTime, kinds: .walking, confidence: .high)]
+        let sighting = try await phone.controller.addSighting(photo: samplePhotoData(), capturedAt: world.clock.now)
+
+        // The Walk ends itself just after the switch to account B, through a reference taken before it.
+        phone.transport.signIn(to: serverB, as: "walkerB")
+        world.clock.advance(minutes: 12)
+        try phone.store.end(walk, at: world.clock.now, reason: .noWalkingMotion, walkingSeconds: 660, outcome: .completed)
+        await phone.syncNow()
+        #expect(serverB.recordNames.isEmpty)
+        #expect(phone.sync.pendingCount == 0)
+        #expect(phone.transport.pending.isEmpty)
+
+        phone.transport.signIn(to: world.server, as: "walker")
+        await phone.syncNow()
+        #expect(world.server.record(CloudRecordID(.walk, walk.id))?.fields[CloudField.outcome] == .string(WalkOutcome.completed.rawValue))
+        #expect(world.server.record(CloudRecordID(.sighting, sighting.id)) != nil)
+        #expect(world.server.record(CloudRecordID(.sightingPhoto, sighting.id)) != nil)
+        #expect(serverB.recordNames.isEmpty)
+        #expect(try phone.store.pendingChanges().isEmpty)
+    }
+
     @Test func aWalkInProgressStaysWithItsAccountAndNeverReachesAnother() async throws {
         let world = SyncWorld()
         let serverB = FakeCloudServer()

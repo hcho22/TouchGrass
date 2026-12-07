@@ -236,8 +236,10 @@ final class WalkController {
         }.value
         do {
             let sighting = try store.addSighting(id: id, toWalk: walk, capturedAt: capturedAt, photoFileName: fileName)
-            sightings.append(sighting)
-            evaluate()
+            if activeWalk?.id == walk.id {
+                sightings.append(sighting)
+                evaluate()
+            }
             return sighting
         } catch {
             try? photos.delete(fileName: fileName)

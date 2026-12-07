@@ -17,6 +17,9 @@ final class CloudKitTransport: CloudTransport {
     private let stateURL: URL
     private var engine: CKSyncEngine?
 
+    /// The only database Touch Grass uses (`DATA-01`, `PRIV-02`).
+    static let databaseScope = CKDatabase.Scope.private
+
     static let zoneID = CKRecordZone.ID(zoneName: "TouchGrass", ownerName: CKCurrentUserDefaultName)
 
     init(containerIdentifier: String, stateURL: URL) {
@@ -34,7 +37,7 @@ final class CloudKitTransport: CloudTransport {
         guard engine == nil else { return }
         let saved = loadState()
         var configuration = CKSyncEngine.Configuration(
-            database: container.privateCloudDatabase,
+            database: container.database(with: Self.databaseScope),
             stateSerialization: saved,
             delegate: self
         )

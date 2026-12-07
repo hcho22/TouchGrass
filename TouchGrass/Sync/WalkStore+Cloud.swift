@@ -363,9 +363,13 @@ extension WalkStore {
         for record in records {
             guard let state = recordState(record.id) else { continue }
             state.systemFields = record.systemFields
-            if state.needsSave, sentChangeCounts[record.id] == state.changeCount {
+            guard state.needsSave else { continue }
+            if sentChangeCounts[record.id] == state.changeCount {
                 state.needsSave = false
                 noteOutboxRemoval(.save(record.id))
+            } else {
+                // It changed again while being sent, and the transport dropped it with the send.
+                noteOutboxAddition(.save(record.id))
             }
         }
         try commit()

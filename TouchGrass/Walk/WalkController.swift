@@ -87,6 +87,7 @@ final class WalkController {
         self.clock = clock
         self.defaults = defaults
         self.timeZone = timeZone
+        store.accountObserver = { [weak self] in self?.storeAccountDidChange() }
     }
 
     // MARK: Derived state
@@ -140,7 +141,7 @@ final class WalkController {
 
     /// Shows the Walks of the iCloud account the store now shows. A Walk in progress of the previous account stays
     /// on the device, hidden, and resumes when that account signs in again.
-    func storeAccountDidChange() {
+    private func storeAccountDidChange() {
         stopTracking()
         activeWalk = nil
         sightings = []

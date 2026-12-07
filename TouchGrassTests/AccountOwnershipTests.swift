@@ -110,6 +110,25 @@ struct AccountOwnershipTests {
         #expect(try phone.store.pendingChanges().isEmpty)
     }
 
+    @Test func aResetForTheAlreadyAdoptedAccountHandsItsPendingChangesBack() async throws {
+        let world = SyncWorld()
+        let phone = try world.device("phone")
+        try await phone.takeWalk(walkingMinutes: 10)
+        await phone.syncNow()
+        let sighting = try #require(try phone.sightings().first)
+        phone.isOnline = false
+        try phone.setLookalike("grumpy penguin", of: sighting.id)
+        await phone.syncNow()
+        #expect(phone.sync.syncingAccount == "walker")
+
+        // The engine notices the account only after the app adopted it, and forgets its pending changes.
+        phone.transport.signIn(to: world.server, as: "walker")
+        phone.isOnline = true
+        await phone.syncNow()
+        #expect(world.server.record(CloudRecordID(.sighting, sighting.id))?.fields[CloudField.lookalike] == .string("grumpy penguin"))
+        #expect(try phone.store.pendingChanges().isEmpty)
+    }
+
     @Test func aWalkInProgressStaysWithItsAccountAndNeverReachesAnother() async throws {
         let world = SyncWorld()
         let serverB = FakeCloudServer()
@@ -121,7 +140,6 @@ struct AccountOwnershipTests {
         try await phone.controller.addSighting(photo: samplePhotoData(), capturedAt: world.clock.now)
 
         phone.transport.signIn(to: serverB, as: "walkerB")
-        phone.controller.storeAccountDidChange()
         #expect(phone.controller.activeWalk == nil)
         #expect(try phone.store.inProgressWalk() == nil)
         #expect(try phone.sightings().isEmpty)
@@ -130,7 +148,6 @@ struct AccountOwnershipTests {
         #expect(serverB.recordNames.isEmpty)
 
         phone.transport.signIn(to: world.server, as: "walker")
-        phone.controller.storeAccountDidChange()
         #expect(phone.controller.activeWalk?.id == walk.id)
         #expect(phone.controller.sightings.count == 1)
         await phone.controller.finish()

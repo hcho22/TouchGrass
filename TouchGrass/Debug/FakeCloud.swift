@@ -195,6 +195,8 @@ final class FakeCloudTransport: CloudTransport {
     var photoDelay: Duration?
     /// How long a fetch takes to reach the server, for slow-connection checks.
     var fetchDelay: Duration?
+    /// Runs after a record is built for sending and before the server answers, as while an upload is under way.
+    var whileSending: ((CloudRecordID) -> Void)?
     private(set) var pending: [PendingChange] = []
     private(set) var token: Int {
         get { tokenStore?.integer(forKey: tokenKey) ?? memoryToken }
@@ -296,6 +298,7 @@ final class FakeCloudTransport: CloudTransport {
                     removePending([change])
                     continue
                 }
+                whileSending?(id)
                 switch server.save(record) {
                 case .success(let stored):
                     saved.append(stored)

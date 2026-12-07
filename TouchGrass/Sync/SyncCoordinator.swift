@@ -354,7 +354,13 @@ final class SyncCoordinator: CloudTransportDelegate {
             sentChangeCounts = [:]
             try? store.requeueEverything()
         case .signedIn(let identifier):
-            sync(account: identifier)
+            if syncingAccount == identifier {
+                // The transport forgot its pending changes with the reset, even though the account is the same.
+                sentChangeCounts = [:]
+                transport?.addPending((try? store.pendingChanges()) ?? [])
+            } else {
+                sync(account: identifier)
+            }
             Task { await refreshAccountStatus() }
         case .signedOut:
             stopSyncingAccount()

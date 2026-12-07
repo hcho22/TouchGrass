@@ -1,3 +1,4 @@
+import CloudKit
 import Foundation
 import SwiftData
 import Testing
@@ -160,6 +161,28 @@ struct SyncTests {
         #expect(try phoneA.store.pendingChanges().isEmpty)
     }
 
+    @Test func anEditMadeWhileItsRecordIsBeingSentStillGoesOut() async throws {
+        let world = SyncWorld()
+        let phoneA = try world.device("A")
+        try await phoneA.takeWalk(walkingMinutes: 10)
+        await phoneA.syncNow()
+        let sighting = try #require(try phoneA.sightings().first)
+        let sightingID = CloudRecordID(.sighting, sighting.id)
+        try phoneA.setLookalike("stick", of: sighting.id)
+        phoneA.transport.whileSending = { [unowned phoneA] id in
+            guard id == sightingID else { return }
+            phoneA.transport.whileSending = nil
+            try? phoneA.setLookalike("grumpy stick", of: sighting.id)
+        }
+        await phoneA.sync.sendNow()
+        #expect(world.server.record(sightingID)?.fields[CloudField.lookalike] == .string("stick"))
+        // OFF-02: the newer edit goes back to the transport by itself.
+        #expect(phoneA.transport.pending == [.save(sightingID)])
+        await phoneA.sync.sendNow()
+        #expect(world.server.record(sightingID)?.fields[CloudField.lookalike] == .string("grumpy stick"))
+        #expect(try phoneA.store.pendingChanges().isEmpty)
+    }
+
     // MARK: Photos (M2-T3)
 
     @Test func aPhotoIsUploadedOnceAndNeverRewritten() async throws {
@@ -248,19 +271,21 @@ struct SyncTests {
 
     // MARK: Guardrails
 
-    /// `DATA-01`, `PRIV-02`: only the private database is ever used, with no public database and no sharing.
+    /// `DATA-01`, `PRIV-02`: sync uses the private database only, and SwiftData never mirrors the store to
+    /// CloudKit by itself. Public-database and sharing APIs are checked in the built app by the guardrail script.
     @Test func onlyThePrivateDatabase() throws {
-        let sources = try StringCatalogTests.swiftSources()
-        for forbidden in ["publicCloudDatabase", "sharedCloudDatabase", "CKShare", ".databaseScope(.public", "CKQuerySubscription"] {
-            for file in sources {
-                #expect(!file.text.contains(forbidden), "\(file.path) uses \(forbidden)")
+        #expect(CloudKitTransport.databaseScope == .private)
+        let folder = FileManager.default.temporaryDirectory.appending(path: "TouchGrassStore-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        // `CloudKitDatabase` is not `Equatable`, so values are compared by their descriptions.
+        let none = String(describing: ModelConfiguration.CloudKitDatabase.none)
+        #expect(none != String(describing: ModelConfiguration.CloudKitDatabase.automatic))
+        for store in [try WalkStore.inMemory(), try WalkStore.open(at: folder.appending(path: "TouchGrass.store"))] {
+            #expect(!store.container.configurations.isEmpty)
+            for configuration in store.container.configurations {
+                #expect(String(describing: configuration.cloudKitDatabase) == none)
             }
-        }
-        let transport = try #require(sources.first { $0.path == "Sync/CloudKitTransport.swift" })
-        #expect(transport.text.contains("privateCloudDatabase"))
-        // SwiftData must never mirror the store to CloudKit on its own.
-        for file in sources where file.text.contains("ModelConfiguration(") {
-            #expect(file.text.contains("cloudKitDatabase: .none"), "\(file.path)")
         }
     }
 }

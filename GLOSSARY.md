@@ -1,7 +1,7 @@
 # Touch Grass
 
 Touch Grass is an iOS habit app that gets people who sit all day to take one real walk of at least 10 minutes every day.
-Each walk is proven with a photo of something along the way, which the walker reimagines as an animal or object.
+Each walk is proven with a photo of something along the way, which the walker may reimagine as an animal or object.
 
 ## Language
 

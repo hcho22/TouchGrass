@@ -57,7 +57,7 @@ Also called: Walk screen.
 Code: TouchGrass/UI/WalkView.swift
 
 ### Back to Home chevron
-Where: top-left corner, a green down chevron.
+Where: top-left corner, a green down chevron whose VoiceOver label is "Back to Home"; not the Finish screen's Back to Home button.
 What: hides the Walk screen and returns to Home while the Walk keeps going.
 Also called: minimize button.
 
@@ -81,9 +81,9 @@ What: tells the Walker the Walk is already a Completed Walk and they can keep go
 Also called: bar met, success banner.
 
 ### Take a Sighting
-Where: bottom of the screen, a large round green camera button labelled "Take a Sighting".
+Where: bottom of the screen, a large round green camera button labelled "Take a Sighting"; not the camera's shutter.
 What: opens the Sighting camera.
-Also called: camera button, shutter button (on this screen).
+Also called: camera button.
 
 ### Finish
 Where: full-width pale green capsule button at the very bottom.
@@ -120,7 +120,7 @@ Where: top-right corner of the camera, a dark pill reading "No Sightings yet" or
 What: shows how many Sightings this Walk has.
 
 ### Take a Sighting shutter
-Where: bottom centre of the camera, a white ring shutter button.
+Where: bottom centre of the camera, a white ring shutter button whose VoiceOver label is "Take a Sighting"; not the Walk screen's Take a Sighting button.
 What: takes and saves a Sighting.
 Also called: shutter.
 
@@ -134,14 +134,14 @@ What: Done keeps the Sighting and returns to the shutter; Delete asks "Delete th
 Also called: review card, photo card, Sighting card.
 
 ## Finish screen
-Where: replaces the Walk screen when the Walk is finished or ends itself.
+Where: replaces the Walk screen, or Home if the Walk was minimized, when the Walk is finished or ends itself.
 What: shows how the Walk turned out and returns to Home.
 Also called: outcome screen, results screen.
 Code: TouchGrass/UI/FinishView.swift
 
 ### Outcome heading
 Where: upper part of the screen, a large icon in a circle above the title and a short message.
-What: "Completed Walk!" with a seal icon, or "Unfinished Walk" with a walking figure (short of 10 walking minutes) or a camera icon (no Sighting); adds a line when the Walk ended itself after a long stop, and notes that Sightings are kept in the Journal.
+What: "Completed Walk!" with a seal icon, or "Unfinished Walk" with a walking figure (short of 10 walking minutes) or a camera icon (no Sighting); adds a line when the Walk ended itself after a long stop, and, for a Walk short of walking minutes that has Sightings, notes they are kept in the Journal.
 Also called: Completed Walk screen, Unfinished Walk screen, auto-ended message.
 
 ### Walk stat tiles
@@ -150,7 +150,7 @@ What: show the Walk's walking minutes and Sighting count.
 Also called: stats.
 
 ### Back to Home
-Where: full-width green capsule button pinned to the bottom.
+Where: full-width green capsule button pinned to the bottom; not the Walk screen's Back to Home chevron.
 What: closes the finish screen and returns to Home.
 
 ## Field log

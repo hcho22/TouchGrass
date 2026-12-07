@@ -184,9 +184,11 @@ final class FakeCloudServer {
 /// One device's connection to a `FakeCloudServer`, shaped like `CKSyncEngine`.
 final class FakeCloudTransport: CloudTransport {
     weak var delegate: CloudTransportDelegate?
-    let server: FakeCloudServer
+    private(set) var server: FakeCloudServer
     /// What iOS reports about this device's iCloud account.
     var account: CloudAccountStatus = .available
+    /// The signed-in account's identifier, like a CloudKit user record name.
+    private(set) var accountID: String
     /// Airplane mode: nothing reaches the server.
     var isOnline = true
     /// Debug builds can hold each photo back for a moment, to show Sightings arriving before their photos.
@@ -210,14 +212,36 @@ final class FakeCloudTransport: CloudTransport {
         set { if let tokenStore { tokenStore.set(newValue, forKey: generationKey) } else { memoryGeneration = newValue } }
     }
 
-    init(server: FakeCloudServer, tokenStore: UserDefaults? = nil) {
+    init(server: FakeCloudServer, accountID: String = "_fakeWalker", tokenStore: UserDefaults? = nil) {
         self.server = server
+        self.accountID = accountID
         self.tokenStore = tokenStore
     }
 
     func start() {}
 
     func accountStatus() async -> CloudAccountStatus { account }
+
+    func accountIdentifier() async -> String? { account == .available ? accountID : nil }
+
+    /// Signs this device in to another iCloud account, whose private database is `server`. Like `CKSyncEngine`, it
+    /// forgets its pending changes and change token, then reports the new account.
+    func signIn(to server: FakeCloudServer, as accountID: String) {
+        self.server = server
+        self.accountID = accountID
+        account = .available
+        pending = []
+        resetServerState()
+        delegate?.cloudTransport(didReset: .signedIn(account: accountID))
+    }
+
+    /// Signs this device out of iCloud. Like `CKSyncEngine`, it forgets its pending changes, then reports it.
+    func signOut() {
+        account = .noAccount
+        pending = []
+        resetServerState()
+        delegate?.cloudTransport(didReset: .signedOut)
+    }
 
     func addPending(_ changes: [PendingChange]) {
         for change in changes where !pending.contains(change) {

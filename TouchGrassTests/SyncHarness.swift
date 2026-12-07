@@ -15,13 +15,13 @@ final class SyncDevice {
     private(set) var controller: WalkController
     private(set) var sync: SyncCoordinator
 
-    init(_ name: String, server: FakeCloudServer, clock: ManualClock) throws {
+    init(_ name: String, server: FakeCloudServer, clock: ManualClock, accountID: String = "walker") throws {
         self.name = name
         self.clock = clock
         folder = FileManager.default.temporaryDirectory.appending(path: "TouchGrassSync-\(name)-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defaults = UserDefaults(suiteName: "TouchGrassSync-\(UUID().uuidString)")!
-        transport = FakeCloudTransport(server: server)
+        transport = FakeCloudTransport(server: server, accountID: accountID)
         (store, photos, controller, sync) = try Self.launch(folder: folder, clock: clock, motion: motion, defaults: defaults, transport: transport)
     }
 

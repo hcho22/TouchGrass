@@ -22,15 +22,21 @@ final class WalkStore {
     /// Goes up with every saved change, from this device or from sync, so screens know to read again.
     private(set) var revision = 0
 
+    /// The iCloud account whose records this store shows and changes; empty until the first sign-in.
+    /// Every read below only sees this account's records, and every new record belongs to it.
+    @ObservationIgnored private(set) var account: String
+
     /// Told about outbox changes after they are saved, so the sync transport can send them.
     @ObservationIgnored var outboxObserver: ((_ added: [PendingChange], _ removed: [PendingChange]) -> Void)?
     @ObservationIgnored private var outboxAdded: [PendingChange] = []
     @ObservationIgnored private var outboxRemoved: [PendingChange] = []
 
     init(container: ModelContainer) {
+        let context = ModelContext(container)
+        context.autosaveEnabled = false
         self.container = container
-        self.context = ModelContext(container)
-        self.context.autosaveEnabled = false
+        self.context = context
+        self.account = (try? context.fetch(FetchDescriptor<DeviceAccount>()).first?.account) ?? ""
     }
 
     /// Opens the store file at `url`, creating it when needed and migrating it from any earlier version.
@@ -71,21 +77,65 @@ final class WalkStore {
         if !added.isEmpty || !removed.isEmpty { outboxObserver?(added, removed) }
     }
 
-    /// Whether the store holds any Walker data at all.
+    /// Inserts a new record, owned by the current account.
+    func insert(_ record: some AccountOwned) {
+        record.account = account
+        context.insert(record)
+    }
+
+    /// Whether the store holds any Walker data of the current account.
     func isEmpty() throws -> Bool {
-        try context.fetchCount(FetchDescriptor<Walk>()) == 0
-            && context.fetchCount(FetchDescriptor<Sighting>()) == 0
-            && context.fetchCount(FetchDescriptor<Plant>()) == 0
-            && context.fetchCount(FetchDescriptor<Preferences>()) == 0
-            && context.fetchCount(FetchDescriptor<StreakFreezeSpend>()) == 0
-            && context.fetchCount(FetchDescriptor<FavouriteSighting>()) == 0
+        let account = account
+        return try context.fetchCount(FetchDescriptor<Walk>(predicate: #Predicate { $0.account == account })) == 0
+            && context.fetchCount(FetchDescriptor<Sighting>(predicate: #Predicate { $0.account == account })) == 0
+            && context.fetchCount(FetchDescriptor<Plant>(predicate: #Predicate { $0.account == account })) == 0
+            && context.fetchCount(FetchDescriptor<Preferences>(predicate: #Predicate { $0.account == account })) == 0
+            && context.fetchCount(FetchDescriptor<StreakFreezeSpend>(predicate: #Predicate { $0.account == account })) == 0
+            && context.fetchCount(FetchDescriptor<FavouriteSighting>(predicate: #Predicate { $0.account == account })) == 0
+    }
+
+    /// Makes `newAccount` the iCloud account whose records this store shows and syncs (`SYNC-01`).
+    ///
+    /// The first account to sign in claims every record made before it. Switching to another account keeps the
+    /// previous account's records on the device, hidden and out of sync, until that account signs in again; only
+    /// a Walk in progress, which has never left the device, carries on under the new account. Nothing is deleted.
+    func adopt(account newAccount: String) throws {
+        guard newAccount != account else { return }
+        var moving: [any AccountOwned] = []
+        if account.isEmpty {
+            moving += try allWalks() as [any AccountOwned]
+            moving += try allSightings() as [any AccountOwned]
+            moving += try plants() as [any AccountOwned]
+            moving += try preferences().map { [$0] as [any AccountOwned] } ?? []
+            moving += try streakFreezeSpends() as [any AccountOwned]
+            moving += try favouriteSightings() as [any AccountOwned]
+            moving += try recordStates() as [any AccountOwned]
+        } else if let walk = try inProgressWalk() {
+            moving.append(walk)
+            moving += try sightings(forWalk: walk.id) as [any AccountOwned]
+        }
+        for record in moving { record.account = newAccount }
+        if let device = try context.fetch(FetchDescriptor<DeviceAccount>()).first {
+            device.account = newAccount
+        } else {
+            context.insert(DeviceAccount(account: newAccount))
+        }
+        let previous = account
+        account = newAccount
+        do {
+            try commit()
+        } catch {
+            account = previous
+            throw error
+        }
     }
 
     // MARK: Walks
 
     func inProgressWalk() throws -> Walk? {
+        let account = account
         var descriptor = FetchDescriptor<Walk>(
-            predicate: #Predicate { $0.endTime == nil },
+            predicate: #Predicate { $0.account == account && $0.endTime == nil },
             sortBy: [SortDescriptor(\.startTime, order: .reverse)]
         )
         descriptor.fetchLimit = 1
@@ -93,13 +143,18 @@ final class WalkStore {
     }
 
     func walk(id: UUID) throws -> Walk? {
-        var descriptor = FetchDescriptor<Walk>(predicate: #Predicate { $0.id == id })
+        let account = account
+        var descriptor = FetchDescriptor<Walk>(predicate: #Predicate { $0.account == account && $0.id == id })
         descriptor.fetchLimit = 1
         return try context.fetch(descriptor).first
     }
 
     func allWalks() throws -> [Walk] {
-        try context.fetch(FetchDescriptor<Walk>(sortBy: [SortDescriptor(\.startTime, order: .reverse)]))
+        let account = account
+        return try context.fetch(FetchDescriptor<Walk>(
+            predicate: #Predicate { $0.account == account },
+            sortBy: [SortDescriptor(\.startTime, order: .reverse)]
+        ))
     }
 
     /// Starts a Walk at `startTime`, refusing when another Walk is still in progress (`WALK-02`).
@@ -108,7 +163,7 @@ final class WalkStore {
     func startWalk(at startTime: Date, timeZone: TimeZone) throws -> Walk {
         guard try inProgressWalk() == nil else { throw WalkStoreError.walkAlreadyInProgress }
         let walk = Walk(startTime: startTime, timeZone: timeZone)
-        context.insert(walk)
+        insert(walk)
         try commit()
         return walk
     }
@@ -145,26 +200,30 @@ final class WalkStore {
     // MARK: Sightings
 
     func sightings(forWalk walkID: UUID) throws -> [Sighting] {
-        try context.fetch(FetchDescriptor<Sighting>(
-            predicate: #Predicate { $0.walkID == walkID },
+        let account = account
+        return try context.fetch(FetchDescriptor<Sighting>(
+            predicate: #Predicate { $0.account == account && $0.walkID == walkID },
             sortBy: [SortDescriptor(\.capturedAt)]
         ))
     }
 
     func sightingCount(forWalk walkID: UUID) throws -> Int {
-        try context.fetchCount(FetchDescriptor<Sighting>(predicate: #Predicate { $0.walkID == walkID }))
+        let account = account
+        return try context.fetchCount(FetchDescriptor<Sighting>(predicate: #Predicate { $0.account == account && $0.walkID == walkID }))
     }
 
     /// Every Sighting, newest first (`JRNL-04`).
     func allSightings() throws -> [Sighting] {
-        try context.fetch(FetchDescriptor<Sighting>(sortBy: [
+        let account = account
+        return try context.fetch(FetchDescriptor<Sighting>(predicate: #Predicate { $0.account == account }, sortBy: [
             SortDescriptor(\.capturedAt, order: .reverse),
             SortDescriptor(\.createdAt, order: .reverse),
         ]))
     }
 
     func sighting(id: UUID) throws -> Sighting? {
-        var descriptor = FetchDescriptor<Sighting>(predicate: #Predicate { $0.id == id })
+        let account = account
+        var descriptor = FetchDescriptor<Sighting>(predicate: #Predicate { $0.account == account && $0.id == id })
         descriptor.fetchLimit = 1
         return try context.fetch(descriptor).first
     }
@@ -172,7 +231,7 @@ final class WalkStore {
     func addSighting(id: UUID, toWalk walk: Walk, capturedAt: Date, photoFileName: String) throws -> Sighting {
         guard walk.isInProgress else { throw WalkStoreError.walkAlreadyEnded }
         let sighting = Sighting(id: id, walkID: walk.id, capturedAt: capturedAt, photoFileName: photoFileName)
-        context.insert(sighting)
+        insert(sighting)
         try commit()
         return sighting
     }
@@ -234,13 +293,14 @@ final class WalkStore {
     // M2 stores and syncs these; the screens that change them arrive in later milestones.
 
     func plants() throws -> [Plant] {
-        try context.fetch(FetchDescriptor<Plant>(sortBy: [SortDescriptor(\.createdAt)]))
+        let account = account
+        return try context.fetch(FetchDescriptor<Plant>(predicate: #Predicate { $0.account == account }, sortBy: [SortDescriptor(\.createdAt)]))
     }
 
     @discardableResult
     func createPlant(named name: String, at instant: Date) throws -> Plant {
         let plant = Plant(createdAt: instant, name: name)
-        context.insert(plant)
+        insert(plant)
         markForSave(CloudRecordID(.plant, plant.id))
         try commit()
         return plant
@@ -254,8 +314,8 @@ final class WalkStore {
     }
 
     func preferences() throws -> Preferences? {
-        let id = StableID.preferences
-        var descriptor = FetchDescriptor<Preferences>(predicate: #Predicate { $0.id == id })
+        let id = StableID.preferences, account = account
+        var descriptor = FetchDescriptor<Preferences>(predicate: #Predicate { $0.account == account && $0.id == id })
         descriptor.fetchLimit = 1
         return try context.fetch(descriptor).first
     }
@@ -264,7 +324,7 @@ final class WalkStore {
     func updatePreferences(at instant: Date, _ change: (Preferences) -> Void) throws {
         let preferences = try preferences() ?? {
             let created = Preferences(id: StableID.preferences, createdAt: instant)
-            context.insert(created)
+            insert(created)
             return created
         }()
         change(preferences)
@@ -273,25 +333,27 @@ final class WalkStore {
     }
 
     func streakFreezeSpends() throws -> [StreakFreezeSpend] {
-        try context.fetch(FetchDescriptor<StreakFreezeSpend>(sortBy: [SortDescriptor(\.spentAt)]))
+        let account = account
+        return try context.fetch(FetchDescriptor<StreakFreezeSpend>(predicate: #Predicate { $0.account == account }, sortBy: [SortDescriptor(\.spentAt)]))
     }
 
     @discardableResult
     func recordStreakFreezeSpend(covering date: LocalDate, at instant: Date) throws -> StreakFreezeSpend {
         let spend = StreakFreezeSpend(coveredDate: date, spentAt: instant)
-        context.insert(spend)
+        insert(spend)
         markForSave(CloudRecordID(.streakFreezeSpend, spend.id))
         try commit()
         return spend
     }
 
     func favouriteSightings() throws -> [FavouriteSighting] {
-        try context.fetch(FetchDescriptor<FavouriteSighting>(sortBy: [SortDescriptor(\.date)]))
+        let account = account
+        return try context.fetch(FetchDescriptor<FavouriteSighting>(predicate: #Predicate { $0.account == account }, sortBy: [SortDescriptor(\.date)]))
     }
 
     func favouriteSighting(on date: LocalDate) throws -> FavouriteSighting? {
-        let id = StableID.favouriteSighting(on: date)
-        var descriptor = FetchDescriptor<FavouriteSighting>(predicate: #Predicate { $0.id == id })
+        let id = StableID.favouriteSighting(on: date), account = account
+        var descriptor = FetchDescriptor<FavouriteSighting>(predicate: #Predicate { $0.account == account && $0.id == id })
         descriptor.fetchLimit = 1
         return try context.fetch(descriptor).first
     }
@@ -301,7 +363,7 @@ final class WalkStore {
             existing.sightingID = sighting.id
             existing.chosenAt = instant
         } else {
-            context.insert(FavouriteSighting(date: date, sightingID: sighting.id, chosenAt: instant))
+            insert(FavouriteSighting(date: date, sightingID: sighting.id, chosenAt: instant))
         }
         markForSave(CloudRecordID(.favouriteSighting, StableID.favouriteSighting(on: date)))
         try commit()
@@ -310,14 +372,15 @@ final class WalkStore {
     // MARK: Sync outbox
 
     func recordState(_ id: CloudRecordID) -> CloudRecordState? {
-        let name = id.recordName
-        var descriptor = FetchDescriptor<CloudRecordState>(predicate: #Predicate { $0.recordName == name })
+        let name = id.recordName, account = account
+        var descriptor = FetchDescriptor<CloudRecordState>(predicate: #Predicate { $0.account == account && $0.recordName == name })
         descriptor.fetchLimit = 1
         return (try? context.fetch(descriptor))?.first
     }
 
     func recordStates() throws -> [CloudRecordState] {
-        try context.fetch(FetchDescriptor<CloudRecordState>(sortBy: [SortDescriptor(\.recordName)]))
+        let account = account
+        return try context.fetch(FetchDescriptor<CloudRecordState>(predicate: #Predicate { $0.account == account }, sortBy: [SortDescriptor(\.recordName)]))
     }
 
     /// Every change still waiting to reach iCloud.
@@ -333,7 +396,7 @@ final class WalkStore {
     func stateCreatingIfNeeded(_ id: CloudRecordID) -> CloudRecordState {
         if let state = recordState(id) { return state }
         let state = CloudRecordState(recordName: id.recordName)
-        context.insert(state)
+        insert(state)
         return state
     }
 

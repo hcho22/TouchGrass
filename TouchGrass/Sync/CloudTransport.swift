@@ -16,6 +16,8 @@ protocol CloudTransport: AnyObject {
     func start()
 
     func accountStatus() async -> CloudAccountStatus
+    /// A stable identifier of the signed-in iCloud account, or `nil` when there is none or it cannot be read now.
+    func accountIdentifier() async -> String?
 
     func addPending(_ changes: [PendingChange])
     func removePending(_ changes: [PendingChange])

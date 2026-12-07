@@ -12,6 +12,7 @@ Terms follow [GLOSSARY.md](../../GLOSSARY.md).
 - A Mac with Xcode 26.5 or later, and the iCloud container set up once as the README's "Turning on iCloud sync" describes.
 - Wi-Fi you can turn off, or Airplane Mode with Wi-Fi off.
 - Optional for section 9: an Apple Account with a full iCloud storage, or a spare one you can fill.
+- For section 10: a second Apple Account that you can sign Phone B in to, ideally one that has never used Touch Grass.
 
 ## 2. Install the build
 
@@ -108,11 +109,33 @@ With an account whose iCloud storage is full:
 
 If no full account is available, write "not done" with the reason; the simulator tests cover the app's handling.
 
-## 10. The M2 demo
+## 10. Session H: switching iCloud accounts (`SYNC-01`, `OFF-03`, `REL-02`)
+
+Every record on a phone belongs to one iCloud account.
+The first account a phone signs in to claims the data recorded before it, and only that account's data is shown and synced.
+When the phone switches to another account, the previous account's data stays on the phone, hidden and never uploaded, and comes back with its unsent changes when that account signs in again.
+Nothing is deleted.
+
+On Phone B, signed in to the shared account (account A) with its Walks on it:
+
+1. Put Phone B in Airplane Mode, change a Lookalike, and take a Completed Walk with a Sighting, so account A has unsent changes.
+   Turn Airplane Mode off without opening Touch Grass.
+2. Sign Phone B out of iCloud, keeping a copy of the data on the iPhone when asked, and sign in to the second account (account B).
+3. Open Touch Grass and wait a minute.
+   Expected: the Journal and Field log show none of account A's Walks or Sightings, and anything account B already has in iCloud appears.
+   In the CloudKit Console, signed in as account B, the private database has none of account A's records.
+4. Take a Completed Walk on Phone B under account B: it reaches account B's iCloud only.
+5. Sign Phone B out, sign back in to account A, open Touch Grass, and wait a minute.
+   Expected: account A's Walks, Sightings, and the Lookalike from step 1 are back, account B's Walk from step 4 is not shown, and Phone A receives the Walk and the Lookalike from step 1.
+   Account A's Field log counts match those before step 1, plus the offline Walk.
+6. Fresh phone: on a phone that has never signed in to iCloud, take a Walk, then sign in to account A and open Touch Grass.
+   Expected: the Walk goes up to account A and reaches Phone A.
+
+## 11. The M2 demo
 
 Once, as the milestone's demo: walk with Phone A and see the Walk and its Sightings appear in the Journal grid on Phone B; put both in Airplane Mode, edit the same Lookalike on each, reconnect, and see both phones agree; delete and reinstall the app on Phone A and see everything come back.
 
-## 11. Conclusion
+## 12. Conclusion
 
 The report ends with one of:
 

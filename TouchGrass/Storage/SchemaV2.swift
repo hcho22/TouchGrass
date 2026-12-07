@@ -14,19 +14,24 @@ import SwiftData
 ///   migrate (`DATA-04`).
 ///
 /// `CloudRecordState` is not Walker data: it is the sync outbox and the iCloud bookkeeping for each record.
+///
+/// Every record belongs to one iCloud account, and the device shows and syncs only the records of the account in
+/// `DeviceAccount`. Records made before the first sign-in belong to no account until that sign-in claims them.
 nonisolated enum TouchGrassSchemaV2: VersionedSchema {
     static let versionIdentifier = Schema.Version(2, 0, 0)
 
     static var models: [any PersistentModel.Type] {
         [
             Walk.self, Sighting.self, Plant.self, Preferences.self, StreakFreezeSpend.self, FavouriteSighting.self,
-            CloudRecordState.self,
+            CloudRecordState.self, DeviceAccount.self,
         ]
     }
 
     @Model
     final class Walk {
         var id: UUID = UUID()
+        /// The iCloud account this record belongs to; empty until the device first signs in (see `DeviceAccount`).
+        var account: String = ""
         var createdAt: Date = Date.distantPast
         /// The instant the Walker tapped Start (`WALK-01`).
         var startTime: Date = Date.distantPast
@@ -68,6 +73,8 @@ nonisolated enum TouchGrassSchemaV2: VersionedSchema {
     @Model
     final class Sighting {
         var id: UUID = UUID()
+        /// The iCloud account this record belongs to; empty until the device first signs in (see `DeviceAccount`).
+        var account: String = ""
         var createdAt: Date = Date.distantPast
         /// The Walk this Sighting was taken during (`SIGHT-03`).
         var walkID: UUID = UUID()
@@ -93,6 +100,8 @@ nonisolated enum TouchGrassSchemaV2: VersionedSchema {
     @Model
     final class Plant {
         var id: UUID = UUID()
+        /// The iCloud account this record belongs to; empty until the device first signs in (see `DeviceAccount`).
+        var account: String = ""
         var createdAt: Date = Date.distantPast
         var name: String = ""
         /// When the name last changed, so a rename on two devices keeps the most recent (`SYNC-04`).
@@ -113,6 +122,8 @@ nonisolated enum TouchGrassSchemaV2: VersionedSchema {
     @Model
     final class Preferences {
         var id: UUID = UUID()
+        /// The iCloud account this record belongs to; empty until the device first signs in (see `DeviceAccount`).
+        var account: String = ""
         var createdAt: Date = Date.distantPast
         /// The daily reminder time as minutes after local midnight; `nil` until the Walker picks one (`ONB-03`).
         var reminderMinutes: Int?
@@ -137,6 +148,8 @@ nonisolated enum TouchGrassSchemaV2: VersionedSchema {
     @Model
     final class StreakFreezeSpend {
         var id: UUID = UUID()
+        /// The iCloud account this record belongs to; empty until the device first signs in (see `DeviceAccount`).
+        var account: String = ""
         var createdAt: Date = Date.distantPast
         /// The covered local date, as `yyyy-MM-dd`.
         var coveredDate: String = ""
@@ -159,6 +172,8 @@ nonisolated enum TouchGrassSchemaV2: VersionedSchema {
     @Model
     final class FavouriteSighting {
         var id: UUID = UUID()
+        /// The iCloud account this record belongs to; empty until the device first signs in (see `DeviceAccount`).
+        var account: String = ""
         var createdAt: Date = Date.distantPast
         /// The local date, as `yyyy-MM-dd`.
         var date: String = ""
@@ -182,6 +197,8 @@ nonisolated enum TouchGrassSchemaV2: VersionedSchema {
     final class CloudRecordState {
         /// The record's name in iCloud, such as `Sighting.<uuid>` (see `CloudRecordID`).
         var recordName: String = ""
+        /// The iCloud account this record belongs to; empty until the device first signs in (see `DeviceAccount`).
+        var account: String = ""
         /// iCloud's own bookkeeping for the last version of the record this device saw, kept opaque.
         var systemFields: Data?
         var needsSave: Bool = false
@@ -191,6 +208,19 @@ nonisolated enum TouchGrassSchemaV2: VersionedSchema {
 
         init(recordName: String) {
             self.recordName = recordName
+        }
+    }
+
+    /// The iCloud account whose records this device shows and syncs; there is at most one.
+    ///
+    /// Empty until the first sign-in. When the Walker switches to another account, the previous account's records
+    /// stay on the device, hidden and never uploaded, until that account signs in again.
+    @Model
+    final class DeviceAccount {
+        var account: String = ""
+
+        init(account: String) {
+            self.account = account
         }
     }
 }

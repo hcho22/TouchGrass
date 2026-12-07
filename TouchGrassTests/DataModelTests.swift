@@ -10,12 +10,12 @@ struct DataModelTests {
         Schema(versionedSchema: CurrentSchema.self).entities
     }
 
-    /// The Walker's record types; `CloudRecordState` is sync bookkeeping, not Walker data.
+    /// The Walker's record types; `CloudRecordState` and `DeviceAccount` are sync bookkeeping, not Walker data.
     static let walkerRecordTypes = ["Walk", "Sighting", "Plant", "Preferences", "StreakFreezeSpend", "FavouriteSighting"]
 
     @Test func everyWalkerRecordHasAStableIdentifierAndACreationTime() {
         let names = Set(Self.entities().map(\.name))
-        #expect(names == Set(Self.walkerRecordTypes + ["CloudRecordState"]))
+        #expect(names == Set(Self.walkerRecordTypes + ["CloudRecordState", "DeviceAccount"]))
         for entity in Self.entities() where Self.walkerRecordTypes.contains(entity.name) {
             let attributes = Dictionary(uniqueKeysWithValues: entity.attributes.map { ($0.name, $0) })
             #expect(attributes["id"]?.valueType == UUID.self, "DATA-02: \(entity.name).id")

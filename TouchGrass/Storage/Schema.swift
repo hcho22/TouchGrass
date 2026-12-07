@@ -72,7 +72,7 @@ nonisolated enum TouchGrassMigrationPlan: SchemaMigrationPlan {
     }
 
     static var stages: [MigrationStage] {
-        // V2 only adds record types and optional fields, so every M1 Walk and Sighting carries over unchanged.
+        // V2 only adds record types, and fields that are optional or have defaults, so every M1 Walk and Sighting carries over unchanged.
         [.lightweight(fromVersion: TouchGrassSchemaV1.self, toVersion: TouchGrassSchemaV2.self)]
     }
 }
@@ -86,6 +86,20 @@ typealias Preferences = TouchGrassSchemaV2.Preferences
 typealias StreakFreezeSpend = TouchGrassSchemaV2.StreakFreezeSpend
 typealias FavouriteSighting = TouchGrassSchemaV2.FavouriteSighting
 typealias CloudRecordState = TouchGrassSchemaV2.CloudRecordState
+typealias DeviceAccount = TouchGrassSchemaV2.DeviceAccount
+
+/// A record that belongs to one iCloud account (see `DeviceAccount`).
+protocol AccountOwned: PersistentModel {
+    var account: String { get set }
+}
+
+extension Walk: AccountOwned {}
+extension Sighting: AccountOwned {}
+extension Plant: AccountOwned {}
+extension Preferences: AccountOwned {}
+extension StreakFreezeSpend: AccountOwned {}
+extension FavouriteSighting: AccountOwned {}
+extension CloudRecordState: AccountOwned {}
 
 extension Walk {
     var isInProgress: Bool { endTime == nil }

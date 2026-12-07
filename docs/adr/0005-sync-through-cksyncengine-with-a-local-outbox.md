@@ -18,7 +18,12 @@ Concurrent changes merge by fixed rules in `MergeRules`, the same on every devic
 - When a merge leaves two Plants, the one created first stays (`SYNC-05`).
 - Derived values are never stored, so they are always recomputed from the merged records (`DATA-03`, `SYNC-07`).
 
-If the Walker's zone is deleted or the iCloud account changes, the device keeps all its data and uploads it again; nothing a sync event does deletes local data except a record deletion made by the Walker on another device.
+If the Walker's zone is deleted, the device keeps all its data and uploads it again; nothing a sync event does deletes local data except a record deletion made by the Walker on another device.
+
+Every record belongs to one iCloud account, and a device shows and syncs only the records of the account it is signed in to.
+The first account a device signs in to claims every record made before it, so a phone used without iCloud uploads its data on the first sign-in.
+When the device switches to another account, the previous account's records stay on the device, hidden and never uploaded, and come back with their unsent changes if that account signs in again; only a Walk in progress, which has never left the device, carries on under the new account.
+Nothing is sent or fetched until the signed-in account is identified, so no record can reach an account it does not belong to.
 
 `CKSyncEngine` sits behind the `CloudTransport` protocol.
 `FakeCloudTransport` implements it against an in-memory or file-backed stand-in for the private database that keeps CloudKit's rules about change tags, conflicts, and deletions, so sync, conflicts, and unavailable iCloud are tested with several simulated devices, and debug builds can sync two simulators without an Apple developer account.

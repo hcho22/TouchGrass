@@ -84,6 +84,17 @@ Write "not done" with a reason for any slot you could not fill; never leave one 
 | Everything works | | |
 | After freeing space: synced within a minute | | |
 
+## Session H: switching iCloud accounts (`SYNC-01`, `OFF-03`, `REL-02`)
+
+| Check | Observed | Met |
+| --- | --- | --- |
+| Under account B: none of account A's data shown | | |
+| Under account B: none of account A's records in B's iCloud | | |
+| Walk under account B reaches B's iCloud only | | |
+| Back to account A: A's data and offline changes are back, B's Walk hidden | | |
+| Back to account A: the offline Walk and Lookalike reach Phone A | | |
+| Fresh phone: Walk from before the first sign-in goes up | | |
+
 ## The M2 demo
 
 | Step | Observed |

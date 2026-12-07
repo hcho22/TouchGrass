@@ -87,6 +87,8 @@ struct SyncTests {
         let walk = try await phoneA.takeWalk(walkingMinutes: 10.5)
         // REL-02: the app is killed with the changes unsent; the outbox is in the store, not in memory.
         try phoneA.relaunch()
+        #expect(phoneA.transport.pending.isEmpty) // nothing goes out before the signed-in account is confirmed
+        await phoneA.sync.refreshAccountStatus()
         #expect(phoneA.transport.pending.count == 3)
         phoneA.isOnline = true
         await phoneA.syncNow()

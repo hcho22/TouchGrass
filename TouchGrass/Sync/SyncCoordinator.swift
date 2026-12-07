@@ -29,6 +29,9 @@ final class SyncCoordinator: CloudTransportDelegate {
     @ObservationIgnored private var networkUnavailable = false
     @ObservationIgnored private var activeOperations = 0
     @ObservationIgnored private var sentChangeCounts: [CloudRecordID: Int] = [:]
+    /// The signed-in iCloud account once the store has adopted it; until then nothing is sent or fetched, so no
+    /// record can reach an account it does not belong to.
+    @ObservationIgnored private(set) var syncingAccount: String?
     @ObservationIgnored private var hasStarted = false
     @ObservationIgnored private var sendTask: Task<Void, Never>?
     @ObservationIgnored private var foregroundTask: Task<Void, Never>?
@@ -60,18 +63,17 @@ final class SyncCoordinator: CloudTransportDelegate {
 
     // MARK: Lifecycle
 
-    /// Hands every pending change to the transport and lets it start. Safe to call more than once.
+    /// Starts following the outbox. The transport starts once the signed-in account is known. Safe to call more
+    /// than once.
     func start() {
-        guard let transport, !hasStarted else { return }
+        guard transport != nil, !hasStarted else { return }
         hasStarted = true
         store.outboxObserver = { [weak self] added, removed in
             self?.outboxChanged(added: added, removed: removed)
         }
         // Walks recorded before sync existed, such as M1's, go up once.
         try? store.queueRecordsNeverSent()
-        transport.addPending((try? store.pendingChanges()) ?? [])
         refreshPendingCount()
-        transport.start()
     }
 
     /// Checks the account and syncs, then keeps checking for other devices' changes while in the foreground.
@@ -100,7 +102,7 @@ final class SyncCoordinator: CloudTransportDelegate {
         guard let transport else { return }
         start()
         await refreshAccountStatus()
-        guard account == .available else { return }
+        guard account == .available, syncingAccount != nil else { return }
         await perform {
             try await transport.fetchChanges()
             try await transport.sendChanges()
@@ -108,15 +110,48 @@ final class SyncCoordinator: CloudTransportDelegate {
     }
 
     func sendNow() async {
-        guard let transport, account == .available else { return }
+        guard let transport, account == .available, syncingAccount != nil else { return }
         await perform { try await transport.sendChanges() }
     }
 
     func refreshAccountStatus() async {
         guard let transport else { return }
         let status = await transport.accountStatus()
+        if status == .available {
+            if let identifier = await transport.accountIdentifier() { sync(account: identifier) }
+        } else {
+            stopSyncingAccount()
+        }
         if account != status, status == .available { quotaExceeded = false }
         account = status
+        updateStatus()
+    }
+
+    /// Syncs the records of `identifier`, the signed-in account, and only those.
+    ///
+    /// The store adopts the account first: on the first sign-in it claims the records made before, and on a
+    /// switch it hides the previous account's records, which stay on the device out of sync until that account
+    /// signs in again. Then the account's own pending changes go to the transport.
+    private func sync(account identifier: String) {
+        guard let transport, syncingAccount != identifier else { return }
+        start()
+        syncingAccount = nil
+        sentChangeCounts = [:]
+        // Whatever the transport holds belongs to the store's current account, which may not be this one.
+        transport.removePending((try? store.pendingChanges()) ?? [])
+        guard (try? store.adopt(account: identifier)) != nil else { return }
+        syncingAccount = identifier
+        transport.start()
+        transport.addPending((try? store.pendingChanges()) ?? [])
+        refreshPendingCount()
+    }
+
+    /// Stops handing the current account's changes to the transport, after a sign-out or before a switch.
+    private func stopSyncingAccount() {
+        guard syncingAccount != nil else { return }
+        syncingAccount = nil
+        sentChangeCounts = [:]
+        transport?.removePending((try? store.pendingChanges()) ?? [])
         updateStatus()
     }
 
@@ -153,11 +188,12 @@ final class SyncCoordinator: CloudTransportDelegate {
         start()
         let clock = ContinuousClock()
         let deadline = clock.now + timeout
-        let account = await withDeadline(deadline) { await transport.accountStatus() }
-        guard let account else { return .timedOut }
-        self.account = account
-        updateStatus()
-        guard account == .available else { return .couldNotCheck }
+        let checked: Bool? = await withDeadline(deadline) { [weak self] in
+            await self?.refreshAccountStatus()
+            return true
+        }
+        guard checked != nil else { return .timedOut }
+        guard account == .available, syncingAccount != nil else { return .couldNotCheck }
 
         // The fetch runs on after the answer, so a large Journal keeps arriving in the background.
         let progress = FetchProgress()
@@ -219,6 +255,8 @@ final class SyncCoordinator: CloudTransportDelegate {
         case .couldNotDetermine: return .waitingForNetwork
         case .available: break
         }
+        // The account is there, but which one it is cannot be read until the device is online.
+        if syncingAccount == nil { return .waitingForNetwork }
         if quotaExceeded { return .unavailable(.storageFull) }
         if activeOperations > 0 { return .syncing }
         if networkUnavailable { return .waitingForNetwork }
@@ -234,10 +272,11 @@ final class SyncCoordinator: CloudTransportDelegate {
     // MARK: Outbox
 
     private func outboxChanged(added: [PendingChange], removed: [PendingChange]) {
+        refreshPendingCount()
+        guard syncingAccount != nil else { return }
         let addedSet = Set(added)
         transport?.removePending(removed.filter { !addedSet.contains($0) })
         transport?.addPending(added)
-        refreshPendingCount()
         guard !added.isEmpty, let sendDelay else { return }
         sendTask?.cancel()
         sendTask = Task { [weak self] in
@@ -310,11 +349,15 @@ final class SyncCoordinator: CloudTransportDelegate {
 
     func cloudTransport(didReset reset: CloudZoneReset) {
         switch reset {
-        case .zoneDeleted, .accountChanged:
+        case .zoneDeleted:
             // The device's data is never deleted by a reset: it is uploaded again (`REL-02`).
             sentChangeCounts = [:]
             try? store.requeueEverything()
+        case .signedIn(let identifier):
+            sync(account: identifier)
+            Task { await refreshAccountStatus() }
         case .signedOut:
+            stopSyncingAccount()
             Task { await refreshAccountStatus() }
         }
         refreshPendingCount()

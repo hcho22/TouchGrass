@@ -56,6 +56,10 @@ final class CloudKitTransport: CloudTransport {
         }
     }
 
+    func accountIdentifier() async -> String? {
+        try? await container.userRecordID().recordName
+    }
+
     func addPending(_ changes: [PendingChange]) {
         guard !changes.isEmpty else { return }
         start()
@@ -138,8 +142,8 @@ final class CloudKitTransport: CloudTransport {
 
         case .accountChange(let change):
             switch change.changeType {
-            case .signIn, .switchAccounts:
-                delegate?.cloudTransport(didReset: .accountChanged)
+            case .signIn(let currentUser), .switchAccounts(_, let currentUser):
+                delegate?.cloudTransport(didReset: .signedIn(account: currentUser.recordName))
             case .signOut:
                 delegate?.cloudTransport(didReset: .signedOut)
             @unknown default:

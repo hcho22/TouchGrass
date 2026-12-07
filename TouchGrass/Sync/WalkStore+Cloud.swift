@@ -234,7 +234,7 @@ extension WalkStore {
             walk.isHonourWalk = fields[CloudField.isHonourWalk]?.bool ?? false
             walk.outcomeRawValue = fields[CloudField.outcome]?.string
             walk.barMetAt = fields[CloudField.barMetAt]?.date
-            context.insert(walk)
+            insert(walk)
             return false
 
         case .sighting:
@@ -246,7 +246,7 @@ extension WalkStore {
                 sighting.createdAt = createdAt
                 sighting.lookalike = Lookalike.normalized(incoming.value)
                 sighting.lookalikeEditedAt = incoming.editedAt
-                context.insert(sighting)
+                insert(sighting)
                 return false
             }
             let local = MergeRules.Stamped(value: sighting.lookalike, editedAt: sighting.lookalikeEditedAt)
@@ -271,7 +271,7 @@ extension WalkStore {
             guard let plant = try plants().first(where: { $0.id == id.id }) else {
                 let plant = Plant(id: id.id, createdAt: createdAt, name: incoming.value)
                 plant.nameEditedAt = incoming.editedAt ?? createdAt
-                context.insert(plant)
+                insert(plant)
                 return false
             }
             let local = MergeRules.Stamped(value: plant.name, editedAt: plant.nameEditedAt)
@@ -283,7 +283,7 @@ extension WalkStore {
         case .preferences:
             let preferences = try preferences() ?? {
                 let created = Preferences(id: id.id, createdAt: createdAt)
-                context.insert(created)
+                insert(created)
                 return created
             }()
             var localWon = false
@@ -312,7 +312,7 @@ extension WalkStore {
                 let spend = StreakFreezeSpend(id: id.id, coveredDate: covered, spentAt: spentAt)
                 spend.createdAt = createdAt
                 spend.withdrawnAt = incomingWithdrawn
-                context.insert(spend)
+                insert(spend)
                 return false
             }
             spend.withdrawnAt = MergeRules.earliest(spend.withdrawnAt, incomingWithdrawn)
@@ -327,7 +327,7 @@ extension WalkStore {
             guard let favourite = try favouriteSighting(on: date) else {
                 let favourite = FavouriteSighting(date: date, sightingID: sightingID, chosenAt: incoming.editedAt ?? createdAt)
                 favourite.createdAt = createdAt
-                context.insert(favourite)
+                insert(favourite)
                 return false
             }
             let local = MergeRules.Stamped(value: favourite.sightingID, editedAt: favourite.chosenAt)

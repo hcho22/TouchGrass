@@ -28,7 +28,7 @@ xcodebuild -project TouchGrass.xcodeproj -scheme TouchGrass \
 The scheme runs two test bundles:
 
 - `TouchGrassTests`: the walking-minute engine against the JSON fixtures in `TouchGrassTests/Fixtures`, outcome classification, the Walk lifecycle with on-device storage, photo metadata, the platform guardrails, and the string catalog.
-  For M2 it adds the data model and its migration from the M1 store, and sync with two or three simulated devices on a fake iCloud: offline changes, conflicting Lookalike edits, deletions racing edits, two Plants, unavailable iCloud, and restore after a reinstall.
+  For M2 it adds the data model and its migration from the M1 store, and sync with two or three simulated devices on a fake iCloud: offline changes, conflicting Lookalike edits, deletions racing edits, two Plants, unavailable iCloud, switching iCloud accounts, and restore after a reinstall.
 - `TouchGrassUITests`: end-to-end flows in the simulator: Walks (completed, ended itself, no Sighting, Finish confirmation, motion and camera permissions, survival across termination), the Journal grid and Lookalike editing, restore after a reinstall, and the iCloud status and one-time notice.
 
 `scripts/check-guardrails.sh path/to/TouchGrass.app` checks any build, including Release, for location, Health, Watch, background modes, entitlements beyond CloudKit, and anything linked from outside the OS (`PLAT-03`, `PLAT-04`, `PLAT-05`, `BATT-01`, `DATA-01`).

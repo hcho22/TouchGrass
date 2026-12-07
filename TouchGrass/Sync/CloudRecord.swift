@@ -162,8 +162,8 @@ nonisolated enum CloudTransportError: Error, Equatable {
 nonisolated enum CloudZoneReset: Equatable, Sendable {
     /// The zone that holds the Walker's records was deleted or purged, for example from iCloud settings.
     case zoneDeleted
-    /// The Walker signed in to iCloud, or switched to another account.
-    case accountChanged
+    /// The Walker signed in to iCloud, or switched to another account, identified by its user record name.
+    case signedIn(account: String)
     /// The Walker signed out of iCloud.
     case signedOut
 }

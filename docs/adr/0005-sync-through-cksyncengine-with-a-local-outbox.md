@@ -22,7 +22,7 @@ If the Walker's zone is deleted, the device keeps all its data and uploads it ag
 
 Every record belongs to one iCloud account, and a device shows and syncs only the records of the account it is signed in to.
 The first account a device signs in to claims every record made before it, so a phone used without iCloud uploads its data on the first sign-in.
-When the device switches to another account, the previous account's records stay on the device, hidden and never uploaded, and come back with their unsent changes if that account signs in again; only a Walk in progress, which has never left the device, carries on under the new account.
+When the device switches to another account, the previous account's records stay on the device, hidden and never uploaded, and come back with their unsent changes if that account signs in again; this includes a Walk in progress, which resumes when its account returns.
 Nothing is sent or fetched until the signed-in account is identified, so no record can reach an account it does not belong to.
 
 `CKSyncEngine` sits behind the `CloudTransport` protocol.

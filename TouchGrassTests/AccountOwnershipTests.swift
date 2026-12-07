@@ -110,7 +110,7 @@ struct AccountOwnershipTests {
         #expect(try phone.store.pendingChanges().isEmpty)
     }
 
-    @Test func aWalkInProgressCarriesOnUnderTheNewAccount() async throws {
+    @Test func aWalkInProgressStaysWithItsAccountAndNeverReachesAnother() async throws {
         let world = SyncWorld()
         let serverB = FakeCloudServer()
         let phone = try world.device("phone")
@@ -121,12 +121,22 @@ struct AccountOwnershipTests {
         try await phone.controller.addSighting(photo: samplePhotoData(), capturedAt: world.clock.now)
 
         phone.transport.signIn(to: serverB, as: "walkerB")
+        phone.controller.storeAccountDidChange()
+        #expect(phone.controller.activeWalk == nil)
+        #expect(try phone.store.inProgressWalk() == nil)
+        #expect(try phone.sightings().isEmpty)
         world.clock.advance(minutes: 11)
+        await phone.syncNow()
+        #expect(serverB.recordNames.isEmpty)
+
+        phone.transport.signIn(to: world.server, as: "walker")
+        phone.controller.storeAccountDidChange()
+        #expect(phone.controller.activeWalk?.id == walk.id)
+        #expect(phone.controller.sightings.count == 1)
         await phone.controller.finish()
         await phone.syncNow()
-
-        #expect(serverB.record(CloudRecordID(.walk, walk.id)) != nil)
-        #expect(serverB.recordNames.count == 3)
-        #expect(world.server.recordNames.isEmpty)
+        #expect(world.server.record(CloudRecordID(.walk, walk.id)) != nil)
+        #expect(world.server.recordNames.count == 3)
+        #expect(serverB.recordNames.isEmpty)
     }
 }

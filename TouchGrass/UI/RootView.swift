@@ -33,6 +33,9 @@ struct RootView: View {
             }
         }
         .animation(.smooth(duration: 0.3), value: screenKey)
+        .onChange(of: controller.store.account) {
+            controller.storeAccountDidChange()
+        }
         .onChange(of: scenePhase, initial: true) { _, phase in
             switch phase {
             case .active:

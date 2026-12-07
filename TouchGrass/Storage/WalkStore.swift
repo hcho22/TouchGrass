@@ -24,7 +24,7 @@ final class WalkStore {
 
     /// The iCloud account whose records this store shows and changes; empty until the first sign-in.
     /// Every read below only sees this account's records, and every new record belongs to it.
-    @ObservationIgnored private(set) var account: String
+    private(set) var account: String
 
     /// Told about outbox changes after they are saved, so the sync transport can send them.
     @ObservationIgnored var outboxObserver: ((_ added: [PendingChange], _ removed: [PendingChange]) -> Void)?
@@ -97,8 +97,8 @@ final class WalkStore {
     /// Makes `newAccount` the iCloud account whose records this store shows and syncs (`SYNC-01`).
     ///
     /// The first account to sign in claims every record made before it. Switching to another account keeps the
-    /// previous account's records on the device, hidden and out of sync, until that account signs in again; only
-    /// a Walk in progress, which has never left the device, carries on under the new account. Nothing is deleted.
+    /// previous account's records on the device, hidden and out of sync, including a Walk in progress, until that
+    /// account signs in again. Nothing is deleted.
     func adopt(account newAccount: String) throws {
         guard newAccount != account else { return }
         var moving: [any AccountOwned] = []
@@ -110,9 +110,6 @@ final class WalkStore {
             moving += try streakFreezeSpends() as [any AccountOwned]
             moving += try favouriteSightings() as [any AccountOwned]
             moving += try recordStates() as [any AccountOwned]
-        } else if let walk = try inProgressWalk() {
-            moving.append(walk)
-            moving += try sightings(forWalk: walk.id) as [any AccountOwned]
         }
         for record in moving { record.account = newAccount }
         if let device = try context.fetch(FetchDescriptor<DeviceAccount>()).first {

@@ -138,6 +138,23 @@ final class WalkController {
         }
     }
 
+    /// Shows the Walks of the iCloud account the store now shows. A Walk in progress of the previous account stays
+    /// on the device, hidden, and resumes when that account signs in again.
+    func storeAccountDidChange() {
+        stopTracking()
+        activeWalk = nil
+        sightings = []
+        historyRecords = []
+        liveRecords = []
+        evaluation = .empty
+        countingState = .notCounting
+        finishedWalk = nil
+        restore()
+        guard activeWalk != nil, isForeground else { return }
+        startTracking()
+        Task { await rebuild() }
+    }
+
     /// Rebuilds the Walk from stored motion records and resumes live counting (`WALK-14`, `WALK-15`).
     func sceneDidBecomeActive() async {
         isForeground = true

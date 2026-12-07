@@ -1,0 +1,48 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  # Builds the app, runs both test bundles of the TouchGrass scheme, and checks the platform guardrails
+  # (PLAT-03, PLAT-04, PLAT-05, BATT-01) on the Debug build that was tested and on a Release build.
+  # Nothing is signed: Config/Signing.xcconfig leaves the team empty and Signing.local.xcconfig is optional.
+  test:
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v7
+      - name: Create a simulator
+        run: |
+          udid=$(xcrun simctl create 'TouchGrass CI' com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro com.apple.CoreSimulator.SimRuntime.iOS-26-5)
+          echo "SIMULATOR_UDID=$udid" >> "$GITHUB_ENV"
+      - name: Build and test
+        run: |
+          xcodebuild -project TouchGrass.xcodeproj -scheme TouchGrass \
+            -destination "id=$SIMULATOR_UDID" \
+            -derivedDataPath DerivedData -resultBundlePath DerivedData/TouchGrass.xcresult \
+            CODE_SIGNING_ALLOWED=NO test
+      - name: Check guardrails on the tested Debug build
+        run: scripts/check-guardrails.sh DerivedData/Build/Products/Debug-iphonesimulator/TouchGrass.app
+      - name: Build Release
+        run: |
+          xcodebuild -project TouchGrass.xcodeproj -scheme TouchGrass -configuration Release \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO build
+      - name: Check guardrails on the Release build
+        run: scripts/check-guardrails.sh DerivedData/Build/Products/Release-iphonesimulator/TouchGrass.app
+      - name: Keep the test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: DerivedData/TouchGrass.xcresult
+          if-no-files-found: ignore
+          retention-days: 14

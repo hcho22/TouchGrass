@@ -28,6 +28,8 @@ The scheme runs two test bundles:
 
 `scripts/check-guardrails.sh path/to/TouchGrass.app` checks any build, including Release, for location, Health, Watch, background modes, and anything linked from outside the OS (`PLAT-03`, `PLAT-04`, `PLAT-05`, `BATT-01`).
 
+CI (`.github/workflows/ci.yml`) runs on every pull request and every push to `main`: it runs both test bundles unsigned on a new iPhone 17 Pro simulator with Xcode 26.5, then runs the guardrail check on the Debug build it tested and on a Release build.
+
 ## Installing on an iPhone
 
 No signing identity is committed.

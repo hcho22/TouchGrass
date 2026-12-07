@@ -9,8 +9,8 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  # Builds the app, runs both test bundles of the TouchGrass scheme, and checks the platform guardrails
-  # (PLAT-03, PLAT-04, PLAT-05, BATT-01) on the Debug build that was tested and on a Release build.
+  # Builds the app, runs both test bundles of the TouchGrass scheme, and runs scripts/check-guardrails.sh
+  # on the Debug build that was tested and on a Release build.
   # Nothing is signed: Config/Signing.xcconfig leaves the team empty and Signing.local.xcconfig is optional.
   test:
     runs-on: macos-26

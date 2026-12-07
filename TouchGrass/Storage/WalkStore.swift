@@ -23,7 +23,8 @@ final class WalkStore {
     private(set) var revision = 0
 
     /// The iCloud account whose records this store shows and changes; empty until the first sign-in.
-    /// Every read below only sees this account's records, and every new record belongs to it.
+    /// Every read below only sees this account's records. A new Walk belongs to it; everything recorded for a Walk belongs
+    /// to the Walk's account instead.
     @ObservationIgnored private(set) var account: String
 
     /// Told about outbox changes after they are saved, so the sync transport can send them.

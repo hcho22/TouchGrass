@@ -68,7 +68,7 @@ done
 
 if [ -d "$app/Frameworks" ]; then
   # Xcode embeds its own test frameworks into a build made for testing; nothing else may be embedded.
-  embedded=$(ls "$app/Frameworks" | grep -v -E '^(libXCTest.*\.dylib|XC[A-Za-z]*\.framework|Testing\.framework)$' || true)
+  embedded=$(for item in "$app/Frameworks"/*; do [ -e "$item" ] && basename "$item"; done | grep -v -E '^(libXCTest.*\.dylib|XC[A-Za-z]*\.framework|Testing\.framework)$' || true)
   if [ -n "$embedded" ]; then
     fail "the app embeds frameworks: $(echo "$embedded" | tr '\n' ' ')"
   fi

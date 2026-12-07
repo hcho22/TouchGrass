@@ -1,0 +1,30 @@
+{
+  "summary": "WALK-06: the Walk ends itself exactly when the 5-minute idle threshold is reached.",
+  "source": "authored",
+  "walkStart": "2026-12-01T12:00:00Z",
+  "now": 600,
+  "records": [
+    {
+      "t": 0,
+      "kinds": [
+        "walking"
+      ],
+      "confidence": "high"
+    },
+    {
+      "t": 300,
+      "kinds": [
+        "stationary"
+      ],
+      "confidence": "high"
+    }
+  ],
+  "sightings": [],
+  "expect": {
+    "walkingSeconds": 300,
+    "endsItself": true,
+    "detectedAt": 600,
+    "endTime": 300,
+    "isWalkingNow": false
+  }
+}

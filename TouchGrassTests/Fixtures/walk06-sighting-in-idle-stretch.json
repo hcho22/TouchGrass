@@ -1,0 +1,32 @@
+{
+  "summary": "WALK-06, OQ-02, OQ-03: a Sighting inside the idle stretch does not restart the idle clock, and sets the end time because it is later than the last walking motion.",
+  "source": "authored",
+  "walkStart": "2026-12-01T12:00:00Z",
+  "now": 900,
+  "records": [
+    {
+      "t": 0,
+      "kinds": [
+        "walking"
+      ],
+      "confidence": "high"
+    },
+    {
+      "t": 360,
+      "kinds": [
+        "stationary"
+      ],
+      "confidence": "high"
+    }
+  ],
+  "sightings": [
+    480
+  ],
+  "expect": {
+    "walkingSeconds": 360,
+    "endsItself": true,
+    "detectedAt": 660,
+    "endTime": 480,
+    "isWalkingNow": false
+  }
+}

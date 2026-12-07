@@ -1,0 +1,34 @@
+{
+  "summary": "WALK-06: standing still for 4 minutes after the Start tap does not end the Walk.",
+  "source": "authored",
+  "walkStart": "2026-12-01T12:00:00Z",
+  "now": 600,
+  "records": [
+    {
+      "t": 0,
+      "kinds": [
+        "stationary"
+      ],
+      "confidence": "high"
+    },
+    {
+      "t": 240,
+      "kinds": [
+        "walking"
+      ],
+      "confidence": "high"
+    }
+  ],
+  "sightings": [],
+  "expect": {
+    "walkingSeconds": 360,
+    "endsItself": false,
+    "walkingIntervals": [
+      [
+        240,
+        600
+      ]
+    ],
+    "isWalkingNow": true
+  }
+}

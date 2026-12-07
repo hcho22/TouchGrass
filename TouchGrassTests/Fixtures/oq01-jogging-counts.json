@@ -1,0 +1,41 @@
+{
+  "summary": "WALK-03, OQ-01: running is on-foot step motion and counts, merged with adjacent walking.",
+  "source": "authored",
+  "walkStart": "2026-12-01T12:00:00Z",
+  "now": 600,
+  "records": [
+    {
+      "t": 0,
+      "kinds": [
+        "running"
+      ],
+      "confidence": "high"
+    },
+    {
+      "t": 300,
+      "kinds": [
+        "walking"
+      ],
+      "confidence": "high"
+    },
+    {
+      "t": 480,
+      "kinds": [
+        "stationary"
+      ],
+      "confidence": "high"
+    }
+  ],
+  "sightings": [],
+  "expect": {
+    "walkingSeconds": 480,
+    "endsItself": false,
+    "walkingIntervals": [
+      [
+        0,
+        480
+      ]
+    ],
+    "isWalkingNow": false
+  }
+}

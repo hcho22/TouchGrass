@@ -1,0 +1,63 @@
+{
+  "summary": "WALK-03: only stretches with walking motion count; two stationary stretches are left out.",
+  "source": "authored",
+  "walkStart": "2026-12-01T12:00:00Z",
+  "now": 720,
+  "records": [
+    {
+      "t": 0,
+      "kinds": [
+        "walking"
+      ],
+      "confidence": "high"
+    },
+    {
+      "t": 180,
+      "kinds": [
+        "stationary"
+      ],
+      "confidence": "high"
+    },
+    {
+      "t": 300,
+      "kinds": [
+        "walking"
+      ],
+      "confidence": "high"
+    },
+    {
+      "t": 540,
+      "kinds": [
+        "stationary"
+      ],
+      "confidence": "high"
+    },
+    {
+      "t": 600,
+      "kinds": [
+        "walking"
+      ],
+      "confidence": "high"
+    }
+  ],
+  "sightings": [],
+  "expect": {
+    "walkingSeconds": 540,
+    "endsItself": false,
+    "walkingIntervals": [
+      [
+        0,
+        180
+      ],
+      [
+        300,
+        540
+      ],
+      [
+        600,
+        720
+      ]
+    ],
+    "isWalkingNow": true
+  }
+}

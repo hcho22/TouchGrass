@@ -1,0 +1,24 @@
+{
+  "summary": "WALK-04: a phone at rest for 15 minutes is credited with no walking minutes (and the Walk ends itself after 5).",
+  "source": "authored",
+  "walkStart": "2026-12-01T12:00:00Z",
+  "now": 900,
+  "records": [
+    {
+      "t": -30,
+      "kinds": [
+        "stationary"
+      ],
+      "confidence": "high"
+    }
+  ],
+  "sightings": [],
+  "expect": {
+    "walkingSeconds": 0,
+    "endsItself": true,
+    "detectedAt": 300,
+    "endTime": 0,
+    "walkingIntervals": [],
+    "isWalkingNow": false
+  }
+}

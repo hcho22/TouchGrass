@@ -1,0 +1,45 @@
+{
+  "summary": "WALK-05: a 1-minute stop pauses counting, the Walk continues, and the stop is excluded.",
+  "source": "authored",
+  "walkStart": "2026-12-01T12:00:00Z",
+  "now": 780,
+  "records": [
+    {
+      "t": 0,
+      "kinds": [
+        "walking"
+      ],
+      "confidence": "high"
+    },
+    {
+      "t": 360,
+      "kinds": [
+        "stationary"
+      ],
+      "confidence": "high"
+    },
+    {
+      "t": 420,
+      "kinds": [
+        "walking"
+      ],
+      "confidence": "high"
+    }
+  ],
+  "sightings": [],
+  "expect": {
+    "walkingSeconds": 720,
+    "endsItself": false,
+    "walkingIntervals": [
+      [
+        0,
+        360
+      ],
+      [
+        420,
+        780
+      ]
+    ],
+    "isWalkingNow": true
+  }
+}

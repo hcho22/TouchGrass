@@ -1,0 +1,61 @@
+{
+  "summary": "WALK-14, M1 demo: a 12-minute locked walk with a 1-minute stop, rebuilt in one read when the app becomes active again.",
+  "source": "authored",
+  "walkStart": "2026-12-01T12:00:00Z",
+  "now": 840,
+  "records": [
+    {
+      "t": -120,
+      "kinds": [
+        "stationary"
+      ],
+      "confidence": "high"
+    },
+    {
+      "t": 2,
+      "kinds": [
+        "walking"
+      ],
+      "confidence": "high"
+    },
+    {
+      "t": 362,
+      "kinds": [
+        "stationary"
+      ],
+      "confidence": "high"
+    },
+    {
+      "t": 422,
+      "kinds": [
+        "walking"
+      ],
+      "confidence": "high"
+    },
+    {
+      "t": 782,
+      "kinds": [
+        "stationary"
+      ],
+      "confidence": "high"
+    }
+  ],
+  "sightings": [
+    790
+  ],
+  "expect": {
+    "walkingSeconds": 720,
+    "endsItself": false,
+    "walkingIntervals": [
+      [
+        2,
+        362
+      ],
+      [
+        422,
+        782
+      ]
+    ],
+    "isWalkingNow": false
+  }
+}

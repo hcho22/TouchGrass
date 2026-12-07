@@ -1,0 +1,32 @@
+{
+  "summary": "WALK-06, OQ-03: when the last walking motion is later than the last Sighting, it is the end time.",
+  "source": "authored",
+  "walkStart": "2026-12-01T12:00:00Z",
+  "now": 1000,
+  "records": [
+    {
+      "t": 0,
+      "kinds": [
+        "walking"
+      ],
+      "confidence": "high"
+    },
+    {
+      "t": 420,
+      "kinds": [
+        "stationary"
+      ],
+      "confidence": "high"
+    }
+  ],
+  "sightings": [
+    120
+  ],
+  "expect": {
+    "walkingSeconds": 420,
+    "endsItself": true,
+    "detectedAt": 720,
+    "endTime": 420,
+    "isWalkingNow": false
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "summary": "WALK-06: a 4-minute stop does not end the Walk.",
+  "source": "authored",
+  "walkStart": "2026-12-01T12:00:00Z",
+  "now": 780,
+  "records": [
+    {
+      "t": 0,
+      "kinds": [
+        "walking"
+      ],
+      "confidence": "high"
+    },
+    {
+      "t": 360,
+      "kinds": [
+        "stationary"
+      ],
+      "confidence": "high"
+    },
+    {
+      "t": 600,
+      "kinds": [
+        "walking"
+      ],
+      "confidence": "high"
+    }
+  ],
+  "sightings": [],
+  "expect": {
+    "walkingSeconds": 540,
+    "endsItself": false,
+    "walkingIntervals": [
+      [
+        0,
+        360
+      ],
+      [
+        600,
+        780
+      ]
+    ],
+    "isWalkingNow": true
+  }
+}

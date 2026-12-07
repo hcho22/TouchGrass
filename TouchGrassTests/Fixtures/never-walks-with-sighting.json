@@ -1,0 +1,25 @@
+{
+  "summary": "WALK-06, OQ-03: a Walk with no walking motion ends itself 5 minutes after the Start tap, ending at its last Sighting.",
+  "source": "authored",
+  "walkStart": "2026-12-01T12:00:00Z",
+  "now": 400,
+  "records": [
+    {
+      "t": 0,
+      "kinds": [
+        "stationary"
+      ],
+      "confidence": "high"
+    }
+  ],
+  "sightings": [
+    60
+  ],
+  "expect": {
+    "walkingSeconds": 0,
+    "endsItself": true,
+    "detectedAt": 300,
+    "endTime": 60,
+    "isWalkingNow": false
+  }
+}

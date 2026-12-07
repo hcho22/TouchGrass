@@ -1,0 +1,42 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "App name under the Home Screen icon.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch Grass"
+          }
+        }
+      }
+    },
+    "NSCameraUsageDescription" : {
+      "comment" : "Camera purpose string (PRIV-01). Keep identical to INFOPLIST_KEY_NSCameraUsageDescription.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch Grass uses the camera to take Sightings during your Walks."
+          }
+        }
+      }
+    },
+    "NSMotionUsageDescription" : {
+      "comment" : "Motion purpose string (PRIV-01). Keep identical to INFOPLIST_KEY_NSMotionUsageDescription.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch Grass uses your iPhone's motion data to count your walking minutes during a Walk."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

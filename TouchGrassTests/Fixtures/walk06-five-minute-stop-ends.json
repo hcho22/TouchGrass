@@ -1,0 +1,36 @@
+{
+  "summary": "WALK-06: 5 minutes without walking motion ends the Walk; end time is the last walking motion.",
+  "source": "authored",
+  "walkStart": "2026-12-01T12:00:00Z",
+  "now": 900,
+  "records": [
+    {
+      "t": 0,
+      "kinds": [
+        "walking"
+      ],
+      "confidence": "high"
+    },
+    {
+      "t": 360,
+      "kinds": [
+        "stationary"
+      ],
+      "confidence": "high"
+    }
+  ],
+  "sightings": [],
+  "expect": {
+    "walkingSeconds": 360,
+    "endsItself": true,
+    "detectedAt": 660,
+    "endTime": 360,
+    "walkingIntervals": [
+      [
+        0,
+        360
+      ]
+    ],
+    "isWalkingNow": false
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "summary": "WALK-01: walking motion from before the Start tap never counts; a stretch already under way is clipped to the Start instant.",
+  "source": "authored",
+  "walkStart": "2026-12-01T12:00:00Z",
+  "now": 400,
+  "records": [
+    {
+      "t": -600,
+      "kinds": [
+        "walking"
+      ],
+      "confidence": "high"
+    },
+    {
+      "t": 180,
+      "kinds": [
+        "stationary"
+      ],
+      "confidence": "high"
+    }
+  ],
+  "sightings": [],
+  "expect": {
+    "walkingSeconds": 180,
+    "endsItself": false,
+    "walkingIntervals": [
+      [
+        0,
+        180
+      ]
+    ],
+    "isWalkingNow": false
+  }
+}

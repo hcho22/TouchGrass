@@ -1,0 +1,32 @@
+{
+  "summary": "WALK-06: a Sighting time after the Walk ended itself cannot move its end time.",
+  "source": "authored",
+  "walkStart": "2026-12-01T12:00:00Z",
+  "now": 900,
+  "records": [
+    {
+      "t": 0,
+      "kinds": [
+        "walking"
+      ],
+      "confidence": "high"
+    },
+    {
+      "t": 300,
+      "kinds": [
+        "stationary"
+      ],
+      "confidence": "high"
+    }
+  ],
+  "sightings": [
+    700
+  ],
+  "expect": {
+    "walkingSeconds": 300,
+    "endsItself": true,
+    "detectedAt": 600,
+    "endTime": 300,
+    "isWalkingNow": false
+  }
+}

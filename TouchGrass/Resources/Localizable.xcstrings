@@ -1,0 +1,810 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "camera.close" : {
+      "comment" : "Accessibility label of the camera close button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close camera"
+          }
+        }
+      }
+    },
+    "camera.delete" : {
+      "comment" : "Post-capture card button that deletes the Sighting.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        }
+      }
+    },
+    "camera.delete.cancel" : {
+      "comment" : "Button that keeps a Sighting instead of deleting it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep it"
+          }
+        }
+      }
+    },
+    "camera.delete.confirm" : {
+      "comment" : "Destructive button that deletes a Sighting.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Sighting"
+          }
+        }
+      }
+    },
+    "camera.delete.message" : {
+      "comment" : "Message of the confirmation before deleting a Sighting (SIGHT-11).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once it's deleted, it's gone for good."
+          }
+        }
+      }
+    },
+    "camera.delete.title" : {
+      "comment" : "Title of the confirmation before deleting a Sighting (SIGHT-11).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this Sighting?"
+          }
+        }
+      }
+    },
+    "camera.denied.body" : {
+      "comment" : "Body of the camera-denied screen (PERM-03).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Completed Walk needs at least one Sighting, and Sightings come from the camera. In Settings, turn on Camera for Touch Grass.\n\nYour Walk keeps counting in the meantime."
+          }
+        }
+      }
+    },
+    "camera.denied.title" : {
+      "comment" : "Title of the screen shown when the camera button is tapped with camera access denied (PERM-03).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camera access is off"
+          }
+        }
+      }
+    },
+    "camera.done" : {
+      "comment" : "Post-capture card button that returns to the camera for another Sighting.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        }
+      }
+    },
+    "camera.explain.body" : {
+      "comment" : "Body of the explanation shown before the camera permission prompt (PERM-03, PRIV-01).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Sighting is a photo you take in Touch Grass during a Walk. The camera is on only while this screen is open, and Touch Grass never looks in your photo library.\n\niOS will ask you next."
+          }
+        }
+      }
+    },
+    "camera.explain.title" : {
+      "comment" : "Title of the explanation shown before the camera permission prompt (PERM-03).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sightings come from the camera"
+          }
+        }
+      }
+    },
+    "camera.photo.accessibility" : {
+      "comment" : "VoiceOver description of a Sighting photo without a Lookalike (A11Y-01). %@ is the capture time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sighting taken at %@"
+          }
+        }
+      }
+    },
+    "camera.saveFailed" : {
+      "comment" : "Error shown when a capture cannot be stored.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That Sighting couldn't be saved. Try again."
+          }
+        }
+      }
+    },
+    "camera.saved" : {
+      "comment" : "Title of the card shown right after a capture, and the VoiceOver announcement of each capture (SIGHT-05, A11Y-06).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sighting saved"
+          }
+        }
+      }
+    },
+    "camera.shutter" : {
+      "comment" : "Accessibility label of the shutter button (A11Y-06).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take a Sighting"
+          }
+        }
+      }
+    },
+    "camera.unavailable" : {
+      "comment" : "Shown when the camera cannot start.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The camera isn't available right now. Your Walk keeps counting."
+          }
+        }
+      }
+    },
+    "common.close" : {
+      "comment" : "Button that closes a screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        }
+      }
+    },
+    "common.continue" : {
+      "comment" : "Button that continues to a system permission prompt.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        }
+      }
+    },
+    "common.notNow" : {
+      "comment" : "Button that dismisses a permission explanation without asking.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not now"
+          }
+        }
+      }
+    },
+    "common.openSettings" : {
+      "comment" : "Button that opens Touch Grass's page in the system Settings app.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Settings"
+          }
+        }
+      }
+    },
+    "error.storage.body" : {
+      "comment" : "Body shown when the on-device store cannot be opened.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Walks are stored on this iPhone, and something stopped Touch Grass from reading them. Restarting the app or the iPhone usually fixes it."
+          }
+        }
+      }
+    },
+    "error.storage.title" : {
+      "comment" : "Title shown when the on-device store cannot be opened.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch Grass couldn't open its storage"
+          }
+        }
+      }
+    },
+    "finish.autoEnded" : {
+      "comment" : "Finish screen line for a Walk that ended itself (WALK-06). 1: the recorded end time, 2: the idle threshold in minutes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Walk ended itself at %1$@ after about %2$lld minutes without walking."
+          }
+        }
+      }
+    },
+    "finish.completed.body" : {
+      "comment" : "Finish screen line for a Completed Walk.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten minutes of walking and a Sighting to prove it. Your grass is delighted."
+          }
+        }
+      }
+    },
+    "finish.completed.title" : {
+      "comment" : "Finish screen title for a Completed Walk (section 7.7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completed Walk!"
+          }
+        }
+      }
+    },
+    "finish.home" : {
+      "comment" : "Finish screen button that returns to Home.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to Home"
+          }
+        }
+      }
+    },
+    "finish.noSighting.body" : {
+      "comment" : "Finish screen line for a Walk with enough walking minutes and no Sighting (WALK-11).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plenty of walking, but a Walk needs a Sighting to count. Next time, take one of anything that catches your eye."
+          }
+        }
+      }
+    },
+    "finish.noSighting.title" : {
+      "comment" : "Finish screen title for a Walk with 10 walking minutes but no Sighting (WALK-11).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unfinished Walk"
+          }
+        }
+      }
+    },
+    "finish.short.body" : {
+      "comment" : "Finish screen line for a Walk short of 10 walking minutes. 1: walking minutes, 2: the 10-minute bar.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You got %1$lld of %2$lld walking minutes in. Try again whenever you're ready. Your grass isn't going anywhere."
+          }
+        }
+      }
+    },
+    "finish.short.sightingKept" : {
+      "comment" : "Finish screen note for an Unfinished Walk with one Sighting (WALK-10).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Sighting is kept in the Journal."
+          }
+        }
+      }
+    },
+    "finish.short.sightingsKept" : {
+      "comment" : "Finish screen note for an Unfinished Walk with several Sightings (WALK-10).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Sightings are kept in the Journal."
+          }
+        }
+      }
+    },
+    "finish.short.title" : {
+      "comment" : "Finish screen title for a Walk that ended before 10 walking minutes (WALK-10).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unfinished Walk"
+          }
+        }
+      }
+    },
+    "finish.stat.sightings" : {
+      "comment" : "Finish screen label for the Walk's Sighting count.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sightings"
+          }
+        }
+      }
+    },
+    "finish.stat.walkingMinutes" : {
+      "comment" : "Finish screen label for the Walk's walking minutes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walking minutes"
+          }
+        }
+      }
+    },
+    "home.backToWalk" : {
+      "comment" : "Home screen bar shown while a Walk is in progress.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to your Walk"
+          }
+        }
+      }
+    },
+    "home.start" : {
+      "comment" : "Home screen main action that starts a Walk (WALK-01).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start a Walk"
+          }
+        }
+      }
+    },
+    "home.tagline" : {
+      "comment" : "Home screen line under the title that states the daily bar.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One Walk a day: 10 minutes of walking and one Sighting. Your grass is waiting."
+          }
+        }
+      }
+    },
+    "home.title" : {
+      "comment" : "App name shown as the Home screen title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch Grass"
+          }
+        }
+      }
+    },
+    "home.walkInProgress" : {
+      "comment" : "Home bar detail while a Walk is in progress (section 7.2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld walking minute so far"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld walking minutes so far"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "motion.denied.body" : {
+      "comment" : "Body of the motion-denied screen (PERM-02). No Walk starts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch Grass counts walking minutes from your iPhone's motion data, so a Walk can't start without it.\n\nIn Settings, turn on Motion & Fitness for Touch Grass. If Fitness Tracking is off under Privacy & Security > Motion & Fitness, turn that on too."
+          }
+        }
+      }
+    },
+    "motion.denied.title" : {
+      "comment" : "Title of the screen shown when Start is tapped with motion access denied (PERM-02).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motion access is off"
+          }
+        }
+      }
+    },
+    "motion.explain.body" : {
+      "comment" : "Body of the explanation shown before the motion permission prompt (PERM-01, PRIV-01).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your iPhone's motion sensors tell Touch Grass when you're walking, so only real walking minutes count toward your Walk. Touch Grass never uses your location.\n\niOS will ask you next."
+          }
+        }
+      }
+    },
+    "motion.explain.title" : {
+      "comment" : "Title of the explanation shown before the motion permission prompt (PERM-01).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch Grass counts real walking"
+          }
+        }
+      }
+    },
+    "motion.restricted.body" : {
+      "comment" : "Body of the motion screen when iOS reports access as restricted (OQ-08, handled like a denial in M1).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch Grass counts walking minutes from your iPhone's motion data, and this iPhone isn't sharing it right now.\n\nCheck that Fitness Tracking is on under Settings > Privacy & Security > Motion & Fitness. If Screen Time or an organisation manages this iPhone, they can allow it there."
+          }
+        }
+      }
+    },
+    "motion.unavailable.body" : {
+      "comment" : "Body of the screen shown when the hardware cannot record motion (M1; Honour Walks arrive in M5).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch Grass counts walking minutes from motion data, and this iPhone doesn't provide it, so a Walk can't start here yet."
+          }
+        }
+      }
+    },
+    "motion.unavailable.title" : {
+      "comment" : "Title of the screen shown when the hardware cannot record motion.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This iPhone can't count walking"
+          }
+        }
+      }
+    },
+    "walk.barMet" : {
+      "comment" : "Walk screen line once both conditions of a Completed Walk are met (WALK-17, WALK-07).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's bar is met! Keep wandering as long as you like."
+          }
+        }
+      }
+    },
+    "walk.camera" : {
+      "comment" : "Walk screen camera button (SIGHT-01).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take a Sighting"
+          }
+        }
+      }
+    },
+    "walk.confirm.finishAnyway" : {
+      "comment" : "Button of the Finish confirmation that ends the Walk unfinished (WALK-08).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish anyway"
+          }
+        }
+      }
+    },
+    "walk.confirm.keepWalking" : {
+      "comment" : "Default button of the Finish confirmation (WALK-08).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep walking"
+          }
+        }
+      }
+    },
+    "walk.confirm.minutes" : {
+      "comment" : "Finish confirmation when only walking minutes are missing (WALK-08).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You still need %lld more walking minute for a Completed Walk."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You still need %lld more walking minutes for a Completed Walk."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "walk.confirm.minutesAndSighting" : {
+      "comment" : "Finish confirmation when both walking minutes and a Sighting are missing (WALK-08).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You still need %lld more walking minute and a Sighting for a Completed Walk."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You still need %lld more walking minutes and a Sighting for a Completed Walk."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "walk.confirm.sighting" : {
+      "comment" : "Finish confirmation when only a Sighting is missing (WALK-08).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You still need a Sighting for a Completed Walk."
+          }
+        }
+      }
+    },
+    "walk.confirm.title" : {
+      "comment" : "Title of the confirmation shown when Finish is tapped before the Walk is complete (WALK-08).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish this Walk?"
+          }
+        }
+      }
+    },
+    "walk.finish" : {
+      "comment" : "Walk screen button that ends the Walk (WALK-08).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish"
+          }
+        }
+      }
+    },
+    "walk.minimize" : {
+      "comment" : "Accessibility label of the button that leaves the Walk screen for Home while the Walk keeps going.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to Home"
+          }
+        }
+      }
+    },
+    "walk.minutes.accessibility" : {
+      "comment" : "VoiceOver value of the progress ring. 1: walking minutes so far, 2: the 10-minute bar.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld walking minutes"
+          }
+        }
+      }
+    },
+    "walk.minutes.caption" : {
+      "comment" : "Caption under the big walking-minute number in the progress ring. %lld is the 10-minute bar.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "of %lld walking minutes"
+          }
+        }
+      }
+    },
+    "walk.sightings.count" : {
+      "comment" : "Walk screen Sighting count (WALK-17).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Sighting"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Sightings"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "walk.sightings.none" : {
+      "comment" : "Walk screen Sighting count when there are none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Sightings yet"
+          }
+        }
+      }
+    },
+    "walk.status.counting" : {
+      "comment" : "Walk screen status while walking motion is being counted (WALK-17).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walking - minutes are counting"
+          }
+        }
+      }
+    },
+    "walk.status.paused" : {
+      "comment" : "Walk screen status while no walking motion is counted (WALK-05).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopped - minutes count again when you walk"
+          }
+        }
+      }
+    },
+    "walk.status.unavailable" : {
+      "comment" : "Walk screen status when motion records cannot be read, for example after motion access was turned off.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can't read motion right now - minutes are on hold"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

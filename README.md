@@ -2,6 +2,7 @@
 
 An iPhone app that gets people who sit all day to take one real Walk of at least 10 minutes every day, proven with a Sighting taken along the way.
 The product is defined in [docs/prd/v1.md](docs/prd/v1.md), its language in [GLOSSARY.md](GLOSSARY.md), and its lasting decisions in [docs/adr](docs/adr).
+Every screen and on-screen feature has one name in [FEATURE_MAP.md](FEATURE_MAP.md).
 
 The app covers milestones M1 and M2 of the PRD:
 
@@ -32,6 +33,8 @@ The scheme runs two test bundles:
 - `TouchGrassUITests`: end-to-end flows in the simulator: Walks (completed, ended itself, no Sighting, Finish confirmation, motion and camera permissions, survival across termination), the Journal grid and Lookalike editing, restore after a reinstall, and the iCloud status and one-time notice.
 
 `scripts/check-guardrails.sh path/to/TouchGrass.app` checks any build, including Release, for location, Health, Watch, background modes, entitlements beyond CloudKit, and anything linked from outside the OS (`PLAT-03`, `PLAT-04`, `PLAT-05`, `BATT-01`, `DATA-01`).
+
+CI (`.github/workflows/ci.yml`) runs on every pull request and every push to `main`: it runs both test bundles unsigned on a new iPhone 17 Pro simulator with Xcode 26.5, then runs the guardrail check on the Debug build it tested and on a Release build.
 
 ## Installing on an iPhone
 

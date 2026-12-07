@@ -54,7 +54,9 @@ binaries=("$app/TouchGrass")
 [ -f "$app/TouchGrass.debug.dylib" ] && binaries+=("$app/TouchGrass.debug.dylib")
 
 for binary in "${binaries[@]}"; do
-  libraries=$(otool -L "$binary" | tail -n +2 | awk '{print $1}')
+  # Every architecture slice of a universal binary, whatever the host; otool prints one unindented
+  # "path (architecture ...):" header per slice, and only the indented lines under them are libraries.
+  libraries=$(otool -arch all -L "$binary" | grep '^[[:space:]]' | awk '{print $1}' | sort -u)
   for framework in CoreLocation CoreLocationUI MapKit HealthKit WatchConnectivity WeatherKit; do
     if echo "$libraries" | grep -q "/$framework.framework/"; then
       fail "$(basename "$binary") links $framework"
@@ -68,7 +70,8 @@ done
 
 if [ -d "$app/Frameworks" ]; then
   # Xcode embeds its own test frameworks into a build made for testing; nothing else may be embedded.
-  embedded=$(for item in "$app/Frameworks"/*; do [ -e "$item" ] && basename "$item"; done | grep -v -E '^(libXCTest.*\.dylib|XC[A-Za-z]*\.framework|Testing\.framework)$' || true)
+  embedded=$(find "$app/Frameworks" -mindepth 1 -maxdepth 1 -exec basename {} \; \
+    | grep -v -E '^(libXCTest.*\.dylib|XC[A-Za-z]*\.framework|Testing\.framework)$' || true)
   if [ -n "$embedded" ]; then
     fail "the app embeds frameworks: $(echo "$embedded" | tr '\n' ' ')"
   fi

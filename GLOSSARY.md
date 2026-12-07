@@ -8,7 +8,7 @@ Each walk is proven with a photo of something along the way, which the walker ma
 ### Walking
 
 **Walk**:
-One session started in the app during which the Walker walks and makes Sightings, running until the Walker finishes it or it ends itself after a long stretch without walking.
+One session started in the app during which the Walker moves on foot, walking or running, and makes Sightings, running until the Walker finishes it or it ends itself after a long stretch without walking.
 _Avoid_: Session, workout, activity
 
 **Completed Walk**:
@@ -16,7 +16,7 @@ A Walk that has accumulated at least 10 minutes of walking, with short stops all
 _Avoid_: Successful walk, valid walk
 
 **Unfinished Walk**:
-A Walk that ended before reaching 10 minutes of walking; its Sightings stay in the Journal but it earns no Walked day.
+A Walk that ended without becoming a Completed Walk, either short of 10 minutes of walking or without a Sighting; its Sightings stay in the Journal but it earns no Walked day.
 _Avoid_: Failed walk, partial walk, abandoned walk
 
 **Honour Walk**:
@@ -55,6 +55,10 @@ _Avoid_: Cover, highlight, best
 The count of consecutive Walked days, where a day covered by a Streak Freeze keeps the count alive without adding to it.
 _Avoid_: Chain, run
 
+**Longest Streak**:
+The highest Streak the Walker has ever reached, kept when the current Streak breaks.
+_Avoid_: Best streak, record, high score
+
 **Streak Freeze**:
 An earned allowance the Walker chooses to spend to cover one missed day so the Streak survives.
 _Avoid_: Grace day, skip, pass
@@ -66,11 +70,11 @@ _Avoid_: Gallery, feed, history
 ### Companion
 
 **Plant**:
-The Walker's companion, a single plant they name that grows through Growth Stages as they keep walking.
+The Walker's companion, a single plant they name that starts as a seed and grows through Growth Stages as they keep walking.
 _Avoid_: Mascot, pet, avatar, garden
 
 **Growth**:
-The Plant's own accumulated progress from Walked days, separate from the Streak; a broken Streak takes it back to the start of the previous Growth Stage.
+The Plant's own accumulated progress from Walked days, separate from the Streak; a broken Streak takes it back to the start of its current Growth Stage, never below the first.
 _Avoid_: XP, points, health
 
 **Growth Stage**:
@@ -78,5 +82,5 @@ One of the Plant's ordered sizes, from sprout to full tree.
 _Avoid_: Level, tier, evolution
 
 **Wilting**:
-The Plant's drooping look after a missed day, lasting until the next Walk revives it.
+The Plant's drooping look after a missed day that no Streak Freeze covers, lasting until the next Completed Walk revives it.
 _Avoid_: Dying, damage

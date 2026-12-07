@@ -25,6 +25,9 @@
 
 /* Begin PBXFileReference section */
 		7A0000000000000000000005 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
+		7A0000000000000000000006 /* iCloud.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = iCloud.xcconfig; sourceTree = "<group>"; };
+		7A0000000000000000000007 /* TouchGrass.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TouchGrass.entitlements; sourceTree = "<group>"; };
+		7A0000000000000000000008 /* TouchGrass-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "TouchGrass-Info.plist"; sourceTree = "<group>"; };
 		7A0000000000000000000010 /* TouchGrass.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TouchGrass.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7A0000000000000000000011 /* TouchGrassTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TouchGrassTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		7A0000000000000000000012 /* TouchGrassUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TouchGrassUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -98,6 +101,9 @@
 			isa = PBXGroup;
 			children = (
 				7A0000000000000000000005 /* Signing.xcconfig */,
+				7A0000000000000000000006 /* iCloud.xcconfig */,
+				7A0000000000000000000007 /* TouchGrass.entitlements */,
+				7A0000000000000000000008 /* TouchGrass-Info.plist */,
 			);
 			path = Config;
 			sourceTree = "<group>";
@@ -408,6 +414,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/TouchGrass-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Touch Grass";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
@@ -446,6 +453,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/TouchGrass-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Touch Grass";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";

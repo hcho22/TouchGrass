@@ -2,9 +2,24 @@
 
 Touch Grass, a habit app for iPhone (iOS only, portrait).
 
+## First launch iCloud check
+Where: full screen shown instead of Home on the very first launch on a phone, only while the phone holds no Touch Grass data.
+What: looks for the Walker's existing data in iCloud for up to 10 seconds before anything is created, then opens Home, or Welcome back when data was found.
+Code: TouchGrass/UI/FirstLaunchView.swift
+
+### Looking for your Walks in iCloud
+Where: centre of the screen, a green spinner above the title and "Hang tight, this takes a few seconds at most."
+What: shows while the check runs; it has no buttons and moves on by itself.
+Also called: restore check, first launch spinner.
+
+### Welcome back!
+Where: replaces the spinner when existing data was found: a green heart with a down arrow in a pale circle, the title, a line saying photos keep arriving, two tiles "Walks" and "Sightings", and a full-width green "Let's go" button pinned to the bottom.
+What: tells the Walker their Journal is coming back from iCloud; the tile counts grow while the restore carries on, and Let's go opens Home.
+Also called: restore screen, welcome back screen.
+
 ## Home
 Where: the screen the app opens to whenever no Walk is on screen.
-What: start a Walk, or get back to the Walk in progress.
+What: start a Walk, or get back to the Walk in progress, and open the Journal and Settings.
 
 ### Touch Grass hero
 Where: centre of the screen, a green walking figure in a pale circle above the "Touch Grass" title and the one-line tagline.
@@ -24,10 +39,27 @@ What: reopens the Walk in progress screen.
 Also called: walk bar, minimized Walk.
 Code: TouchGrass/UI/HomeView.swift
 
+### Journal button
+Where: top-left corner, a round button with a book icon whose VoiceOver label is "Journal".
+What: opens the Journal.
+Code: TouchGrass/UI/HomeView.swift
+
+### Settings button
+Where: top-right corner, a gear icon whose VoiceOver label is "Settings"; in debug builds it shares a capsule with the Field log button.
+What: opens Settings.
+Also called: gear button.
+Code: TouchGrass/UI/HomeView.swift
+
 ### Field log button
-Where: top-right corner, a round clipboard icon; debug builds only.
+Where: top-right corner, a clipboard icon to the right of the Settings button; debug builds only.
 What: opens the Field log.
 Also called: clipboard button, debug button.
+Code: TouchGrass/UI/HomeView.swift
+
+### iCloud sync is off notice
+Where: grey rounded card at the top of Home, below the toolbar buttons, with an orange cloud icon, the title "iCloud sync is off", one line saying the data stays on this iPhone, and "See why" and "Got it" buttons side by side; shown once, the first time sync stops working.
+What: See why opens Settings to the iCloud sync status, Got it dismisses the notice; neither brings it back.
+Also called: sync notice, iCloud banner.
 Code: TouchGrass/UI/HomeView.swift
 
 ## Motion permission explanations
@@ -153,9 +185,59 @@ Also called: stats.
 Where: full-width green capsule button pinned to the bottom; not the Walk screen's Back to Home chevron.
 What: closes the finish screen and returns to Home.
 
+## Journal
+Where: pushed from the Journal button on Home, with a back button to Home in the top-left corner and the large title "Journal".
+What: shows every Sighting as a photo grid, newest first, including Sightings of Unfinished Walks; the calendar arrives in a later milestone.
+Code: TouchGrass/UI/JournalView.swift
+
+### Sighting grid
+Where: fills the screen below the title, square photo cells with thin gaps, three to a row at default text size and fewer at larger sizes.
+What: tapping a cell opens that Sighting's detail screen.
+Also called: Journal grid, photo grid.
+
+### Photo on its way placeholder
+Where: in place of a photo, in a grid cell or on the Sighting detail screen, a grey square with a cloud-download icon; the detail screen adds a "Photo still on its way from iCloud" pill at the bottom of the photo.
+What: shows that a Sighting arrived from iCloud before its photo; the photo replaces it once downloaded.
+Also called: placeholder, downloading photo.
+
+### Your Journal is waiting
+Where: centre of the Journal when there are no Sightings yet, a book icon above the title and a line about Sightings landing here, with a full-width green "Start a Walk" button.
+What: Start a Walk returns to Home and starts a Walk as Home's Start a Walk does.
+Also called: empty Journal.
+
+## Sighting detail
+Where: pushed from a cell in the Journal grid, titled "Sighting", with a back button in the top-left corner.
+What: look at one Sighting's photo, give it a Lookalike, or delete it.
+Also called: Sighting screen.
+Code: TouchGrass/UI/SightingDetailView.swift
+
+### Sighting photo
+Where: large rounded photo filling the width at the top, with "Taken" and the capture date and time below it.
+What: shows the Sighting; it is not tappable.
+
+### What does it look like?
+Where: below the capture time, a bold label above a grey rounded text field with the same placeholder.
+What: the Lookalike: whatever the Walker types is saved as they type, up to 80 characters, with no suggestions, autocorrection, or judgement.
+Also called: Lookalike field, caption.
+
+### Delete Sighting
+Where: top-right corner, a round trash icon whose VoiceOver label is "Delete".
+What: asks "Delete this Sighting?"; Delete Sighting removes it from this iPhone and every other iPhone on the same iCloud and returns to the Journal.
+Also called: trash button.
+
+## Settings
+Where: pushed from the Settings button on Home, or from See why on the iCloud sync is off notice, with a back button in the top-left corner and the title "Settings" centred at the top.
+What: shows whether data is syncing with iCloud; the rest of Settings arrives in a later milestone.
+Code: TouchGrass/UI/SettingsView.swift
+
+### iCloud sync status
+Where: the only row, under the "iCloud sync" header, an icon beside a bold title and an explanation, with a footer saying the data is in the Walker's private iCloud; at the largest text sizes the icon sits above the text.
+What: says whether data is synced ("Synced with iCloud" with the last sync time), syncing, waiting for a connection, or not syncing and why: signed out or turned off for Touch Grass, restricted, needing attention, storage full, or not set up in this build.
+Also called: sync status, iCloud row.
+
 ## Field log
 Where: sheet opened from the Field log button on Home; debug builds only.
-What: shows motion and camera diagnostics for this iPhone and lists past Walks for field testing.
+What: shows motion, camera, and iCloud diagnostics for this iPhone and lists past Walks for field testing.
 Also called: debug log, diagnostics.
 Code: TouchGrass/Debug/FieldLogView.swift
 
@@ -163,8 +245,13 @@ Code: TouchGrass/Debug/FieldLogView.swift
 Where: first section of the list.
 What: shows the motion source, motion and camera authorization, and the device model and iOS version.
 
+### iCloud
+Where: second section of the list.
+What: shows the sync transport, the iCloud container, the iCloud account status, the sync status, how many changes wait to send, the last sync time, and the Sightings on this iPhone, with a Sync now button that fetches and sends right away.
+Also called: sync diagnostics.
+
 ### Walks, newest first
-Where: second section of the list, one row per Walk.
+Where: third section of the list, one row per Walk.
 What: shows each Walk's start time, outcome, walking time, and Sightings, with an Export motion records button that shares them as JSON.
 Also called: walk list, export.
 

@@ -3,3 +3,8 @@
 
 DEVELOPMENT_TEAM = ABCDE12345
 // TG_BUNDLE_ID_PREFIX = com.yourname
+
+// iCloud sync: create the container first (README, "Turning on iCloud sync"), then uncomment the include.
+// The container defaults to iCloud.<TG_BUNDLE_ID_PREFIX>.TouchGrass; to use another, set it after the include.
+// #include "iCloud.xcconfig"
+// TG_CLOUDKIT_CONTAINER = iCloud.com.yourname.TouchGrass

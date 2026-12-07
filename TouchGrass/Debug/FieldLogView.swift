@@ -35,6 +35,7 @@ enum FieldDiagnostics {
 /// Walk's motion records in the engine's fixture format. Developer-facing, so its text is not in the catalog.
 struct FieldLogView: View {
     let controller: WalkController
+    let sync: SyncCoordinator
     @Environment(\.dismiss) private var dismiss
     @State private var walks: [Walk] = []
     @State private var exportURL: URL?
@@ -52,6 +53,20 @@ struct FieldLogView: View {
                     LabeledContent { Text(verbatim: "\(UIDevice.current.model), iOS \(UIDevice.current.systemVersion)") } label: { Text(verbatim: "Device") }
                 } header: {
                     Text(verbatim: "This iPhone")
+                }
+
+                Section {
+                    LabeledContent { Text(verbatim: sync.transport.map { String(describing: type(of: $0)) } ?? "none") } label: { Text(verbatim: "Sync transport") }
+                    LabeledContent { Text(verbatim: CloudSyncConfiguration.containerIdentifier ?? "-") } label: { Text(verbatim: "Container") }
+                    LabeledContent { Text(verbatim: sync.account?.rawValue ?? "-") } label: { Text(verbatim: "iCloud account (M2 field protocol)") }
+                        .accessibilityIdentifier("fieldLog.iCloudAccount")
+                    LabeledContent { Text(verbatim: String(describing: sync.status)) } label: { Text(verbatim: "Sync status") }
+                    LabeledContent { Text(verbatim: String(sync.pendingCount)) } label: { Text(verbatim: "Changes waiting to send") }
+                    LabeledContent { Text(verbatim: sync.lastSyncedAt.map { $0.formatted(date: .abbreviated, time: .standard) } ?? "-") } label: { Text(verbatim: "Last synced") }
+                    LabeledContent { Text(verbatim: "\((try? controller.store.allSightings().count) ?? 0)") } label: { Text(verbatim: "Sightings on this iPhone") }
+                    Button { Task { await sync.syncNow() } } label: { Text(verbatim: "Sync now") }
+                } header: {
+                    Text(verbatim: "iCloud")
                 }
 
                 Section {

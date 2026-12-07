@@ -1,13 +1,18 @@
-// Code signing for Touch Grass.
+// Code signing and iCloud for Touch Grass.
 //
 // No personal signing identity is committed.
 // Signing is automatic, and the team is left empty so each developer picks their own.
 // To install on an iPhone, copy Signing.local.xcconfig.example to Signing.local.xcconfig
 // (ignored by git) and set DEVELOPMENT_TEAM, and TG_BUNDLE_ID_PREFIX if the default
 // bundle identifier is not available to your team.
+// To sync through iCloud, also include iCloud.xcconfig from it (see the README).
 
 CODE_SIGN_STYLE = Automatic
 DEVELOPMENT_TEAM =
 TG_BUNDLE_ID_PREFIX = app.touchgrass
+
+// Empty unless iCloud.xcconfig turns sync on: no entitlement, and the app keeps data on the device.
+TG_CLOUDKIT_CONTAINER =
+TG_SYNC_CONTAINER =
 
 #include? "Signing.local.xcconfig"

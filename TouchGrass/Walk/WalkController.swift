@@ -87,6 +87,7 @@ final class WalkController {
         self.clock = clock
         self.defaults = defaults
         self.timeZone = timeZone
+        store.accountObserver = { [weak self] in self?.storeAccountDidChange() }
     }
 
     // MARK: Derived state
@@ -136,6 +137,23 @@ final class WalkController {
         } catch {
             lastError = String(describing: error)
         }
+    }
+
+    /// Shows the Walks of the iCloud account the store now shows. A Walk in progress of the previous account stays
+    /// on the device, hidden, and resumes when that account signs in again.
+    private func storeAccountDidChange() {
+        stopTracking()
+        activeWalk = nil
+        sightings = []
+        historyRecords = []
+        liveRecords = []
+        evaluation = .empty
+        countingState = .notCounting
+        finishedWalk = nil
+        restore()
+        guard activeWalk != nil, isForeground else { return }
+        startTracking()
+        Task { await rebuild() }
     }
 
     /// Rebuilds the Walk from stored motion records and resumes live counting (`WALK-14`, `WALK-15`).
@@ -218,8 +236,10 @@ final class WalkController {
         }.value
         do {
             let sighting = try store.addSighting(id: id, toWalk: walk, capturedAt: capturedAt, photoFileName: fileName)
-            sightings.append(sighting)
-            evaluate()
+            if activeWalk?.id == walk.id {
+                sightings.append(sighting)
+                evaluate()
+            }
             return sighting
         } catch {
             try? photos.delete(fileName: fileName)

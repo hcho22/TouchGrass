@@ -1,14 +1,10 @@
 import Foundation
 import SwiftData
 
-/// Version 1 of Touch Grass's on-device store.
+/// Version 1 of Touch Grass's on-device store, as M1 shipped it.
 ///
-/// Every record has a stable unique identifier and a creation time (`DATA-02`), and Walk records keep every
-/// field `DATA-02` lists, so M2 can sync them through the Walker's private iCloud without reshaping them.
-/// To keep that door open the models follow CloudKit's rules: every attribute has a default or is optional,
-/// there are no unique constraints, and Sightings point at their Walk by identifier rather than a relationship.
-/// Derived values such as Walked days are never stored here (`DATA-03`).
-/// Any later change adds a new `VersionedSchema` and a migration stage that keeps all data (`DATA-04`).
+/// It is frozen: stores written by M1 open through `TouchGrassMigrationPlan`, which migrates them to the current
+/// version (`DATA-04`). Never change these models; add a new version instead.
 nonisolated enum TouchGrassSchemaV1: VersionedSchema {
     static let versionIdentifier = Schema.Version(1, 0, 0)
 
@@ -72,16 +68,38 @@ nonisolated enum TouchGrassSchemaV1: VersionedSchema {
 
 nonisolated enum TouchGrassMigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] {
-        [TouchGrassSchemaV1.self]
+        [TouchGrassSchemaV1.self, TouchGrassSchemaV2.self]
     }
 
     static var stages: [MigrationStage] {
-        []
+        // V2 only adds record types, and fields that are optional or have defaults, so every M1 Walk and Sighting carries over unchanged.
+        [.lightweight(fromVersion: TouchGrassSchemaV1.self, toVersion: TouchGrassSchemaV2.self)]
     }
 }
 
-typealias Walk = TouchGrassSchemaV1.Walk
-typealias Sighting = TouchGrassSchemaV1.Sighting
+/// The schema the app runs on. Change it only by adding a version and a migration stage (`DATA-04`).
+typealias CurrentSchema = TouchGrassSchemaV2
+typealias Walk = TouchGrassSchemaV2.Walk
+typealias Sighting = TouchGrassSchemaV2.Sighting
+typealias Plant = TouchGrassSchemaV2.Plant
+typealias Preferences = TouchGrassSchemaV2.Preferences
+typealias StreakFreezeSpend = TouchGrassSchemaV2.StreakFreezeSpend
+typealias FavouriteSighting = TouchGrassSchemaV2.FavouriteSighting
+typealias CloudRecordState = TouchGrassSchemaV2.CloudRecordState
+typealias DeviceAccount = TouchGrassSchemaV2.DeviceAccount
+
+/// A record that belongs to one iCloud account (see `DeviceAccount`).
+protocol AccountOwned: PersistentModel {
+    var account: String { get set }
+}
+
+extension Walk: AccountOwned {}
+extension Sighting: AccountOwned {}
+extension Plant: AccountOwned {}
+extension Preferences: AccountOwned {}
+extension StreakFreezeSpend: AccountOwned {}
+extension FavouriteSighting: AccountOwned {}
+extension CloudRecordState: AccountOwned {}
 
 extension Walk {
     var isInProgress: Bool { endTime == nil }

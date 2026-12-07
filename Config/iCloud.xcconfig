@@ -1,0 +1,13 @@
+// Turns on iCloud sync (M2). Include it from Signing.local.xcconfig once the iCloud container exists on your
+// team; the README lists the one-time setup.
+//
+// Without this file the app builds, runs, and tests with no iCloud entitlement and keeps all data on the device,
+// which is what the simulator and CI use.
+
+// The container in your team. Override it after the #include line if yours is named differently.
+TG_CLOUDKIT_CONTAINER = iCloud.$(TG_BUNDLE_ID_PREFIX).TouchGrass
+
+// The app reads the container from Info.plist only when the entitlement is present too, since CloudKit stops an
+// app whose entitlements do not list the container.
+CODE_SIGN_ENTITLEMENTS = Config/TouchGrass.entitlements
+TG_SYNC_CONTAINER = $(TG_CLOUDKIT_CONTAINER)

@@ -409,6 +409,90 @@
         }
       }
     },
+    "firstLaunch.checking.body" : {
+      "comment" : "First launch: explanation under the iCloud check.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hang tight, this takes a few seconds at most."
+          }
+        }
+      }
+    },
+    "firstLaunch.checking.title" : {
+      "comment" : "First launch: shown while the app checks iCloud for existing data (ONB-06).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking for your Walks in iCloud"
+          }
+        }
+      }
+    },
+    "firstLaunch.continue" : {
+      "comment" : "Button that leaves the welcome back screen for Home.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let's go"
+          }
+        }
+      }
+    },
+    "firstLaunch.stat.sightings" : {
+      "comment" : "Label under the number of Sightings restored so far.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sightings"
+          }
+        }
+      }
+    },
+    "firstLaunch.stat.walks" : {
+      "comment" : "Label under the number of Walks restored so far.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walks"
+          }
+        }
+      }
+    },
+    "firstLaunch.welcomeBack.body" : {
+      "comment" : "First launch with existing data: what restore means (SYNC-08).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Journal is on its way back from iCloud. Photos keep arriving in the background, so some may show up a little later."
+          }
+        }
+      }
+    },
+    "firstLaunch.welcomeBack.title" : {
+      "comment" : "First launch with existing iCloud data (ONB-06).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcome back!"
+          }
+        }
+      }
+    },
     "home.backToWalk" : {
       "comment" : "Home screen bar shown while a Walk is in progress.",
       "extractionState" : "manual",
@@ -421,6 +505,30 @@
         }
       }
     },
+    "home.journal" : {
+      "comment" : "Accessibility label of the Home toolbar button that opens the Journal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Journal"
+          }
+        }
+      }
+    },
+    "home.settings" : {
+      "comment" : "Accessibility label of the Home toolbar button that opens Settings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        }
+      }
+    },
     "home.start" : {
       "comment" : "Home screen main action that starts a Walk (WALK-01).",
       "extractionState" : "manual",
@@ -429,6 +537,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Start a Walk"
+          }
+        }
+      }
+    },
+    "home.syncNotice.body" : {
+      "comment" : "Body of the one-time Home notice that sync stopped working (OFF-03, VOICE-03).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Walks and Sightings are safe on this iPhone, but they stay here until sync is back."
+          }
+        }
+      }
+    },
+    "home.syncNotice.details" : {
+      "comment" : "Button on the Home sync notice that opens the iCloud sync status.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See why"
+          }
+        }
+      }
+    },
+    "home.syncNotice.dismiss" : {
+      "comment" : "Button that dismisses the one-time Home sync notice for good.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Got it"
+          }
+        }
+      }
+    },
+    "home.syncNotice.title" : {
+      "comment" : "Title of the one-time Home notice shown the first time sync stops working (OFF-03).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud sync is off"
           }
         }
       }
@@ -477,6 +633,78 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "journal.empty.body" : {
+      "comment" : "Body of the Journal's empty state, inviting the Walker to start a Walk (JRNL-12).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every Sighting you take on a Walk lands here. Head out and spot something odd along the way."
+          }
+        }
+      }
+    },
+    "journal.empty.start" : {
+      "comment" : "Button in the Journal's empty state that goes back to Home to start a Walk.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start a Walk"
+          }
+        }
+      }
+    },
+    "journal.empty.title" : {
+      "comment" : "Title of the Journal's empty state before any Sighting (JRNL-12).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Journal is waiting"
+          }
+        }
+      }
+    },
+    "journal.photoPending" : {
+      "comment" : "VoiceOver hint and caption for a Sighting whose photo has not downloaded yet (SYNC-08).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo still on its way from iCloud"
+          }
+        }
+      }
+    },
+    "journal.sighting.accessibility" : {
+      "comment" : "VoiceOver label of a Sighting without a Lookalike: its capture date and time (A11Y-01).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sighting taken %@"
+          }
+        }
+      }
+    },
+    "journal.title" : {
+      "comment" : "Title of the Journal screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Journal"
           }
         }
       }
@@ -561,6 +789,294 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This iPhone can't count walking"
+          }
+        }
+      }
+    },
+    "settings.icloud.footer" : {
+      "comment" : "Footer of the iCloud sync section about privacy (PRIV-02, VOICE-03).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch Grass keeps your data in your own private iCloud. Nobody else can see it, us included."
+          }
+        }
+      }
+    },
+    "settings.icloud.header" : {
+      "comment" : "Header of the iCloud sync section in Settings (SET-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud sync"
+          }
+        }
+      }
+    },
+    "settings.title" : {
+      "comment" : "Title of the Settings screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        }
+      }
+    },
+    "sighting.capturedAt" : {
+      "comment" : "Capture date and time on a Sighting's detail screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taken %@"
+          }
+        }
+      }
+    },
+    "sighting.lookalike.label" : {
+      "comment" : "Label and placeholder of the Lookalike field. It never judges (SIGHT-09).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What does it look like?"
+          }
+        }
+      }
+    },
+    "sighting.title" : {
+      "comment" : "Navigation title of a Sighting's detail screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sighting"
+          }
+        }
+      }
+    },
+    "sync.active.body" : {
+      "comment" : "Explanation when sync is working (SET-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Walks and Sightings are kept in your private iCloud, so any iPhone signed in to it has them too."
+          }
+        }
+      }
+    },
+    "sync.checking.body" : {
+      "comment" : "Explanation while checking iCloud.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This only takes a moment."
+          }
+        }
+      }
+    },
+    "sync.checking.title" : {
+      "comment" : "Sync status while the app checks the iCloud account.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking iCloud"
+          }
+        }
+      }
+    },
+    "sync.lastSynced" : {
+      "comment" : "When the last sync finished, as a relative time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last synced %@"
+          }
+        }
+      }
+    },
+    "sync.noAccount.body" : {
+      "comment" : "What no iCloud account means and how to fix it (SET-04, VOICE-03).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your data stays on this iPhone only. To sync it, sign in to iCloud in the Settings app and make sure iCloud is on for Touch Grass."
+          }
+        }
+      }
+    },
+    "sync.noAccount.title" : {
+      "comment" : "Sync status when iOS reports no iCloud account, which covers being signed out and iCloud being turned off for the app (SET-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud is signed out or turned off for Touch Grass"
+          }
+        }
+      }
+    },
+    "sync.notConfigured.body" : {
+      "comment" : "Explanation for a build without iCloud sync.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your data stays on this iPhone only."
+          }
+        }
+      }
+    },
+    "sync.notConfigured.title" : {
+      "comment" : "Sync status of a developer build without an iCloud container.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud sync isn't set up in this build"
+          }
+        }
+      }
+    },
+    "sync.restricted.body" : {
+      "comment" : "What a restricted iCloud account means (SET-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Time or device management keeps Touch Grass away from iCloud, so your data stays on this iPhone only."
+          }
+        }
+      }
+    },
+    "sync.restricted.title" : {
+      "comment" : "Sync status when Screen Time or device management blocks iCloud.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud is restricted on this iPhone"
+          }
+        }
+      }
+    },
+    "sync.storageFull.body" : {
+      "comment" : "What full iCloud storage means and how to fix it (SET-04, VOICE-03).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your data stays on this iPhone only until there's room. Free up iCloud storage or get more in the Settings app."
+          }
+        }
+      }
+    },
+    "sync.storageFull.title" : {
+      "comment" : "Sync status when iCloud storage is full (SET-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your iCloud storage is full"
+          }
+        }
+      }
+    },
+    "sync.syncing.title" : {
+      "comment" : "Sync status while changes are on their way (SET-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syncing with iCloud"
+          }
+        }
+      }
+    },
+    "sync.temporarilyUnavailable.body" : {
+      "comment" : "What an iCloud account needing attention means (SET-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your data stays on this iPhone only for now. Open the Settings app and check your Apple Account."
+          }
+        }
+      }
+    },
+    "sync.temporarilyUnavailable.title" : {
+      "comment" : "Sync status when the account needs the Walker to sign in again or similar.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud needs your attention"
+          }
+        }
+      }
+    },
+    "sync.upToDate.title" : {
+      "comment" : "Sync status when everything is synced (SET-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synced with iCloud"
+          }
+        }
+      }
+    },
+    "sync.waiting.body" : {
+      "comment" : "Explanation while offline (OFF-01, OFF-02).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything works in the meantime, and changes sync by themselves once you're back online."
+          }
+        }
+      }
+    },
+    "sync.waiting.title" : {
+      "comment" : "Sync status while offline (OFF-02).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for a connection"
           }
         }
       }

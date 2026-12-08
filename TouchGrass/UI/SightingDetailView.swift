@@ -126,7 +126,7 @@ struct SightingDetailView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text(L10n.SightingDetail.capturedAt(details.sighting.capturedAt))
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
                 .accessibilityIdentifier("sighting.capturedAt")
             if let walk = details.walk {
                 FlowRow {
@@ -137,7 +137,7 @@ struct SightingDetailView: View {
                 if LocalDate(details.sighting.capturedAt, in: controller.currentTimeZone()) != walk.startDate {
                     Text(L10n.SightingDetail.belongsTo(walk.startDate))
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                         .accessibilityIdentifier("sighting.date")
                 }
             }
@@ -246,7 +246,7 @@ struct OutcomeBadge: View {
     var body: some View {
         Label(text, systemImage: symbol)
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(outcome == .completed ? Theme.grass : .secondary)
+            .foregroundStyle(outcome == .completed ? Theme.grass : Theme.secondaryText)
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
             .background((outcome == .completed ? Theme.grass : Color.secondary).opacity(0.12), in: Capsule())
@@ -275,7 +275,7 @@ struct HonourMark: View {
     var body: some View {
         Label(L10n.Journal.honourWalk, systemImage: "hand.raised.fill")
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Theme.secondaryText)
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
             .background(Color.secondary.opacity(0.12), in: Capsule())

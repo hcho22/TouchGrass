@@ -51,6 +51,8 @@ struct DebugOptions {
     var fakeNotifications: String?
     /// What the stand-in's permission prompt answers (granted or denied).
     var fakeNotificationsAnswer: String?
+    /// Move to another time zone at an instant of the app clock, such as `Pacific/Kiritimati@2026-12-07T11:30:00Z`.
+    var timeZoneChange: DebugTimeZoneChange?
 
     static func current(_ defaults: UserDefaults = .standard) -> DebugOptions {
         #if targetEnvironment(simulator)
@@ -65,7 +67,7 @@ struct DebugOptions {
             motionAuthorization: defaults.string(forKey: "TGMotionAuthorization"),
             motionPromptAnswer: defaults.string(forKey: "TGMotionPromptAnswer"),
             timeScale: scale > 0 ? scale : 1,
-            simulatedCamera: defaults.object(forKey: "TGSimulatedCamera") as? Bool ?? inSimulator,
+            simulatedCamera: optionalBool("TGSimulatedCamera", defaults) ?? inSimulator,
             fakeCloudFolder: defaults.string(forKey: "TGFakeCloud"),
             fakeCloudAccount: defaults.string(forKey: "TGFakeCloudAccount"),
             fakeCloudQuotaFull: defaults.bool(forKey: "TGFakeCloudQuotaFull"),
@@ -78,10 +80,17 @@ struct DebugOptions {
             seedProgress: defaults.string(forKey: "TGSeedProgress"),
             plantName: defaults.string(forKey: "TGPlantName"),
             onboarded: defaults.bool(forKey: "TGOnboarded"),
-            doesNotWalkOnFoot: defaults.object(forKey: "TGDoesNotWalkOnFoot") as? Bool,
+            doesNotWalkOnFoot: optionalBool("TGDoesNotWalkOnFoot", defaults),
             fakeNotifications: defaults.string(forKey: "TGFakeNotifications"),
-            fakeNotificationsAnswer: defaults.string(forKey: "TGFakeNotificationsAnswer")
+            fakeNotificationsAnswer: defaults.string(forKey: "TGFakeNotificationsAnswer"),
+            timeZoneChange: DebugTimeZoneChange(defaults.string(forKey: "TGTimeZoneChange"))
         )
+    }
+
+    /// A switch that is on, off, or not given. Launch arguments arrive as strings such as `YES`, which `as? Bool` would
+    /// never read, so this asks `UserDefaults` to interpret the value only when one is there.
+    private static func optionalBool(_ key: String, _ defaults: UserDefaults) -> Bool? {
+        defaults.object(forKey: key) == nil ? nil : defaults.bool(forKey: key)
     }
 
     /// The stand-in Photos library these options ask for, if any.

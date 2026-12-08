@@ -1,0 +1,18 @@
+{
+  "summary": "MEAS-01 to MEAS-07 in the first week: activation from a Walked day on the date after onboarding, a Walk in progress not yet counted, and one Lookalike of three Sightings.",
+  "timeZone": "Europe/London",
+  "now": "2026-12-05T12:00:00Z",
+  "onboardingDate": "2026-12-01",
+  "walks": [
+    { "dates": ["2026-12-01"], "outcome": "unfinished" },
+    { "dates": ["2026-12-02"], "outcome": "completed" },
+    { "dates": ["2026-12-05"], "time": "11:30", "outcome": "inProgress" }
+  ],
+  "lookalikes": [true, false, false],
+  "spends": [],
+  "expect": {
+    "activation": "yes", "day7": "notYet", "day30": "notYet", "weeksWithWalkedDay": 0, "walkedDaysInThoseWeeks": 0,
+    "walksEnded": 2, "completedWalks": 1, "completedHonourWalks": 0,
+    "sightings": 3, "sightingsWithLookalike": 1, "savableMisses": 0, "streakFreezeSaves": 0
+  }
+}

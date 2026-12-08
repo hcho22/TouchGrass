@@ -12,9 +12,11 @@ struct TouchGrassApp: App {
                 #if DEBUG
                     // After launch: drawing the seed's photos while the app is still starting resets its accent colour.
                     .task {
-                        if DebugOptions.current().seedJournal {
+                        let options = DebugOptions.current()
+                        if options.seedJournal {
                             JournalSeed.fill(store: services.controller.store, photos: services.controller.photos, now: services.controller.now())
                         }
+                        await options.timeZoneChange?.run(now: services.controller.now)
                     }
                 #endif
             } else {
@@ -93,10 +95,15 @@ final class AppEnvironment {
             controller.restore()
             let onboarding = Onboarding(store: store)
             #if DEBUG
-            if options.onboarded, !onboarding.isDone || (try? store.plants().isEmpty) == true {
+            // A seeded history (`-TGSeedProgress`) already names the Plant, which makes onboarding count as done; the
+            // reminder settings still need saving, or no reminder is ever scheduled.
+            if options.onboarded,
+               !onboarding.isDone || (try? store.plants().isEmpty) == true || (try? store.preferences()) == nil {
+                // With a seeded history, the Walker started on its first date.
+                let started = options.seedProgress.flatMap { ProgressSeed.firstDate(script: $0, now: clock.now()) }
                 try? store.completeOnboarding(
                     plantName: options.plantName ?? "Fern", reminderMinutes: ReminderRules.defaultMinutes,
-                    date: LocalDate(clock.now(), in: .current), at: clock.now()
+                    date: started ?? LocalDate(clock.now(), in: .current), at: clock.now()
                 )
                 onboarding.skipForDebug()
             }

@@ -1,0 +1,8 @@
+// The version every target shares, in one place (M6-T7).
+//
+// MARKETING_VERSION is the version Walkers see in Settings and on the App Store.
+// CURRENT_PROJECT_VERSION is the build number: App Store Connect refuses a second upload with the same version and
+// build, so raise it by one before every TestFlight or App Store upload (docs/field/m6-release-checklist.md).
+
+MARKETING_VERSION = 1.0
+CURRENT_PROJECT_VERSION = 1

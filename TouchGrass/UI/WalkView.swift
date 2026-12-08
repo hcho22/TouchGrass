@@ -118,7 +118,7 @@ struct WalkView: View {
     private var statusLine: some View {
         let (text, symbol, tint): (String, String, Color) = switch controller.countingState {
         case .counting: (L10n.Walk.statusCounting, "figure.walk", Theme.grass)
-        case .notCounting: (L10n.Walk.statusPaused, "pause.circle", .secondary)
+        case .notCounting: (L10n.Walk.statusPaused, "pause.circle", Theme.secondaryText)
         case .unavailable: (L10n.Walk.statusUnavailable, "exclamationmark.triangle", .orange)
         case .elapsedTime: (L10n.Walk.statusHonour, "hand.raised.fill", Theme.grass)
         }
@@ -209,7 +209,7 @@ private struct ProgressRing: View {
     private var caption: some View {
         Text(L10n.Walk.minutesCaption(honour: isHonourWalk))
             .font(.subheadline.weight(.medium))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Theme.secondaryText)
             .multilineTextAlignment(.center)
     }
 }

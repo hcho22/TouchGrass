@@ -44,7 +44,7 @@ struct PlantScreen: View {
                         .accessibilityIdentifier("plant.name")
                     Text(L10n.Plant.stageLabel(look.stage))
                         .font(.title3)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                         .accessibilityIdentifier("plant.stage")
                 }
                 if look.isWilting {
@@ -77,7 +77,7 @@ struct PlantScreen: View {
             WiltingBadge()
             Text(L10n.Plant.wiltingBody(name: name))
                 .font(.body)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("plant.wilting.body")
@@ -107,14 +107,14 @@ struct PlantScreen: View {
                         .font(.subheadline.weight(.semibold))
                     Text(L10n.Plant.moreGrowth(more))
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("plant.next")
                 if look.stage == nil {
                     Text(L10n.Plant.seedBody)
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             } else {
@@ -126,7 +126,7 @@ struct PlantScreen: View {
                 }
                 Text(L10n.Plant.ancientBody)
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -155,7 +155,7 @@ private struct CoverAheadSection: View {
             if progress.heldStreakFreezes == 0, !dates.contains(where: { progress.coveredDates[$0] != nil }) {
                 Text(L10n.Plant.aheadNone)
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("plant.ahead.none")
             } else {
@@ -169,7 +169,7 @@ private struct CoverAheadSection: View {
                 .background(Theme.cardBackground, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                 Text(L10n.Plant.aheadFooter)
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -188,7 +188,7 @@ private struct CoverAheadSection: View {
                 if date == progress.today {
                     Text(L10n.Journal.today)
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

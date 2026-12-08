@@ -12,6 +12,13 @@ import Foundation
 ///
 /// The last run ends on the date before the current one. `-TGPlantName Fern` also names the Plant.
 enum ProgressSeed {
+    /// The first date a script covers, which `-TGOnboarded` uses as the onboarding date, as for a Walker who started
+    /// then (`ONB-08`).
+    static func firstDate(script: String, now: Date, timeZone: TimeZone = .current) -> LocalDate? {
+        let total = script.split(separator: " ").compactMap { Int($0.dropFirst()) }.filter { $0 > 0 }.reduce(0, +)
+        return total > 0 ? LocalDate(now, in: timeZone).adding(days: -total) : nil
+    }
+
     static func fill(store: WalkStore, script: String, plantName: String?, now: Date, timeZone: TimeZone = .current) {
         guard (try? store.isEmpty()) == true else { return }
         let runs = script.split(separator: " ").compactMap { token -> (Character, Int)? in

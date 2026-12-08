@@ -108,6 +108,18 @@ struct StringCatalogTests {
         }
     }
 
+    /// An Honour Walk counts elapsed minutes, and its Walker may get around in a wheelchair, so its copy never talks
+    /// about walking (`HON-06`, `VOICE-02`, M6-T2).
+    @Test func honourWalkCopyNeverMentionsWalking() throws {
+        let honour = Self.englishValues(try Self.catalog("Localizable")).filter { $0.key.contains(".honour.") }
+        #expect(honour.count >= 6)
+        for (key, values) in honour {
+            for value in values {
+                #expect(!value.lowercased().contains("walking"), "\(key) mentions walking: \(value)")
+            }
+        }
+    }
+
     @Test func pluralsResolve() {
         #expect(L10n.Walk.sightings(0) == "No Sightings yet")
         #expect(L10n.Walk.sightings(1) == "1 Sighting")

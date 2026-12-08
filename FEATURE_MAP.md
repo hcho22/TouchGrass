@@ -55,7 +55,7 @@ Also called: streak counter.
 Code: TouchGrass/UI/PlantComponents.swift (ProgressTile)
 
 ### Streak Freezes tile
-Where: grey rounded tile beside the Streak tile, two snowflakes above "Streak Freezes", one filled blue for each held Streak Freeze and grey for the rest.
+Where: grey rounded tile beside the Streak tile, two slots above "Streak Freezes": a blue snowflake for each held Streak Freeze and a grey dashed circle for the rest.
 What: shows how many Streak Freezes are held, 0 to 2.
 Also called: freezes, snowflakes.
 Code: TouchGrass/UI/PlantComponents.swift (FreezeMeter)
@@ -80,7 +80,7 @@ Code: TouchGrass/UI/HomeView.swift (undoneNotice)
 
 ### Today status
 Where: grey rounded card below the Streak tiles, an icon in a circle beside a bold title and one line.
-What: says "Today's Walk is still out there" with a sun, or "Today is a Walked day" with a green seal once a Completed Walk started today (Start stays available for a bonus Walk); during a Walk that started before midnight it says "This Walk counts for <weekday>" with a moon, since its outcome goes to the date it started.
+What: says "Today's Walk is still out there" with a sun and what makes a Walked day (elapsed minutes instead of walking minutes while Walks are Honour Walks), or "Today is a Walked day" with a green seal once a Completed Walk started today (Start stays available for a bonus Walk); during a Walk that started before midnight it says "This Walk counts for <weekday>" with a moon, since its outcome goes to the date it started.
 Also called: today card, day status, Walked day status.
 Code: TouchGrass/UI/HomeView.swift (TodayStatusCard)
 
@@ -156,7 +156,7 @@ Also called: progress bar, next stage.
 
 ### Streak, Longest Streak, and Streak Freezes tiles
 Where: three grey rounded tiles in a row below the Growth card (one under the other at the largest text sizes).
-What: show the current Streak, the highest Streak ever reached as a plain number, and the held Streak Freezes as snowflakes.
+What: show the current Streak, the highest Streak ever reached as a plain number, and the held Streak Freezes as snowflakes, with a dashed circle for each one not held.
 Also called: best streak, record.
 
 ### Cover a date ahead
@@ -394,7 +394,7 @@ Also called: Photos denied.
 
 ## Settings
 Where: pushed from the Settings button on Home, or from See why on the iCloud sync is off notice, with a back button in the top-left corner and the title "Settings" centred at the top.
-What: the daily reminder, the Plant's name, auto-save to Photos, "I don't walk on foot", permissions, iCloud sync, privacy and about, and Delete all data, in that order.
+What: the daily reminder, the Plant's name, auto-save to Photos, "I don't walk on foot", permissions, iCloud sync, privacy and about, and Delete all data, in that order; debug and TestFlight builds add Beta measures before Delete all data.
 Code: TouchGrass/UI/SettingsView.swift
 
 ### Remind me to walk
@@ -441,6 +441,12 @@ Where: under the "Privacy and about" header, a paragraph about where the data li
 What: says the data stays on the iPhone and in the Walker's own iCloud, and shows the app version.
 Also called: privacy statement, version.
 
+### Beta measures row
+Where: under the "TestFlight beta" header, after Privacy and about, a chart icon and "Beta measures" with a chevron, and a footer saying it is only in beta builds; debug and TestFlight builds only, never App Store builds.
+What: opens Beta measures.
+Also called: beta row, TestFlight section.
+Code: TouchGrass/UI/SettingsView.swift (betaSection)
+
 ### Delete all data
 Where: last row, a red trash icon and red title, with a footer saying what it removes.
 What: opens Delete everything?.
@@ -450,6 +456,26 @@ Where: sheet over Settings: a red trash icon in a pale red circle, the title, a 
 What: Delete everything stays greyed out until the Plant's name is typed exactly, capital letters included, then removes every Walk, Sighting, Streak Freeze, the Plant, and the settings from this iPhone and the Walker's iCloud and returns to Onboarding.
 Also called: delete all confirmation, erase.
 Code: TouchGrass/UI/SettingsView.swift (DeleteAllDataView)
+
+## Beta measures
+Where: pushed from the Beta measures row in Settings, with a back button in the top-left corner and the title "Beta measures" centred at the top; debug and TestFlight builds only.
+What: the Walker's own success measures, worked out on this iPhone, and a counts-only summary they can choose to share.
+Also called: beta summary, beta screen, measures screen.
+Code: TouchGrass/Beta/BetaMeasuresView.swift
+
+### Since you started
+Where: the first section under a thank-you paragraph: "First two dates", "Day 7", and "Day 30", each with a line and Yes, No, or Not yet on the right, then "Walked days per week" with its average; at the largest text sizes each value sits under its text.
+What: shows whether the Walker had a Walked day on the dates the activation and retention measures look at, and their Walked days per full week; one line says when this iPhone doesn't know the start date yet.
+Also called: retention, activation.
+
+### Your Walks
+Where: the second section: "Completed Walks", "Honour Walks", "Sightings with a Lookalike", and "Missed dates saved", each with a line and a value such as "12 of 13".
+What: shows each count and what it is out of.
+
+### What sharing sends
+Where: the third section, the exact summary text in small monospaced type, with a "Share these counts" button under it and a footer saying it holds counts only.
+What: Share these counts opens the iOS share sheet with that text; nothing is sent until the Walker picks where it goes.
+Also called: share button, beta summary text.
 
 ## Notifications
 Where: iOS notifications from Touch Grass, on the Lock Screen, as banners, and in Notification Centre.

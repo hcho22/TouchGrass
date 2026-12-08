@@ -16,6 +16,7 @@ struct LookalikeEditor: View {
     @State private var text = ""
     @State private var hasLoaded = false
     @FocusState private var isEditing: Bool
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var store: WalkStore { controller.store }
 
@@ -24,7 +25,15 @@ struct LookalikeEditor: View {
             Text(L10n.SightingDetail.lookalikeLabel)
                 .font(.headline)
                 .accessibilityHidden(true)
-            TextField(L10n.SightingDetail.lookalikeLabel, text: $text, axis: .vertical)
+            // At accessibility text sizes the placeholder could only show truncated, and the label above says the same, so
+            // the field shows none (`A11Y-02`).
+            TextField(
+                text: $text,
+                prompt: dynamicTypeSize.isAccessibilitySize ? nil : Text(L10n.SightingDetail.lookalikeLabel),
+                axis: .vertical
+            ) {
+                Text(L10n.SightingDetail.lookalikeLabel)
+            }
                 .font(.title3)
                 .lineLimit(1...4)
                 .focused($isEditing)

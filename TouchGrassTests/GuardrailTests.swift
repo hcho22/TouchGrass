@@ -45,6 +45,22 @@ struct GuardrailTests {
         #expect(CloudSyncConfiguration.containerIdentifier == nil)
     }
 
+    /// PRIV-03: the privacy manifest ships in the app and declares no tracking and no collected data.
+    @Test func privacyManifestDeclaresNothingCollected() throws {
+        let url = try #require(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
+        let manifest = try #require(PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any])
+        #expect(manifest["NSPrivacyTracking"] as? Bool == false)
+        #expect((manifest["NSPrivacyTrackingDomains"] as? [Any])?.isEmpty == true)
+        #expect((manifest["NSPrivacyCollectedDataTypes"] as? [Any])?.isEmpty == true)
+        let reasons = (manifest["NSPrivacyAccessedAPITypes"] as? [[String: Any]])?.compactMap { $0["NSPrivacyAccessedAPIType"] as? String }
+        #expect(reasons == ["NSPrivacyAccessedAPICategoryUserDefaults"])
+    }
+
+    /// PLAT-06: no in-app purchase or subscription, so nothing links StoreKit.
+    @Test func noPayments() {
+        #expect(!Self.linkedLibraries().contains { $0.contains("/StoreKit.framework/") })
+    }
+
     @Test func iPhoneOnly() {
         #expect(info["UIDeviceFamily"] as? [Int] == [1])
         #expect(info["MinimumOSVersion"] as? String == "26.0") // PLAT-02
@@ -58,6 +74,8 @@ struct GuardrailTests {
         #expect(linked.contains { $0.contains("CoreMotion.framework") }, "sanity check: the parser sees Core Motion")
 
         let forbidden = ["CoreLocation", "MapKit", "HealthKit", "WatchConnectivity", "WeatherKit", "CoreLocationUI"]
+            // PRIV-05: nothing that could analyse a Sighting's photo or a Lookalike's text.
+            + ["Vision", "VisionKit", "CoreML", "NaturalLanguage", "Speech", "SoundAnalysis", "CreateML", "FoundationModels", "Translation"]
         for name in forbidden {
             #expect(!linked.contains { $0.contains("/\(name).framework/") }, "\(name) must not be linked")
         }

@@ -8,6 +8,7 @@ nonisolated private final class BundleToken {}
 @Suite("Walking-minute engine fixtures")
 struct WalkingEngineFixtureTests {
     nonisolated static let fixtureURLs: [URL] = (Bundle(for: BundleToken.self).urls(forResourcesWithExtension: "json", subdirectory: nil) ?? [])
+        .filter { !$0.lastPathComponent.hasPrefix(MeasuresFixture.prefix) }
         .sorted { $0.lastPathComponent < $1.lastPathComponent }
 
     nonisolated static var fixtureNames: [String] { fixtureURLs.map { $0.deletingPathExtension().lastPathComponent } }

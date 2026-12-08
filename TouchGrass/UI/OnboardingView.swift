@@ -189,7 +189,7 @@ private struct WelcomeStep: View {
                         .accessibilityAddTraits(.isHeader)
                         .accessibilityIdentifier("onboarding.welcome")
                     Text(L10n.Onboarding.welcomeBody)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                         .multilineTextAlignment(.center)
                 }
                 VStack(alignment: .leading, spacing: 16) {
@@ -235,7 +235,7 @@ private struct BarRow: View {
                     .font(.headline)
                 Text(detail)
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -255,7 +255,7 @@ private struct CheckingStep: View {
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
             Text(L10n.FirstLaunch.checkingBody)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
                 .multilineTextAlignment(.center)
         }
         .padding(32)
@@ -292,7 +292,7 @@ private struct WelcomeBackStep: View {
                     .multilineTextAlignment(.center)
                     .accessibilityIdentifier("firstLaunch.welcomeBack.plant")
                 Text(L10n.FirstLaunch.welcomeBackBody)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                     .multilineTextAlignment(.center)
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 12) { tiles }
@@ -342,7 +342,7 @@ private struct NamePlantStep: View {
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("onboarding.name")
                 Text(L10n.Onboarding.nameBody)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                     .multilineTextAlignment(.center)
                 VStack(alignment: .leading, spacing: 8) {
                     PlantNameField(name: $onboarding.plantName, identifier: "onboarding.name.field")
@@ -351,7 +351,7 @@ private struct NamePlantStep: View {
                         .onSubmit { onboarding.submitPlantName() }
                     Text(L10n.Onboarding.nameHint(PlantName.isValid(onboarding.plantName)))
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                         .accessibilityIdentifier("onboarding.name.hint")
                 }
             }
@@ -405,7 +405,7 @@ private struct ReminderStep: View {
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("onboarding.reminder")
                 Text(L10n.Onboarding.reminderBody)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                     .multilineTextAlignment(.center)
                 ReminderTimePicker(minutes: $onboarding.reminderMinutes, style: .wheel)
                     .accessibilityIdentifier("onboarding.reminder.time")
@@ -460,7 +460,7 @@ private struct ReadyStep: View {
                 if failed {
                     Text(L10n.Onboarding.saveFailed)
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                         .multilineTextAlignment(.center)
                 }
             }

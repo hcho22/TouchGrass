@@ -43,8 +43,10 @@ struct SettingsView: View {
                 autoSaveRow
             } header: {
                 Text(L10n.Settings.sightingsHeader)
+                    .foregroundStyle(Theme.secondaryText)
             } footer: {
                 Text(L10n.Settings.autoSaveFooter)
+                    .foregroundStyle(Theme.secondaryText)
             }
             declarationSection
             permissionsSection
@@ -52,22 +54,28 @@ struct SettingsView: View {
                 SyncStatusRow(status: services.sync.status, lastSynced: services.sync.lastSyncedAt)
             } header: {
                 Text(L10n.Settings.iCloudHeader)
+                    .foregroundStyle(Theme.secondaryText)
             } footer: {
                 Text(L10n.Settings.iCloudFooter)
+                    .foregroundStyle(Theme.secondaryText)
             }
             .id(Self.iCloudSection)
             aboutSection
+            #if DEBUG || BETA
+            betaSection
+            #endif
             Section {
                 Button(role: .destructive) {
                     isDeleteShown = true
                 } label: {
                     Label(L10n.Settings.deleteAll, systemImage: "trash")
-                        .foregroundStyle(.red)
+                        .foregroundStyle(Theme.destructive)
                         .frame(minHeight: 44)
                 }
                 .accessibilityIdentifier("settings.deleteAll")
             } footer: {
                 Text(L10n.Settings.deleteAllFooter)
+                    .foregroundStyle(Theme.secondaryText)
             }
         }
         .navigationTitle(L10n.Settings.title)
@@ -133,8 +141,10 @@ struct SettingsView: View {
             }
         } header: {
             Text(L10n.Settings.reminderHeader)
+                .foregroundStyle(Theme.secondaryText)
         } footer: {
             Text(scheduler.authorization == .denied ? L10n.Settings.reminderDeniedFooter : L10n.Settings.reminderFooter)
+                .foregroundStyle(Theme.secondaryText)
                 .accessibilityIdentifier("settings.reminder.footer")
         }
     }
@@ -178,6 +188,7 @@ struct SettingsView: View {
             .accessibilityIdentifier("settings.plantName")
         } header: {
             Text(L10n.Settings.plantHeader)
+                .foregroundStyle(Theme.secondaryText)
         }
     }
 
@@ -230,8 +241,10 @@ struct SettingsView: View {
             )
         } header: {
             Text(L10n.Settings.walkingHeader)
+                .foregroundStyle(Theme.secondaryText)
         } footer: {
             Text(L10n.Settings.declarationFooter)
+                .foregroundStyle(Theme.secondaryText)
         }
     }
 
@@ -246,8 +259,10 @@ struct SettingsView: View {
             PermissionRow(permission: .photos, status: photosStatus)
         } header: {
             Text(L10n.Settings.permissionsHeader)
+                .foregroundStyle(Theme.secondaryText)
         } footer: {
             Text(L10n.Settings.permissionsFooter)
+                .foregroundStyle(Theme.secondaryText)
         }
     }
 
@@ -297,8 +312,30 @@ struct SettingsView: View {
                 .accessibilityIdentifier("settings.version")
         } header: {
             Text(L10n.Settings.aboutHeader)
+                .foregroundStyle(Theme.secondaryText)
         }
     }
+
+    #if DEBUG || BETA
+    /// The beta-only measures, in Debug and TestFlight builds only (`OQ-31`); App Store builds compile it out.
+    private var betaSection: some View {
+        Section {
+            NavigationLink {
+                BetaMeasuresView(controller: controller)
+            } label: {
+                Label(L10n.Beta.settingsRow, systemImage: "chart.bar.xaxis")
+                    .frame(minHeight: 44)
+            }
+            .accessibilityIdentifier("settings.betaMeasures")
+        } header: {
+            Text(L10n.Beta.settingsHeader)
+                .foregroundStyle(Theme.secondaryText)
+        } footer: {
+            Text(L10n.Beta.settingsFooter)
+                .foregroundStyle(Theme.secondaryText)
+        }
+    }
+    #endif
 
     private static var version: String {
         let info = Bundle.main.infoDictionary
@@ -318,7 +355,7 @@ struct SettingsView: View {
             if let detail {
                 Text(detail)
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
             }
         }
         if dynamicTypeSize.isAccessibilitySize {
@@ -388,7 +425,7 @@ private struct PermissionRow: View {
                     Text(L10n.Settings.permissionTitle(permission))
                     Text(L10n.Settings.permissionStatus(status, permission))
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -434,6 +471,7 @@ private struct RenamePlantView: View {
                     .listRowBackground(Color.clear)
             } footer: {
                 Text(L10n.Onboarding.nameHint(PlantName.isValid(name)))
+                    .foregroundStyle(Theme.secondaryText)
             }
         }
         .navigationTitle(L10n.Settings.renameTitle)
@@ -479,9 +517,9 @@ private struct DeleteAllDataView: View {
             VStack(spacing: 20) {
                 Image(systemName: "trash")
                     .font(.system(size: 46, weight: .semibold))
-                    .foregroundStyle(.red)
+                    .foregroundStyle(Theme.destructive)
                     .frame(width: 104, height: 104)
-                    .background(Color.red.opacity(0.12), in: Circle())
+                    .background(Theme.destructive.opacity(0.12), in: Circle())
                     .accessibilityHidden(true)
                     .padding(.top, 40)
                 Text(L10n.Settings.deleteTitle)
@@ -490,7 +528,7 @@ private struct DeleteAllDataView: View {
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("delete.title")
                 Text(L10n.Settings.deleteBody)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                     .multilineTextAlignment(.center)
                 VStack(alignment: .leading, spacing: 8) {
                     Text(L10n.Settings.deletePrompt(plantName))
@@ -508,7 +546,7 @@ private struct DeleteAllDataView: View {
                 if failed {
                     Text(L10n.Settings.deleteFailed)
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                         .multilineTextAlignment(.center)
                 }
             }
@@ -589,12 +627,12 @@ struct SyncStatusRow: View {
                     .accessibilityIdentifier("settings.sync.title")
                 Text(L10n.Sync.body(status))
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                     .accessibilityIdentifier("settings.sync.body")
                 if case .upToDate(let date?) = status {
                     Text(L10n.Sync.lastSynced(date))
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                 }
             }
         }
@@ -617,7 +655,7 @@ struct SyncStatusRow: View {
     private var tint: Color {
         switch status {
         case .upToDate, .syncing, .checking: Theme.grass
-        case .waitingForNetwork, .notConfigured: .secondary
+        case .waitingForNetwork, .notConfigured: Theme.secondaryText
         case .unavailable: .orange
         }
     }

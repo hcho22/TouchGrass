@@ -24,7 +24,7 @@ struct JournalDayView: View {
                     }
                 } else if hasLoaded {
                     Text(L10n.Journal.nothingOnDate)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                 }
             }
             .padding(20)
@@ -47,7 +47,7 @@ struct JournalDayView: View {
                 } else {
                     Label(L10n.Journal.notWalkedDay, systemImage: "circle.fill")
                         .labelStyle(SmallIconLabelStyle())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                 }
             }
             .font(.subheadline.weight(.semibold))
@@ -67,7 +67,7 @@ struct JournalDayView: View {
                     if !walk.isInProgress {
                         Text(L10n.Journal.walkMinutes(walk.walkingSeconds, honour: walk.isHonourWalk))
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.secondaryText)
                             .padding(.vertical, 6)
                     }
                 }
@@ -139,14 +139,14 @@ private struct SightingTile: View {
                     if sighting.lookalike.isEmpty {
                         Text(L10n.Journal.noLookalike)
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.secondaryText)
                     } else {
                         Text(sighting.lookalike)
                             .font(.subheadline.weight(.semibold))
                     }
                     Text(sighting.capturedAt, format: .dateTime.hour().minute())
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)

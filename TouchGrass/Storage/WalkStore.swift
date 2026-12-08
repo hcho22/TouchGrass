@@ -22,7 +22,8 @@ final class WalkStore {
     /// Goes up with every saved change, from this device or from sync, so screens know to read again.
     private(set) var revision = 0
     /// Goes up with every saved change to a Walk or a Streak Freeze spend, the only records the Streak, Streak
-    /// Freezes, and Growth are computed from (`DATA-03`), so they are recomputed only when those change.
+    /// Freezes, and Growth are computed from (`DATA-03`), and with every switch of iCloud account, which changes
+    /// whose records those are; they are recomputed only when this changes.
     private(set) var progressRevision = 0
 
     /// The iCloud account whose records this store shows and changes; empty until the first sign-in.

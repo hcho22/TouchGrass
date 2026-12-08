@@ -7,7 +7,7 @@ Until the project owner's art arrives, every slot holds a simple flat placeholde
 
 Each slot is one image set in `TouchGrass/Resources/Assets.xcassets/Plant/`.
 The `Plant` folder provides a namespace, so the app asks for `Plant/<slot>`, such as `Plant/SaplingWilting`.
-`PlantLook.assetName` in `TouchGrass/Domain/PlantLook.swift` is the only code that names a slot, and `PlantLookTests` checks that every slot below exists, loads, and is listed here.
+`PlantLook.assetName` in `TouchGrass/Domain/PlantLook.swift` is the only code that names a slot, and `PlantLookTests` checks that the catalog holds exactly one slot per look and that every slot loads.
 
 ## The 20 slots
 

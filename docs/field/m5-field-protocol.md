@@ -109,7 +109,7 @@ With phones A and B onboarded on the same Apple Account:
 Use the test Apple Account, with phones A and B both synced.
 
 1. On phone A, open Settings > Delete all data.
-   The confirmation asks for the Plant's name: type a wrong name and check Delete everything stays greyed out, then type the name.
+   The confirmation asks for the Plant's name: type a wrong name, then the right name with different capital letters, and check Delete everything stays greyed out each time; then type the name exactly.
 2. Tap Delete everything.
    Expect Onboarding's welcome on phone A at once.
    In Photos, copies saved earlier are still there.

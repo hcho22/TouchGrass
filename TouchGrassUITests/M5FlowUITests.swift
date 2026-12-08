@@ -267,7 +267,11 @@ final class SettingsFlowUITests: M5UITestCase {
         snapshot("m5-13-delete-all-confirmation")
         XCTAssertFalse(app.buttons["delete.confirm"].isEnabled)
         field.tap()
-        field.typeText("Fer")
+        // The name must be typed exactly: other capital letters do not confirm.
+        field.typeText("fern")
+        XCTAssertFalse(app.buttons["delete.confirm"].isEnabled)
+        snapshot("m5-13b-delete-all-wrong-case")
+        replaceText(of: field, with: "Fer")
         XCTAssertFalse(app.buttons["delete.confirm"].isEnabled)
         field.typeText("n")
         XCTAssertTrue(app.buttons["delete.confirm"].isEnabled)
@@ -285,6 +289,38 @@ final class SettingsFlowUITests: M5UITestCase {
         app.buttons["onboarding.welcome.continue"].tap()
         waitFor(element("onboarding.name.field"), timeout: 15)
         XCTAssertFalse(element("firstLaunch.welcomeBack").exists)
+    }
+}
+
+/// Welcome back keeps the reminder switch another iPhone set (`ONB-06`, `SET-06`).
+final class WelcomeBackReminderUITests: M5UITestCase {
+    func testRemindersTurnedOffStayOffAfterWelcomeBack() {
+        let cloud = NSTemporaryDirectory() + "TouchGrassFakeCloud-\(UUID().uuidString)"
+        defer { try? FileManager.default.removeItem(atPath: cloud) }
+        launch(onboarded: true, notifications: "granted", extra: ["-TGFakeCloud", cloud])
+        openSettings()
+        tapSwitch(app.switches["settings.reminder"])
+        XCTAssertTrue(waitForValue(app.switches["settings.reminder"], "0"))
+        let sync = element("settings.sync")
+        scrollTo(sync)
+        waitFor(app.staticTexts["Synced with iCloud"], timeout: 20)
+
+        // A new iPhone on the same iCloud: Welcome back, then only the reminder time.
+        app.terminate()
+        launch(reset: true, onboarded: false, notifications: "granted", extra: ["-TGFakeCloud", cloud])
+        waitFor(app.buttons["onboarding.welcome.continue"])
+        app.buttons["onboarding.welcome.continue"].tap()
+        waitFor(element("firstLaunch.welcomeBack"), timeout: 15)
+        snapshot("m5-30-welcome-back")
+        app.buttons["firstLaunch.continue"].tap()
+        waitFor(app.buttons["onboarding.reminder.continue"])
+        app.buttons["onboarding.reminder.continue"].tap()
+        waitFor(app.buttons["onboarding.ready.start"])
+        snapshot("m5-31-welcome-back-ready")
+        app.buttons["onboarding.ready.start"].tap()
+        openSettings()
+        XCTAssertTrue(waitForValue(app.switches["settings.reminder"], "0"))
+        snapshot("m5-32-welcome-back-reminder-still-off")
     }
 }
 
@@ -353,6 +389,16 @@ final class HonourWalkFlowUITests: M5UITestCase {
         app.buttons["home.start"].tap()
         waitFor(app.buttons["walk.camera"])
         XCTAssertEqual(element("walk.status").label, "Honour Walk: minutes are counting") // HON-01, OQ-08
+    }
+
+    func testRestrictedMotionIsADenialAndNoHonourWalk() {
+        // OQ-08 as settled: a restricted state cannot be told apart from Fitness Tracking off, so it is a denial.
+        launch(onboarded: true, extra: ["-TGMotionAuthorization", "restricted"])
+        waitFor(app.buttons["home.start"])
+        app.buttons["home.start"].tap()
+        waitFor(app.buttons["motion.openSettings"])
+        XCTAssertFalse(app.buttons["walk.camera"].exists)
+        snapshot("m5-25-restricted-motion-explanation")
     }
 
     func testDeniedMotionShowsTheExplanationAndNoHonourWalk() {

@@ -201,24 +201,28 @@ struct StatTile: View {
 }
 
 extension View {
-    /// Reads the store on appear, then again once a burst of saved changes settles, so saving a Lookalike as the
-    /// Walker types rebuilds the Journal once rather than on every keystroke.
+    /// Reads the store on appear and right after each change, except that changes arriving in a quick burst, such as
+    /// saving a Lookalike as the Walker types, are read once the burst settles rather than on every keystroke.
     func reloading(from store: WalkStore, _ reload: @escaping () -> Void) -> some View {
         modifier(StoreReload(revision: store.revision, reload: reload))
     }
 }
 
 private struct StoreReload: ViewModifier {
+    static let burstWindow = Duration.milliseconds(300)
+
     let revision: Int
     let reload: () -> Void
-    @State private var hasLoaded = false
+    @State private var lastChange: ContinuousClock.Instant?
 
     func body(content: Content) -> some View {
         content.task(id: revision) {
-            if hasLoaded {
-                do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
+            let now = ContinuousClock.now
+            let isBurst = lastChange.map { now - $0 < Self.burstWindow } ?? false
+            lastChange = now
+            if isBurst {
+                do { try await Task.sleep(for: Self.burstWindow) } catch { return }
             }
-            hasLoaded = true
             reload()
         }
     }

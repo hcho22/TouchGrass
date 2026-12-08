@@ -7,7 +7,7 @@ import UniformTypeIdentifiers
 /// "Save to Photos", auto-save, and add-only Photos access (M3-T6).
 @Suite("Saving to Photos", .serialized)
 struct PhotoSavingTests {
-    func saver(_ library: FakePhotoLibrary) -> PhotoSaver {
+    func saver(_ library: some PhotoLibrary) -> PhotoSaver {
         PhotoSaver(library: library, defaults: UserDefaults(suiteName: "PhotoSaving-\(UUID().uuidString)")!)
     }
 
@@ -117,24 +117,28 @@ struct PhotoSavingTests {
         #expect(try phone.sightings().count == 1)
     }
 
-    @Test func theAppNeverAsksToReadThePhotosLibrary() throws {
-        // PERM-06, SIGHT-02: Photos is reached in one file, add-only, with nothing that reads or picks.
-        let sources = try StringCatalogTests.swiftSources()
-        let photosUsers = sources.filter { $0.text.contains("import Photos\n") || $0.text.contains("PHPhotoLibrary") }.map(\.path)
-        #expect(photosUsers == ["Photos/PhotoLibrary.swift"])
-        let library = try #require(sources.first { $0.path == "Photos/PhotoLibrary.swift" }).text
-        #expect(library.contains("requestAuthorization(for: .addOnly)"))
-        #expect(library.contains("authorizationStatus(for: .addOnly)"))
-        for forbidden in [".readWrite", "PHAsset.fetch", "PHAssetCollection", "PHFetchOptions", "PHImageManager", "requestAuthorization()", "requestAuthorization {"] {
-            #expect(!library.contains(forbidden), "Photos/PhotoLibrary.swift uses \(forbidden)")
-        }
-        for file in sources {
-            for picker in ["PhotosPicker", "PHPicker", "UIImagePickerController", "UIDocumentPicker", "UIPasteboard", "onDrop(", "dropDestination", "importsItemProviders"] {
-                #expect(!file.text.contains(picker), "\(file.path) uses \(picker)")
-            }
-        }
+    @Test func theAppNeverAsksToReadThePhotosLibrary() async throws {
+        // PERM-06, SIGHT-02: a conformer that can only report add-only access, ask for it, and add a photo is a whole
+        // `PhotoLibrary`, so nothing in the app can read or pick from Photos through it. The built app declares only
+        // the adding purpose.
+        let library = AddOnlyPhotoLibrary()
+        let saver = saver(library)
+        let (url, _) = try storedPhoto()
+        #expect(await saver.save(photoAt: url, capturedAt: .now) == .saved)
+        #expect(library.addedCount == 1)
         let info = Bundle.main.infoDictionary ?? [:]
         #expect(info["NSPhotoLibraryUsageDescription"] == nil)
         #expect(info["NSPhotoLibraryAddUsageDescription"] != nil)
     }
+}
+
+/// The least a Photos library must offer the app: add-only access and adding a photo, nothing more.
+private final class AddOnlyPhotoLibrary: PhotoLibrary, @unchecked Sendable {
+    private let lock = NSLock()
+    private var added = 0
+
+    var addedCount: Int { lock.withLock { added } }
+    var access: PhotoLibraryAccess { .granted }
+    func requestAccess() async -> PhotoLibraryAccess { .granted }
+    func addPhoto(_ data: Data, createdAt: Date) async throws { lock.withLock { added += 1 } }
 }

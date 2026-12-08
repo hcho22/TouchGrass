@@ -19,7 +19,6 @@ struct JournalView: View {
     @State private var mode: Mode = .calendar
     @State private var index: JournalIndex = .empty
     @State private var sightings: [JournalIndex.Sighting] = []
-    @State private var evaluation: WalkedDays.Evaluation?
     @State private var hasLoaded = false
     /// The date the calendar's panel shows; starts on the most recent Walked day (`JRNL-01`).
     @State private var selectedDate: LocalDate?
@@ -37,17 +36,20 @@ struct JournalView: View {
                         .padding(.bottom, 8)
                     switch mode {
                     case .calendar:
-                        if let evaluation {
-                            JournalCalendarView(
-                                controller: controller,
-                                index: index,
-                                today: evaluation.today,
-                                selectedDate: Binding(
-                                    get: { selectedDate ?? index.mostRecentWalkedDay ?? evaluation.today },
-                                    set: { selectedDate = $0 }
-                                ),
-                                open: open
-                            )
+                        if hasLoaded {
+                            TimelineView(.periodic(from: .now, by: 1)) { _ in
+                                let today = controller.walkedDays().today
+                                JournalCalendarView(
+                                    controller: controller,
+                                    index: index,
+                                    today: today,
+                                    selectedDate: Binding(
+                                        get: { selectedDate ?? index.mostRecentWalkedDay ?? today },
+                                        set: { selectedDate = $0 }
+                                    ),
+                                    open: open
+                                )
+                            }
                         }
                     case .grid:
                         SightingGrid(controller: controller, sightings: sightings)
@@ -57,7 +59,7 @@ struct JournalView: View {
         }
         .navigationTitle(L10n.Journal.title)
         .navigationBarTitleDisplayMode(.large)
-        .task(id: store.revision) { reload() }
+        .reloading(from: store, reload)
     }
 
     /// One tap switches between the calendar and the grid (`JRNL-04`).
@@ -86,7 +88,6 @@ struct JournalView: View {
         sightings = ((try? store.allSightings()) ?? []).map {
             JournalIndex.Sighting(id: $0.id, walkID: $0.walkID, capturedAt: $0.capturedAt, lookalike: $0.lookalike, photoFileName: $0.photoFileName)
         }
-        evaluation = controller.walkedDays()
         hasLoaded = true
     }
 }

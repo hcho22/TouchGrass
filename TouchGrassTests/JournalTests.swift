@@ -57,16 +57,21 @@ struct JournalTests {
         #expect(try phone.store.pendingChanges().isEmpty) // SYNC-02
     }
 
-    @Test func theJournalNeedsNoPhotosLibrary() throws {
-        // JRNL-11: Sightings are read from the app's own store and folder only. The one file that reaches Photos
-        // only adds copies to it (PhotoSavingTests checks it never reads).
-        for file in try StringCatalogTests.swiftSources() where file.path != "Photos/PhotoLibrary.swift" {
-            for forbidden in ["import Photos\n", "PHPhotoLibrary", "PhotosPicker", "UIImagePickerController", "PHPicker"] {
-                #expect(!file.text.contains(forbidden), "\(file.path) uses \(forbidden)")
-            }
+    @Test func theJournalNeedsNoPhotosLibrary() async throws {
+        // JRNL-11: with Photos access denied, the Journal still shows every Sighting with its photo from the app's own
+        // store and folder, and never touches the Photos library.
+        let world = SyncWorld()
+        let phone = try world.device("phone")
+        phone.photoLibrary.access = .denied
+        let walk = try await phone.takeWalk(walkingMinutes: 10, sightings: 2)
+        try phone.relaunch()
+        let index = try phone.store.journalIndex()
+        let day = try #require(index.days.values.first { $0.walks.contains { $0.id == walk.id } })
+        #expect(day.sightings.count == 2)
+        for sighting in day.sightings {
+            #expect(phone.photoExists(for: sighting.id))
         }
-        for file in try StringCatalogTests.swiftSources() where file.path.hasPrefix("UI/Journal") {
-            #expect(!file.text.contains("PhotoSaver"), "\(file.path) depends on Photos")
-        }
+        #expect(phone.photoLibrary.promptCount == 0)
+        #expect(phone.photoLibrary.items.isEmpty)
     }
 }

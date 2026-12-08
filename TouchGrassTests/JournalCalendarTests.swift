@@ -165,21 +165,40 @@ struct JournalCalendarTests {
         #expect(before.walkedDays.count == 2)
     }
 
-    @Test func onlyTheWalkersDeleteRemovesASighting() throws {
-        // SIGHT-13: every code path that removes a Sighting starts from the Walker's delete action (here, or on
-        // another device and synced) or from deleting all data.
-        let sources = try StringCatalogTests.swiftSources()
-        let callers = sources.filter { $0.text.contains("deleteSighting(") }.map(\.path).sorted()
-        #expect(callers == ["UI/SightingCameraFlow.swift", "UI/SightingDetailView.swift", "Walk/WalkController.swift"])
-        let storeDeletes = sources.filter { $0.text.contains("store.delete(") }.map(\.path).sorted()
-        #expect(storeDeletes == ["Debug/JournalSeed.swift", "Walk/WalkController.swift"])
-        // Inside the store, a Sighting record is removed only by the Walker's delete and by a deletion synced from
-        // another device, which wins over any edit (SIGHT-12).
-        let walkStore = try #require(sources.first { $0.path == "Storage/WalkStore.swift" }).text
-        let cloud = try #require(sources.first { $0.path == "Sync/WalkStore+Cloud.swift" }).text
-        #expect(walkStore.components(separatedBy: "context.delete(sighting)").count == 2)
-        #expect(cloud.components(separatedBy: "context.delete(sighting)").count == 2)
-        #expect(cloud.contains("func applyDeletions"))
+    @Test func onlyTheWalkersDeleteRemovesASighting() async throws {
+        // SIGHT-13: ending, relaunching, syncing, reinstalling, and switching accounts never remove a Sighting; only the
+        // Walker's delete does, here or on another device.
+        let world = SyncWorld()
+        let serverB = FakeCloudServer()
+        let phone = try world.device("phone")
+        let other = try world.device("other")
+        let completed = try await phone.takeWalk(walkingMinutes: 11, sightings: 2)
+        world.clock.advance(minutes: 24 * 60)
+        let unfinished = try await phone.takeWalk(walkingMinutes: 2, sightings: 1)
+        let ids = Set(try phone.sightings().map(\.id))
+        #expect(ids.count == 3)
+        #expect(try phone.store.walk(id: unfinished.id)?.outcome == .unfinished)
+
+        try phone.relaunch()
+        await phone.syncNow()
+        await other.syncNow()
+        world.clock.advance(minutes: 3 * 24 * 60)
+        try phone.relaunch()
+        phone.transport.signIn(to: serverB, as: "walkerB")
+        await phone.syncNow()
+        phone.transport.signIn(to: world.server, as: "walker")
+        await phone.syncNow()
+        try other.reinstall()
+        await other.syncNow()
+        #expect(Set(try phone.sightings().map(\.id)) == ids)
+        #expect(Set(try other.sightings().map(\.id)) == ids)
+
+        let deleted = try #require(try phone.store.sightings(forWalk: completed.id).first).id
+        try phone.deleteSighting(deleted)
+        await phone.syncNow()
+        await other.syncNow()
+        #expect(Set(try phone.sightings().map(\.id)) == ids.subtracting([deleted]))
+        #expect(Set(try other.sightings().map(\.id)) == ids.subtracting([deleted]))
     }
 
     @Test func sightingsOfUnfinishedWalksAreKept() async throws {

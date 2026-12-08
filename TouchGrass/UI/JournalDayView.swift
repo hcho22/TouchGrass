@@ -32,7 +32,7 @@ struct JournalDayView: View {
         .navigationTitle(L10n.Journal.dayTitle(date))
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("day.view")
-        .task(id: store.revision) { reload() }
+        .reloading(from: store, reload)
     }
 
     private func summary(_ day: JournalIndex.Day) -> some View {

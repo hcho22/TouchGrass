@@ -82,7 +82,7 @@ struct SightingDetailView: View {
                 await saveToPhotos()
             }
         }
-        .task(id: store.revision) { reload() }
+        .reloading(from: store, reload)
     }
 
     // MARK: Content

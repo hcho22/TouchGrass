@@ -199,3 +199,27 @@ struct StatTile: View {
         .accessibilityIdentifier(identifier)
     }
 }
+
+extension View {
+    /// Reads the store on appear, then again once a burst of saved changes settles, so saving a Lookalike as the
+    /// Walker types rebuilds the Journal once rather than on every keystroke.
+    func reloading(from store: WalkStore, _ reload: @escaping () -> Void) -> some View {
+        modifier(StoreReload(revision: store.revision, reload: reload))
+    }
+}
+
+private struct StoreReload: ViewModifier {
+    let revision: Int
+    let reload: () -> Void
+    @State private var hasLoaded = false
+
+    func body(content: Content) -> some View {
+        content.task(id: revision) {
+            if hasLoaded {
+                do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
+            }
+            hasLoaded = true
+            reload()
+        }
+    }
+}

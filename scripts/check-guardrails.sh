@@ -107,6 +107,7 @@ for binary in "${binaries[@]}"; do
   # No networking of its own (PLAT-05, PRIV-02): sync reaches the Walker's private iCloud only through CloudKit, which
   # runs in the system, so the app needs no URL loading, no sockets, and no web address.
   imports=$(nm -u -arch all "$binary" 2>/dev/null | awk '{print $NF}' | sort -u)
+  # shellcheck disable=SC2016 # the $ is a literal in Objective-C class symbol names, not an expansion
   network=$(echo "$imports" | grep -E -x \
     '_OBJC_CLASS_\$_(NSURLSession|NSURLConnection|NSURLSessionConfiguration|WKWebView|SFSafariViewController)|_nw_.*|_CFSocket.*|_CFStreamCreatePairWithSocket.*|_socket|_connect|_getaddrinfo' \
     || true)

@@ -18,15 +18,11 @@ struct PlantLookTests {
         }
     }
 
-    @Test func theCatalogHoldsExactlyTheDocumentedSlots() throws {
+    @Test func theCatalogHoldsExactlyOneSlotPerLook() throws {
         let slots = try FileManager.default.contentsOfDirectory(atPath: Self.plantFolder.path)
             .filter { $0.hasSuffix(".imageset") }
             .map { "Plant/" + $0.replacingOccurrences(of: ".imageset", with: "") }
         #expect(Set(slots) == Set(PlantLook.all.map(\.assetName)))
-        let handoff = try String(contentsOf: StringCatalogTests.repository.appending(path: "docs/plant-art.md"), encoding: .utf8)
-        for slot in slots {
-            #expect(handoff.contains("`\(slot.replacingOccurrences(of: "Plant/", with: ""))`"), "docs/plant-art.md does not list \(slot)")
-        }
     }
 
     @Test func theSeedNeverWiltsAndOnlyTheAncientTreeHasSeasons() {

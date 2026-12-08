@@ -76,6 +76,28 @@ struct AccountOwnershipTests {
         #expect(try phone.store.allWalks().map(\.id) == [walkB.id])
     }
 
+    @Test func switchingAccountsShowsTheNewAccountsProgressAtOnce() async throws {
+        let world = SyncWorld()
+        let serverB = FakeCloudServer()
+        let phone = try world.device("phone")
+        try await phone.walkDays(from: ProgressRecords.date("2026-12-01"), count: 9)
+        await phone.syncNow()
+        #expect(phone.controller.walkerProgress().streak == 9)
+        #expect(phone.controller.walkedDays().walkedDays.count == 9)
+
+        phone.transport.signIn(to: serverB, as: "walkerB")
+        await phone.syncNow()
+        #expect(phone.store.account == "walkerB")
+        #expect(phone.controller.walkerProgress().streak == 0)
+        #expect(phone.controller.walkerProgress().walkedDays.isEmpty)
+        #expect(phone.controller.walkedDays().walkedDays.isEmpty)
+
+        phone.transport.signIn(to: world.server, as: "walker")
+        await phone.syncNow()
+        #expect(phone.controller.walkerProgress().streak == 9)
+        #expect(phone.controller.walkedDays().walkedDays.count == 9)
+    }
+
     @Test func returningToTheFirstAccountRestoresItsDataAndSendsItsPendingChanges() async throws {
         let world = SyncWorld()
         let serverB = FakeCloudServer()

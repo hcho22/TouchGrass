@@ -135,6 +135,7 @@ final class WalkStore {
             account = previous
             throw error
         }
+        progressRevision += 1
         accountObserver?()
     }
 

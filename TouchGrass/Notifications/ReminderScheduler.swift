@@ -43,8 +43,13 @@ final class ReminderScheduler {
     /// Plans and schedules the reminders again if anything they depend on changed. Cheap to call often.
     func reschedule(force: Bool = false) {
         if force { lastKey = nil }
-        task?.cancel()
-        task = Task { [weak self] in await self?.apply() }
+        let previous = task
+        previous?.cancel()
+        task = Task { [weak self] in
+            await previous?.value
+            guard !Task.isCancelled else { return }
+            await self?.apply()
+        }
     }
 
     /// Waits for the latest reschedule to finish, for tests.
@@ -55,6 +60,7 @@ final class ReminderScheduler {
     /// Removes every reminder and nudge, as when the Walker deletes all data (`SET-05`).
     func removeAll() async {
         task?.cancel()
+        await task?.value
         lastKey = nil
         let pending = await notifications.pendingRequests()
         notifications.removePending(pending.map(\.identifier))
@@ -105,6 +111,7 @@ final class ReminderScheduler {
         notifications.removePending(existing.filter { !planned.contains($0) })
         let name = controller.plantName()
         for reminder in plan {
+            guard !Task.isCancelled else { return }
             let text = L10n.Reminder.text(reminder.line, plantName: name, on: reminder.date)
             await notifications.add(LocalNotificationRequest(
                 identifier: reminder.identifier, kind: .reminder, title: text.title, body: text.body,
@@ -115,6 +122,7 @@ final class ReminderScheduler {
         if !planned.contains(ReminderRules.reminderIdentifier(for: key.today)), controller.walkedDays().isTodayWalked {
             notifications.removeDelivered([ReminderRules.reminderIdentifier(for: key.today)])
         }
+        guard !Task.isCancelled else { return }
         lastKey = key
     }
 }

@@ -71,14 +71,14 @@ nonisolated enum StartRules {
     /// Screen Time or device-management restriction, and offers no way to tell the two apart, so a restricted state
     /// is handled as a denial (`HON-02`): an Honour Walk is never something a Walker can switch on by turning motion
     /// off. Only missing hardware remains, and the field protocol records the restricted states seen on real iPhones.
-    static func deviceCannotRecordMotion(isAvailable: Bool, authorization: MotionAuthorization) -> Bool {
+    static func deviceCannotRecordMotion(isAvailable: Bool) -> Bool {
         !isAvailable
     }
 
     static func decide(declaration: Bool, motionAvailable: Bool, authorization: MotionAuthorization) -> Decision {
         // While the declaration is on, every Walk is an Honour Walk, and motion access is never asked for (`HON-07`).
         if declaration { return .honourWalk(.declaration) }
-        if deviceCannotRecordMotion(isAvailable: motionAvailable, authorization: authorization) {
+        if deviceCannotRecordMotion(isAvailable: motionAvailable) {
             return .honourWalk(.deviceCannotRecordMotion)
         }
         switch authorization {

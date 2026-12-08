@@ -85,10 +85,8 @@ struct HonourWalkRulesTests {
     }
 
     @Test func onlyMissingHardwareMeansTheDeviceCannotRecordMotion() {
-        for authorization in [MotionAuthorization.notDetermined, .authorized, .denied, .restricted] {
-            #expect(StartRules.deviceCannotRecordMotion(isAvailable: false, authorization: authorization))
-            #expect(!StartRules.deviceCannotRecordMotion(isAvailable: true, authorization: authorization))
-        }
+        #expect(StartRules.deviceCannotRecordMotion(isAvailable: false))
+        #expect(!StartRules.deviceCannotRecordMotion(isAvailable: true))
     }
 }
 
@@ -116,13 +114,17 @@ struct PlantNameTests {
         #expect(PlantName.capped("Fern") == "Fern")
     }
 
-    @Test func theConfirmationIgnoresCaseAndSurroundingSpaces() {
-        #expect(PlantName.confirms("fern", name: "Fern"))
-        #expect(PlantName.confirms("  FERN ", name: "Fern"))
+    @Test func theConfirmationNeedsTheExactNameAndIgnoresOnlySurroundingSpaces() {
+        #expect(PlantName.confirms("Fern", name: "Fern"))
+        #expect(PlantName.confirms("  Fern \n", name: "Fern"))
+        #expect(!PlantName.confirms("fern", name: "Fern"))
+        #expect(!PlantName.confirms("  FERN ", name: "Fern"))
         #expect(!PlantName.confirms("Fer", name: "Fern"))
         #expect(!PlantName.confirms("Ferns", name: "Fern"))
+        #expect(!PlantName.confirms("F ern", name: "Fern"))
         #expect(!PlantName.confirms("", name: "Fern"))
         #expect(!PlantName.confirms("", name: ""))
-        #expect(PlantName.confirms("Ölbaum 🌳", name: "ölbaum 🌳"))
+        #expect(PlantName.confirms("Ölbaum 🌳", name: "Ölbaum 🌳"))
+        #expect(!PlantName.confirms("ölbaum 🌳", name: "Ölbaum 🌳"))
     }
 }

@@ -69,6 +69,8 @@ extension WalkStore {
     ///   - plantName: The name the Walker gave a new Plant, or `nil` when a Plant came back from iCloud (`ONB-06`).
     ///     A Plant that arrived from iCloud while the Walker was naming theirs is kept instead, as the first one created
     ///     is after any merge (`SYNC-05`).
+    ///   - reminderMinutes: The reminder time the Walker picked. The reminder is switched on unless another of the
+    ///     Walker's devices already set the switch, whose choice stays (`ONB-06`, `SET-06`).
     ///   - date: The date onboarding finished. The earliest date any of the Walker's devices recorded stays, so it is
     ///     the date onboarding finished on their first device.
     func completeOnboarding(plantName: String?, reminderMinutes: Int, date: LocalDate, at instant: Date) throws {
@@ -88,7 +90,7 @@ extension WalkStore {
             preferences.reminderMinutes = minutes
             preferences.reminderMinutesEditedAt = instant
         }
-        if preferences.reminderEnabled != true {
+        if preferences.reminderEnabled == nil {
             preferences.reminderEnabled = true
             preferences.reminderEnabledEditedAt = instant
         }

@@ -447,7 +447,7 @@ What: opens Delete everything?.
 
 ### Delete everything?
 Where: sheet over Settings: a red trash icon in a pale red circle, the title, a line saying what goes and from where, "Type "<Plant name>" to confirm" above a grey rounded field, a full-width red "Delete everything" button, and Cancel.
-What: Delete everything stays greyed out until the Plant's name is typed, then removes every Walk, Sighting, Streak Freeze, the Plant, and the settings from this iPhone and the Walker's iCloud and returns to Onboarding.
+What: Delete everything stays greyed out until the Plant's name is typed exactly, capital letters included, then removes every Walk, Sighting, Streak Freeze, the Plant, and the settings from this iPhone and the Walker's iCloud and returns to Onboarding.
 Also called: delete all confirmation, erase.
 Code: TouchGrass/UI/SettingsView.swift (DeleteAllDataView)
 

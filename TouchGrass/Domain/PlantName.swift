@@ -21,10 +21,8 @@ nonisolated enum PlantName {
     static func isValid(_ text: String) -> Bool { normalized(text) != nil }
 
     /// Whether what the Walker typed matches the Plant's name, which "Delete all data" asks for before deleting
-    /// anything (`SET-05`). Surrounding spaces and the difference between capital and small letters do not matter.
+    /// anything (`SET-05`). It must be typed exactly, capital letters included; only surrounding spaces do not matter.
     static func confirms(_ typed: String, name: String) -> Bool {
-        let typed = typed.trimmingCharacters(in: .whitespacesAndNewlines)
-        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        return !name.isEmpty && typed.compare(name, options: [.caseInsensitive], locale: nil) == .orderedSame
+        !name.isEmpty && typed.trimmingCharacters(in: .whitespacesAndNewlines) == name
     }
 }

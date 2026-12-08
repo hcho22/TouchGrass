@@ -190,6 +190,31 @@ struct OnboardingTests {
         #expect(try phoneB.store.preferences()?.onboardingDate == "2026-11-20") // the first device's date stays
     }
 
+    @Test func remindersSwitchedOffOnAnotherDeviceStayOffAfterWelcomeBack() async throws {
+        let world = SyncWorld()
+        let phoneA = try world.device("A")
+        try phoneA.store.completeOnboarding(plantName: "Fern", reminderMinutes: 8 * 60, date: LocalDate("2026-11-20")!, at: world.clock.now)
+        world.clock.advance(minutes: 5)
+        try phoneA.store.setReminderEnabled(false, at: world.clock.now)
+        let switchedOffAt = world.clock.now
+        await phoneA.syncNow()
+
+        world.clock.advance(minutes: 10)
+        let phoneB = try world.device("B")
+        let onboarding = Onboarding(store: phoneB.store, defaults: freshDefaults())
+        await onboarding.runRestoreCheck(phoneB.sync)
+        onboarding.continueFromWelcome()
+        onboarding.continueFromWelcomeBack(hasPlant: true, savedMinutes: try phoneB.store.preferences()?.reminderMinutes)
+        await onboarding.submitReminder(phoneB.scheduler)
+        try onboarding.finish(store: phoneB.store, now: world.clock.now, timeZone: ProgressRecords.london)
+        #expect(try phoneB.store.reminderSettings().isEnabled == false) // ONB-06, SET-06
+        #expect(try phoneB.store.preferences()?.reminderEnabledEditedAt == switchedOffAt)
+
+        await phoneB.syncNow()
+        await phoneA.syncNow()
+        #expect(try phoneA.store.reminderSettings().isEnabled == false)
+    }
+
     @Test func aSecondPlantMadeBeforeTheRestoreArrivedGivesWayToTheFirst() async throws {
         let world = SyncWorld()
         let phoneA = try world.device("A")

@@ -220,6 +220,19 @@ private struct DayCell: View {
                         }
                     }
                 }
+                .overlay(alignment: .topLeading) {
+                    // The Honour mark: a small, neutral badge in the corner of any date with an Honour Walk (`HON-06`).
+                    if day?.hasHonourWalk == true {
+                        Image(systemName: "hand.raised.fill")
+                            // A fixed size keeps the mark in its corner, clear of the date number, at every text size.
+                            .font(.system(size: 8, weight: .bold))
+                            .foregroundStyle(.secondary)
+                            .frame(width: 15, height: 15)
+                            .background(.background, in: Circle())
+                            .padding(3)
+                            .accessibilityHidden(true)
+                    }
+                }
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .overlay {
                     if isSelected {
@@ -307,6 +320,7 @@ private struct DayCell: View {
         } else if day?.hasOnlyUnfinishedWalks == true {
             parts.append(L10n.Journal.onlyUnfinished)
         }
+        if day?.hasHonourWalk == true { parts.append(L10n.Journal.honourWalk) }
         if isCovered { parts.append(L10n.Journal.covered) }
         return parts.joined(separator: ", ")
     }

@@ -8,6 +8,8 @@ final class SyncDevice {
     let folder: URL
     let clock: ManualClock
     let motion = FakeMotionSource()
+    /// This phone's notifications, already allowed.
+    let notifications = FakeNotifications()
     private(set) var defaults: UserDefaults
     let transport: FakeCloudTransport
     private(set) var store: WalkStore
@@ -17,6 +19,7 @@ final class SyncDevice {
     /// This phone's Photos library, already allowing additions.
     let photoLibrary = FakePhotoLibrary(access: .granted)
     private(set) var photoSaver: PhotoSaver
+    private(set) var scheduler: ReminderScheduler
 
     init(_ name: String, server: FakeCloudServer, clock: ManualClock, accountID: String = "walker") throws {
         self.name = name
@@ -26,24 +29,26 @@ final class SyncDevice {
         defaults = UserDefaults(suiteName: "TouchGrassSync-\(UUID().uuidString)")!
         transport = FakeCloudTransport(server: server, accountID: accountID)
         photoSaver = PhotoSaver(library: photoLibrary, defaults: defaults)
-        (store, photos, controller, sync) = try Self.launch(
-            folder: folder, clock: clock, motion: motion, defaults: defaults, transport: transport, photoSaver: photoSaver
+        (store, photos, controller, sync, scheduler) = try Self.launch(
+            folder: folder, clock: clock, motion: motion, defaults: defaults, transport: transport, photoSaver: photoSaver,
+            notifications: notifications
         )
     }
 
     private static func launch(
         folder: URL, clock: ManualClock, motion: FakeMotionSource, defaults: UserDefaults, transport: FakeCloudTransport,
-        photoSaver: PhotoSaver
-    ) throws -> (WalkStore, SightingPhotoStore, WalkController, SyncCoordinator) {
+        photoSaver: PhotoSaver, notifications: FakeNotifications
+    ) throws -> (WalkStore, SightingPhotoStore, WalkController, SyncCoordinator, ReminderScheduler) {
         let store = try WalkStore.open(at: folder.appending(path: "TouchGrass.store"))
         let photos = SightingPhotoStore(directory: folder.appending(path: "Sightings"))
         let controller = WalkController(store: store, photos: photos, motion: motion, clock: clock.appClock, photoSaver: photoSaver,
-                                        defaults: defaults, timeZone: { TimeZone(identifier: "Europe/London")! })
+                                        notifications: notifications, defaults: defaults,
+                                        timeZone: { TimeZone(identifier: "Europe/London")! })
         let sync = SyncCoordinator(store: store, photos: photos, transport: transport, defaults: defaults,
                                    now: { [clock] in clock.now }, sendDelay: nil)
         sync.start()
         controller.restore()
-        return (store, photos, controller, sync)
+        return (store, photos, controller, sync, ReminderScheduler(controller: controller, notifications: notifications))
     }
 
     /// Deletes the app and installs it again: the device's files and settings are gone, iCloud is not.
@@ -54,8 +59,9 @@ final class SyncDevice {
         transport.resetServerState()
         transport.removePending(transport.pending)
         photoSaver = PhotoSaver(library: photoLibrary, defaults: defaults)
-        (store, photos, controller, sync) = try Self.launch(
-            folder: folder, clock: clock, motion: motion, defaults: defaults, transport: transport, photoSaver: photoSaver
+        (store, photos, controller, sync, scheduler) = try Self.launch(
+            folder: folder, clock: clock, motion: motion, defaults: defaults, transport: transport, photoSaver: photoSaver,
+            notifications: notifications
         )
     }
 
@@ -63,8 +69,9 @@ final class SyncDevice {
     func relaunch() throws {
         transport.removePending(transport.pending)
         photoSaver = PhotoSaver(library: photoLibrary, defaults: defaults)
-        (store, photos, controller, sync) = try Self.launch(
-            folder: folder, clock: clock, motion: motion, defaults: defaults, transport: transport, photoSaver: photoSaver
+        (store, photos, controller, sync, scheduler) = try Self.launch(
+            folder: folder, clock: clock, motion: motion, defaults: defaults, transport: transport, photoSaver: photoSaver,
+            notifications: notifications
         )
     }
 

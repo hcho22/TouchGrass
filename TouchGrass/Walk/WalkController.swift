@@ -7,20 +7,23 @@ enum MotionCountingState: Equatable {
     case notCounting
     /// The motion records cannot be read right now, for example because motion access was turned off mid-Walk.
     case unavailable
+    /// An Honour Walk counts elapsed time, which is always counting (`HON-08`).
+    case elapsedTime
 }
 
 /// What tapping Start leads to (section 7.3).
 enum StartReadiness: Equatable {
+    /// A motion Walk starts at once (`WALK-01`).
     case ready
+    /// An Honour Walk starts at once, because the declaration is on or the phone cannot record motion (`HON-01`).
+    case readyForHonourWalk(StartRules.HonourReason)
     /// First Start: explain motion access, then show the system prompt (`PERM-01`).
     case needsMotionExplanation
     /// Motion access is denied (`PERM-02`, `HON-02`).
     case motionDenied
-    /// iOS reports motion access as restricted. Until `OQ-08` is confirmed on a real iPhone, M1 handles it like a
-    /// denial; M5 decides which restricted cases make a Walker eligible for Honour Walks (`HON-01`).
+    /// iOS reports motion access as restricted, which includes Fitness Tracking turned off: handled like a denial
+    /// (`OQ-08`, `HON-02`).
     case motionRestricted
-    /// The hardware cannot record motion. Honour Walks (M5) will start here; M1 explains and starts nothing.
-    case motionUnavailable
     /// A Walk is already in progress (`WALK-02`).
     case walkInProgress
 }
@@ -41,6 +44,8 @@ struct FinishedWalk: Equatable, Identifiable {
     var endTime: Date
     /// The date the Walk started on, which its outcome belongs to (`DAY-02`, `DAY-03`).
     var startDate: LocalDate?
+    /// An Honour Walk counted elapsed time instead of walking minutes (`HON-03`).
+    var isHonourWalk = false
 }
 
 /// Runs the Walk lifecycle: starting, live counting, rebuilding from stored motion records, Sightings,
@@ -57,6 +62,8 @@ final class WalkController {
     @ObservationIgnored let clock: AppClock
     /// Saves new Sightings to Photos while auto-save is on (`JRNL-10`); `nil` where Photos is not wired up.
     @ObservationIgnored let photoSaver: PhotoSaver?
+    /// Schedules the in-Walk nudge (`REM-09`); `nil` where notifications are not wired up.
+    @ObservationIgnored let notifications: LocalNotifications?
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let timeZone: () -> TimeZone
     @ObservationIgnored private let timeZoneHistory: TimeZoneHistory
@@ -69,6 +76,8 @@ final class WalkController {
     private(set) var activeWalk: Walk?
     private(set) var sightings: [Sighting] = []
     private(set) var evaluation: WalkingEngine.Evaluation = .empty
+    /// The Honour Walk in progress at the last evaluation; `nil` for a motion Walk.
+    private(set) var honourEvaluation: HonourWalkRules.Evaluation?
     private(set) var countingState: MotionCountingState = .notCounting
     private(set) var finishedWalk: FinishedWalk?
     private(set) var lastError: String?
@@ -96,6 +105,7 @@ final class WalkController {
         motion: MotionSource,
         clock: AppClock = .system,
         photoSaver: PhotoSaver? = nil,
+        notifications: LocalNotifications? = nil,
         defaults: UserDefaults = .standard,
         timeZone: @escaping () -> TimeZone = { .autoupdatingCurrent }
     ) {
@@ -104,6 +114,7 @@ final class WalkController {
         self.motion = motion
         self.clock = clock
         self.photoSaver = photoSaver
+        self.notifications = notifications
         self.defaults = defaults
         self.timeZone = timeZone
         timeZoneHistory = TimeZoneHistory(defaults: defaults)
@@ -115,6 +126,11 @@ final class WalkController {
 
     var progress: WalkProgress {
         guard let walk = activeWalk else { return WalkProgress(walkingSeconds: 0, sightingCount: 0) }
+        if walk.isHonourWalk {
+            // Elapsed time stands in for walking minutes (`HON-03`, `HON-08`).
+            let elapsed = honourEvaluation?.elapsedSeconds ?? walk.walkingSeconds
+            return WalkProgress(walkingSeconds: elapsed, sightingCount: sightings.count)
+        }
         let seconds = countingState == .unavailable ? walk.walkingSeconds : evaluation.walkingSeconds
         return WalkProgress(walkingSeconds: seconds, sightingCount: sightings.count)
     }
@@ -132,19 +148,26 @@ final class WalkController {
 
     var startReadiness: StartReadiness {
         if activeWalk != nil { return .walkInProgress }
-        guard motion.isAvailable else { return .motionUnavailable }
-        switch motion.authorization {
-        case .authorized: return .ready
-        case .notDetermined: return .needsMotionExplanation
-        case .denied: return .motionDenied
-        case .restricted: return .motionRestricted
+        let declaration = (try? store.doesNotWalkOnFoot()) ?? false
+        switch StartRules.decide(declaration: declaration, motionAvailable: motion.isAvailable, authorization: motion.authorization) {
+        case .motionWalk: return .ready
+        case .honourWalk(let reason): return .readyForHonourWalk(reason)
+        case .explainMotion: return .needsMotionExplanation
+        case .motionDenied: return .motionDenied
+        case .motionRestricted: return .motionRestricted
         }
     }
+
+    /// Whether the Walk in progress is an Honour Walk, which counts elapsed time instead of walking motion (`HON-08`).
+    var isHonourWalk: Bool { activeWalk?.isHonourWalk ?? false }
 
     func now() -> Date { clock.now() }
 
     /// The phone's current time zone, which decides the current date (`DAY-05`).
     func currentTimeZone() -> TimeZone { timeZone() }
+
+    /// The time zones this phone has been in, as far as the app has seen them (`DAY-08`).
+    var timeZoneTimeline: TimeZoneTimeline { timeZoneHistory.timeline }
 
     /// Notes the phone's current time zone, so a date a time-zone change jumps over is never missed (`DAY-08`).
     func noteTimeZone() {
@@ -288,7 +311,7 @@ final class WalkController {
         isForeground = false
         stopTracking()
         if let walk = activeWalk, countingState != .unavailable {
-            try? store.saveWalkingSnapshot(walk, walkingSeconds: evaluation.walkingSeconds)
+            try? store.saveWalkingSnapshot(walk, walkingSeconds: progress.walkingSeconds)
         }
     }
 
@@ -299,14 +322,19 @@ final class WalkController {
         return startReadiness
     }
 
-    /// Starts a motion Walk at this instant (`WALK-01`).
+    /// Starts a Walk at this instant (`WALK-01`): an Honour Walk while the declaration is on or the phone cannot
+    /// record motion (`HON-01`, `HON-07`), a motion Walk otherwise.
     func startWalk() throws {
-        guard startReadiness == .ready else {
-            if startReadiness == .walkInProgress { throw WalkStoreError.walkAlreadyInProgress }
-            return
+        let isHonourWalk: Bool
+        switch startReadiness {
+        case .ready: isHonourWalk = false
+        case .readyForHonourWalk: isHonourWalk = true
+        case .walkInProgress: throw WalkStoreError.walkAlreadyInProgress
+        case .needsMotionExplanation, .motionDenied, .motionRestricted: return
         }
-        let walk = try store.startWalk(at: clock.now(), timeZone: timeZone())
+        let walk = try store.startWalk(at: clock.now(), timeZone: timeZone(), isHonourWalk: isHonourWalk)
         try adopt(walk)
+        scheduleNudge(for: walk)
         #if DEBUG
         FieldDiagnostics.walkStarted(walk.id)
         #endif
@@ -351,6 +379,8 @@ final class WalkController {
             let sighting = try store.addSighting(id: id, toWalk: walk, capturedAt: capturedAt, photoFileName: fileName)
             if activeWalk?.id == walk.id {
                 sightings.append(sighting)
+                // A Sighting is what the nudge asks for, so it is no longer needed (`REM-09`).
+                cancelNudge(for: walk.id)
                 evaluate()
             }
             // Only a Sighting taken here, now, is auto-saved: never one from another device (`JRNL-10`, `OQ-22`).
@@ -380,14 +410,18 @@ final class WalkController {
         historyAvailable = true
         hasReadHistory = false
         evaluation = .empty
-        countingState = .notCounting
-        motion.attach(toWalkStartingAt: walk.startTime)
+        countingState = walk.isHonourWalk ? .elapsedTime : .notCounting
+        honourEvaluation = nil
+        if !walk.isHonourWalk { motion.attach(toWalkStartingAt: walk.startTime) }
     }
 
     private func startTracking() {
-        guard trackingTask == nil, activeWalk != nil, isForeground else { return }
-        motion.startLiveUpdates { [weak self] record in
-            self?.receiveLive(record)
+        guard trackingTask == nil, let walk = activeWalk, isForeground else { return }
+        // An Honour Walk records no motion data (`HON-03`); it only needs the clock to tick.
+        if !walk.isHonourWalk {
+            motion.startLiveUpdates { [weak self] record in
+                self?.receiveLive(record)
+            }
         }
         trackingTask = Task { [weak self] in
             while !Task.isCancelled {
@@ -422,6 +456,11 @@ final class WalkController {
 
     private func refreshHistory() async {
         guard let walk = activeWalk else { return }
+        guard !walk.isHonourWalk else {
+            hasReadHistory = true
+            lastHistoryRead = ContinuousClock.now
+            return
+        }
         let now = clock.now()
         do {
             let records = try await motion.records(from: walk.startTime.addingTimeInterval(-Self.historyLookback), to: now)
@@ -439,6 +478,10 @@ final class WalkController {
     /// Re-evaluates the Walk at the current time, ending it when it has ended itself.
     private func evaluate() {
         guard let walk = activeWalk else { return }
+        if walk.isHonourWalk {
+            evaluateHonourWalk(walk)
+            return
+        }
         guard historyAvailable else {
             // Without readable records nothing can be counted or ended; the Walk keeps its last snapshot.
             countingState = .unavailable
@@ -496,6 +539,7 @@ final class WalkController {
         #if DEBUG
         FieldDiagnostics.walkEnded(walk.id)
         #endif
+        cancelNudge(for: walk.id)
         defaults.set(walk.id.uuidString, forKey: Self.pendingFinishKey)
         finishedWalk = FinishedWalk(
             id: walk.id,
@@ -505,7 +549,8 @@ final class WalkController {
             endReason: reason,
             startTime: walk.startTime,
             endTime: endTime,
-            startDate: walk.localStartDate
+            startDate: walk.localStartDate,
+            isHonourWalk: walk.isHonourWalk
         )
         stopTracking()
         activeWalk = nil
@@ -513,7 +558,73 @@ final class WalkController {
         historyRecords = []
         liveRecords = []
         evaluation = .empty
+        honourEvaluation = nil
         countingState = .notCounting
+    }
+
+    // MARK: Honour Walks
+
+    /// Evaluates an Honour Walk from its start, its Sightings, and the clock alone (`HON-03`), and ends it 2 hours after
+    /// it started (`HON-04`).
+    private func evaluateHonourWalk(_ walk: Walk) {
+        let now = clock.now()
+        let result = HonourWalkRules.evaluate(start: walk.startTime, sightingTimes: sightings.map(\.capturedAt), now: now)
+        honourEvaluation = result
+        countingState = .elapsedTime
+        if let end = result.automaticEnd {
+            endWalk(walk, at: end, reason: .timeLimit, walkingSeconds: result.elapsedSeconds, sightingCount: result.sightingCount)
+            return
+        }
+        do {
+            if let met = result.barMetAt, walk.barMetAt == nil {
+                try store.markBarMet(walk, at: met)
+            }
+            if Int(result.elapsedSeconds / 60) != Int(walk.walkingSeconds / 60) {
+                try store.saveWalkingSnapshot(walk, walkingSeconds: result.elapsedSeconds)
+            }
+        } catch {
+            lastError = String(describing: error)
+        }
+    }
+
+    // MARK: The in-Walk nudge (`REM-09`, `OQ-05`)
+
+    /// Schedules one nudge for 11 minutes after the Walk started, in case no Sighting has been taken by then.
+    private func scheduleNudge(for walk: Walk) {
+        guard let notifications else { return }
+        let fireAt = walk.startTime.addingTimeInterval(ReminderRules.nudgeDelay)
+        let request = LocalNotificationRequest(
+            identifier: ReminderRules.nudgeIdentifier(walkID: walk.id), kind: .nudge,
+            title: L10n.Reminder.nudgeTitle, body: L10n.Reminder.nudgeBody,
+            trigger: .after(clock.realInterval(until: fireAt))
+        )
+        Task { await notifications.add(request) }
+    }
+
+    private func cancelNudge(for walkID: UUID) {
+        notifications?.removePending([ReminderRules.nudgeIdentifier(walkID: walkID)])
+    }
+
+    // MARK: Deleting all data
+
+    /// Forgets the Walk in progress and any finish screen, after every record was deleted (`SET-05`).
+    func forgetEverything() {
+        if let walk = activeWalk { cancelNudge(for: walk.id) }
+        stopTracking()
+        activeWalk = nil
+        sightings = []
+        historyRecords = []
+        liveRecords = []
+        evaluation = .empty
+        honourEvaluation = nil
+        countingState = .notCounting
+        finishedWalk = nil
+        walkedDayCache = nil
+        progressCache = nil
+        plantNameCache = nil
+        defaults.removeObject(forKey: Self.pendingFinishKey)
+        freezeNotices.forgetAll()
+        noticeRevision += 1
     }
 
     private func finishedWalk(from walk: Walk) throws -> FinishedWalk? {
@@ -526,7 +637,8 @@ final class WalkController {
             endReason: reason,
             startTime: walk.startTime,
             endTime: endTime,
-            startDate: walk.localStartDate
+            startDate: walk.localStartDate,
+            isHonourWalk: walk.isHonourWalk
         )
     }
 }

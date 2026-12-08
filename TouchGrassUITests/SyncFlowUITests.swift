@@ -18,11 +18,12 @@ final class SyncFlowUITests: XCTestCase {
         try? FileManager.default.removeItem(atPath: cloudFolder)
     }
 
-    private func launch(reset: Bool = true, cloud: Bool = true, extra: [String] = []) {
-        app.launchArguments = ["-TGMotionScript", "w100000", "-TGTimeScale", "60", "-TGSimulatedCamera", "YES"]
-            + (reset ? ["-TGResetState", "YES"] : [])
-            + (cloud ? ["-TGFakeCloud", cloudFolder] : [])
-            + extra
+    private func launch(reset: Bool = true, cloud: Bool = true, onboarded: Bool = true, extra: [String] = []) {
+        var arguments: [String] = ["-TGMotionScript", "w100000", "-TGTimeScale", "60", "-TGSimulatedCamera", "YES"]
+        if onboarded { arguments += ["-TGOnboarded", "YES"] }
+        if reset { arguments += ["-TGResetState", "YES"] }
+        if cloud { arguments += ["-TGFakeCloud", cloudFolder] }
+        app.launchArguments = arguments + extra + M5UITestCase.contentSizeArguments
         app.launch()
     }
 
@@ -35,6 +36,17 @@ final class SyncFlowUITests: XCTestCase {
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
+    }
+
+    /// Opens Settings and scrolls to the iCloud sync status, which sits below the reminder, Plant, and permissions.
+    private func openICloudSettings() {
+        app.buttons["home.settings"].tap()
+        let row = element("settings.sync")
+        var swipes = 0
+        while !(row.exists && row.isHittable), swipes < 10 {
+            app.swipeUp()
+            swipes += 1
+        }
     }
 
     private func element(_ identifier: String) -> XCUIElement {
@@ -176,18 +188,27 @@ final class SyncFlowUITests: XCTestCase {
         // Give sync time to send, as a Walker would before deleting the app.
         app.navigationBars.buttons.element(boundBy: 0).tap()
         waitFor(app.buttons["home.start"])
-        app.buttons["home.settings"].tap()
+        openICloudSettings()
         let synced = app.staticTexts["Synced with iCloud"]
         waitFor(synced, timeout: 20)
         snapshot("30-settings-synced")
 
         // Delete and reinstall: the device is wiped, iCloud is not. Photos arrive one by one.
         app.terminate()
-        launch(reset: true, extra: ["-TGFakeCloudPhotoDelay", "8"])
+        launch(reset: true, onboarded: false, extra: ["-TGFakeCloudPhotoDelay", "8", "-TGFakeNotifications", "notDetermined"])
+        waitFor(app.buttons["onboarding.welcome.continue"])
+        app.buttons["onboarding.welcome.continue"].tap()
         waitFor(element("firstLaunch.welcomeBack"), timeout: 10) // ONB-06: detected well within 10 seconds
         waitFor(element("firstLaunch.walks"))
+        // The Plant's name and Growth Stage (the reset debug clock can put the 60x Walk ahead of now, so the stage varies).
+        XCTAssertTrue(element("firstLaunch.welcomeBack.plant").label.hasPrefix("Fern made it back, still a "))
         snapshot("31-welcome-back")
         app.buttons["firstLaunch.continue"].tap()
+        // ONB-06: no naming step, only the reminder for this iPhone.
+        waitFor(app.buttons["onboarding.reminder.continue"])
+        app.buttons["onboarding.reminder.continue"].tap()
+        waitFor(app.buttons["onboarding.ready.start"])
+        app.buttons["onboarding.ready.start"].tap()
         waitFor(app.buttons["home.journal"])
         openJournalGrid()
         waitFor(cells.firstMatch)
@@ -229,7 +250,7 @@ final class SyncFlowUITests: XCTestCase {
         takeCompletedWalk(sightings: 1)
         waitFor(element("home.syncNotice"), timeout: 15)
         app.buttons["home.syncNotice.dismiss"].tap()
-        app.buttons["home.settings"].tap()
+        openICloudSettings()
         waitFor(app.staticTexts["Your iCloud storage is full"])
         snapshot("42-settings-storage-full")
     }
@@ -237,7 +258,7 @@ final class SyncFlowUITests: XCTestCase {
     func testOfflineIsNotAnError() {
         launch(extra: ["-TGFakeCloudOffline", "YES"])
         waitFor(app.buttons["home.settings"], timeout: 15)
-        app.buttons["home.settings"].tap()
+        openICloudSettings()
         waitFor(app.staticTexts["Waiting for a connection"], timeout: 15)
         snapshot("43-settings-offline")
         app.navigationBars.buttons.element(boundBy: 0).tap()

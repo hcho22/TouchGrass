@@ -41,6 +41,8 @@ protocol CloudTransportDelegate: AnyObject {
     func cloudTransport(didFailToSave failures: [(CloudRecordID, CloudSaveFailure)])
     func cloudTransport(didFailToDelete ids: [CloudRecordID])
     func cloudTransport(didFetch modifications: [CloudRecord], deletions: [CloudRecordID])
+    /// A fetch has delivered every change it had, in however many batches.
+    func cloudTransportDidFinishFetching()
     func cloudTransport(didReset reset: CloudZoneReset)
     func cloudTransportAccountMayHaveChanged()
 }

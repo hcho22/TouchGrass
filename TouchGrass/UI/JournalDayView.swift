@@ -65,7 +65,7 @@ struct JournalDayView: View {
                     OutcomeBadge(outcome: walk.outcome)
                     if walk.isHonourWalk { HonourMark() }
                     if !walk.isInProgress {
-                        Text(L10n.Journal.walkMinutes(walk.walkingSeconds))
+                        Text(L10n.Journal.walkMinutes(walk.walkingSeconds, honour: walk.isHonourWalk))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                             .padding(.vertical, 6)

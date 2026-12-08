@@ -279,6 +279,7 @@ final class FakeCloudTransport: CloudTransport {
             delegate?.cloudTransport(didFetch: changes.modifications, deletions: changes.deletions)
             token = changes.token
         }
+        delegate?.cloudTransportDidFinishFetching()
     }
 
     func sendChanges() async throws {

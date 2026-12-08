@@ -202,10 +202,14 @@ final class SyncCoordinator: CloudTransportDelegate {
             progress.succeeded = self?.networkUnavailable != true
             progress.isFinished = true
         }
-        // Answer as soon as anything arrives (`ONB-06`).
+        // Answer as soon as the Plant arrives, since onboarding then leaves out naming it (`ONB-06`). Records arrive in
+        // no particular order, so other data alone waits for the fetch to finish, or for the deadline.
         while clock.now < deadline {
-            if (try? store.isEmpty()) == false { return .found }
-            if progress.isFinished { return progress.succeeded ? .nothingFound : .couldNotCheck }
+            if (try? store.plants().isEmpty) == false { return .found }
+            if progress.isFinished {
+                if (try? store.isEmpty()) == false { return .found }
+                return progress.succeeded ? .nothingFound : .couldNotCheck
+            }
             try? await Task.sleep(for: .milliseconds(100))
         }
         return (try? store.isEmpty()) == false ? .found : .timedOut
@@ -227,6 +231,27 @@ final class SyncCoordinator: CloudTransportDelegate {
             group.cancelAll()
             return first
         }
+    }
+
+    // MARK: Deleting all data
+
+    /// Fetches what other devices sent since the last sync, for at most `timeout`, so that deleting all data also
+    /// deletes it (`SET-05`). Without iCloud there is nothing to fetch.
+    func fetchBeforeDeletingEverything(timeout: Duration = .seconds(10)) async {
+        guard let transport else { return }
+        await refreshAccountStatus()
+        guard account == .available, syncingAccount != nil else { return }
+        _ = await withDeadline(ContinuousClock.now + timeout) { [weak self] in
+            await self?.perform { try await transport.fetchChanges() }
+            return true
+        }
+    }
+
+    /// Forgets that the Walker has seen the notice that sync stopped working, as on a first launch.
+    func forgetNotice() {
+        defaults.removeObject(forKey: Self.noticeSeenKey)
+        isNoticeShown = false
+        updateStatus()
     }
 
     // MARK: Notice
@@ -342,8 +367,15 @@ final class SyncCoordinator: CloudTransportDelegate {
     }
 
     func cloudTransport(didFetch modifications: [CloudRecord], deletions: [CloudRecordID]) {
-        _ = try? store.applyFetched(modifications, photos: photos)
+        // A batch holds each record's latest state once, so deletions go first: what iCloud no longer has is gone before
+        // the merge rules look at what remains.
         if !deletions.isEmpty { try? store.applyDeletions(deletions, photos: photos) }
+        _ = try? store.applyFetched(modifications, photos: photos)
+        refreshPendingCount()
+    }
+
+    func cloudTransportDidFinishFetching() {
+        try? store.settlePlants()
         refreshPendingCount()
     }
 

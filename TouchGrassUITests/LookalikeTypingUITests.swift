@@ -46,7 +46,7 @@ final class LookalikeTypingUITests: XCTestCase {
     }
 
     func testSlowTypingIsSavedAndOneTapActionsShowAtOnce() {
-        let common = ["-TGMotionScript", "w100000", "-TGSimulatedCamera", "YES", "-TGFakePhotoLibrary", "granted"]
+        let common = ["-TGOnboarded", "YES", "-TGMotionScript", "w100000", "-TGSimulatedCamera", "YES", "-TGFakePhotoLibrary", "granted"]
         app.launchArguments = common + ["-TGResetState", "YES", "-TGSeedJournal", "YES"]
         app.launch()
         openYesterday()
@@ -83,7 +83,7 @@ final class LookalikeTypingUITests: XCTestCase {
     }
 
     func testScreensBehindTheDetailShowTheEditWhenTheyAppearAgain() {
-        app.launchArguments = ["-TGMotionScript", "w100000", "-TGSimulatedCamera", "YES", "-TGFakePhotoLibrary", "granted",
+        app.launchArguments = ["-TGOnboarded", "YES", "-TGMotionScript", "w100000", "-TGSimulatedCamera", "YES", "-TGFakePhotoLibrary", "granted",
                                "-TGResetState", "YES", "-TGSeedJournal", "YES"]
         app.launch()
         openYesterday()

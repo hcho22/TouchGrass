@@ -48,6 +48,7 @@ final class LifecycleHarness {
     let folder: URL
     let clock: ManualClock
     let motion = FakeMotionSource()
+    let notifications = FakeNotifications()
     let defaults: UserDefaults
     let timeZone: TimeZone
     private(set) var store: WalkStore
@@ -63,14 +64,16 @@ final class LifecycleHarness {
         self.timeZone = timeZone
         store = try WalkStore.open(at: folder.appending(path: "TouchGrass.store"))
         controller = WalkController(store: store, photos: SightingPhotoStore(directory: folder.appending(path: "Sightings")),
-                                    motion: motion, clock: clock.appClock, defaults: defaults, timeZone: { timeZone })
+                                    motion: motion, clock: clock.appClock, notifications: notifications, defaults: defaults,
+                                    timeZone: { timeZone })
     }
 
     /// Throws the app away and launches it again on the same files, as after a force-quit or a phone restart.
     func relaunch() throws {
         controller = WalkController(store: try WalkStore.open(at: folder.appending(path: "TouchGrass.store")),
                                     photos: SightingPhotoStore(directory: folder.appending(path: "Sightings")),
-                                    motion: motion, clock: clock.appClock, defaults: defaults, timeZone: { [timeZone] in timeZone })
+                                    motion: motion, clock: clock.appClock, notifications: notifications, defaults: defaults,
+                                    timeZone: { [timeZone] in timeZone })
         store = controller.store
         controller.restore()
     }

@@ -17,7 +17,7 @@ final class ProgressFlowUITests: XCTestCase {
     /// Launches with a history of dates ending yesterday, such as `w7 m1` (see `ProgressSeed`).
     private func launch(history: String, extra: [String] = []) {
         app.launchArguments = [
-            "-TGMotionScript", "w100000", "-TGTimeScale", "60", "-TGSimulatedCamera", "YES", "-TGResetState", "YES",
+            "-TGOnboarded", "YES", "-TGMotionScript", "w100000", "-TGTimeScale", "60", "-TGSimulatedCamera", "YES", "-TGResetState", "YES",
             "-TGSeedProgress", history, "-TGPlantName", "Fern",
         ] + extra + Self.contentSizeArguments
         app.launch()

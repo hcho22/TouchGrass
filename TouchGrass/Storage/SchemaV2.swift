@@ -42,7 +42,8 @@ nonisolated enum TouchGrassSchemaV2: VersionedSchema {
         /// `nil` while the Walk is in progress.
         var endTime: Date?
         var endReasonRawValue: String?
-        /// Walking time in seconds: a live snapshot while in progress, final once the Walk ends.
+        /// Walking time in seconds: a live snapshot while in progress, final once the Walk ends. An Honour Walk records
+        /// no motion, so its elapsed time stands in for it (`HON-03`).
         var walkingSeconds: Double = 0
         var isHonourWalk: Bool = false
         /// `nil` while in progress; settled once when the Walk ends and never changed (`WALK-09`).

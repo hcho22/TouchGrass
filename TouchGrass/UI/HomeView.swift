@@ -4,6 +4,8 @@ import SwiftUI
 enum AppRoute: Hashable {
     case journal
     case settings
+    /// Settings, scrolled to the iCloud sync status (`SET-04`).
+    case iCloudSettings
     case sighting(UUID)
     /// A date's day view in the Journal (`JRNL-03`).
     case day(LocalDate)
@@ -17,10 +19,12 @@ enum AppRoute: Hashable {
 /// While a missed date can still be covered, a banner names it and its deadline and spends a Streak Freeze on it after
 /// a confirmation (`FRZ-04`, `FRZ-10`).
 struct HomeView: View {
-    let controller: WalkController
-    let sync: SyncCoordinator
-    let photoSaver: PhotoSaver
+    let services: AppServices
+    let router: NotificationRouter
     let openWalk: () -> Void
+
+    private var controller: WalkController { services.controller }
+    private var sync: SyncCoordinator { services.sync }
 
     @State private var path: [AppRoute] = []
     @State private var startSheet: StartSheet?
@@ -55,9 +59,11 @@ struct HomeView: View {
                         tapStart()
                     }, open: { path.append($0) })
                 case .settings:
-                    SettingsView(sync: sync, photoSaver: photoSaver)
+                    SettingsView(services: services)
+                case .iCloudSettings:
+                    SettingsView(services: services, showsICloudFirst: true)
                 case .sighting(let id):
-                    SightingDetailView(controller: controller, photoSaver: photoSaver, sightingID: id)
+                    SightingDetailView(controller: controller, photoSaver: services.photoSaver, sightingID: id)
                 case .day(let date):
                     JournalDayView(controller: controller, date: date)
                 case .plant:
@@ -92,13 +98,20 @@ struct HomeView: View {
                 #endif
             }
         }
+        // A tapped reminder opens Home itself, with Start ready (`REM-06`).
+        .onChange(of: router.requests) {
+            guard router.destination == .home else { return }
+            path = []
+            startSheet = nil
+            isFieldLogShown = false
+        }
         .sheet(item: $startSheet) { sheet in
             startSheetView(sheet)
                 .interactiveDismissDisabled(sheet == .motionExplanation)
         }
         #if DEBUG
         .sheet(isPresented: $isFieldLogShown) {
-            FieldLogView(controller: controller, sync: sync)
+            FieldLogView(controller: controller, sync: sync, scheduler: services.scheduler)
         }
         #endif
     }
@@ -133,7 +146,7 @@ struct HomeView: View {
     private var noticeButtons: some View {
         Button(L10n.Home.syncNoticeDetails) {
             sync.dismissNotice()
-            path = [.settings]
+            path = [.iCloudSettings]
         }
         .buttonStyle(SecondaryButtonStyle())
         .accessibilityIdentifier("home.syncNotice.details")
@@ -301,7 +314,8 @@ struct HomeView: View {
 
     private func tapStart() {
         switch controller.startReadiness {
-        case .ready:
+        case .ready, .readyForHonourWalk:
+            // An Honour Walk needs no motion access, so it starts at once too (`HON-01`, `HON-07`).
             start()
         case .needsMotionExplanation:
             startSheet = .motionExplanation
@@ -309,8 +323,6 @@ struct HomeView: View {
             startSheet = .motionDenied
         case .motionRestricted:
             startSheet = .motionRestricted
-        case .motionUnavailable:
-            startSheet = .motionUnavailable
         case .walkInProgress:
             openWalk()
         }
@@ -331,14 +343,12 @@ struct HomeView: View {
             let readiness = await controller.requestMotionAccess()
             startSheet = nil
             switch readiness {
-            case .ready:
+            case .ready, .readyForHonourWalk:
                 start()
             case .motionDenied:
                 startSheet = .motionDenied
             case .motionRestricted:
                 startSheet = .motionRestricted
-            case .motionUnavailable:
-                startSheet = .motionUnavailable
             case .needsMotionExplanation, .walkInProgress:
                 break
             }
@@ -363,13 +373,6 @@ struct HomeView: View {
                 message: sheet == .motionDenied ? L10n.Motion.deniedBody : L10n.Motion.restrictedBody,
                 primary: .init(title: L10n.Common.openSettings, identifier: "motion.openSettings", perform: openAppSettings),
                 secondary: .init(title: L10n.Common.close, identifier: "motion.close") { startSheet = nil }
-            )
-        case .motionUnavailable:
-            ExplanationView(
-                systemImage: "sensor",
-                title: L10n.Motion.unavailableTitle,
-                message: L10n.Motion.unavailableBody,
-                primary: .init(title: L10n.Common.close, identifier: "motion.close") { startSheet = nil }
             )
         }
     }
@@ -465,7 +468,6 @@ private enum StartSheet: String, Identifiable {
     case motionExplanation
     case motionDenied
     case motionRestricted
-    case motionUnavailable
 
     var id: String { rawValue }
 }

@@ -184,18 +184,16 @@ struct SightingDetailView: View {
             details = nil
             return
         }
-        let index = (try? store.journalIndex()) ?? .empty
-        let walk = (try? store.walk(id: sighting.walkID)).flatMap { $0 }
-        let date = walk?.localStartDate
-        let journalWalk = date.flatMap { index.day($0) }?.walks.first { $0.id == sighting.walkID }
+        let date = (try? store.walk(id: sighting.walkID))?.localStartDate
+        let day = date.flatMap { try? store.journalDay($0) }
         details = Details(
             sighting: JournalIndex.Sighting(
                 id: sighting.id, walkID: sighting.walkID, capturedAt: sighting.capturedAt,
                 lookalike: sighting.lookalike, photoFileName: sighting.photoFileName
             ),
-            walk: journalWalk,
-            isWalkedDay: date.flatMap { index.day($0)?.isWalkedDay } ?? false,
-            isFavourite: index.isFavourite(sighting.id)
+            walk: day?.walks.first { $0.id == sighting.walkID },
+            isWalkedDay: day?.isWalkedDay ?? false,
+            isFavourite: day?.favouriteSightingID == sighting.id
         )
     }
 

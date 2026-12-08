@@ -399,25 +399,47 @@ final class WalkStore {
 
     /// The Journal arranged by date, from the current account's Walks, Sightings, and Favourite Sighting picks.
     func journalIndex() throws -> JournalIndex {
-        let walks = try allWalks().compactMap { walk -> JournalIndex.Walk? in
-            guard let date = walk.localStartDate else { return nil }
-            return JournalIndex.Walk(
-                id: walk.id,
-                startTime: walk.startTime,
-                startDate: date,
-                outcome: walk.isInProgress ? nil : walk.outcome ?? .unfinished,
-                isHonourWalk: walk.isHonourWalk,
-                walkingSeconds: walk.walkingSeconds
-            )
-        }
-        let sightings = try allSightings().map {
-            JournalIndex.Sighting(id: $0.id, walkID: $0.walkID, capturedAt: $0.capturedAt, lookalike: $0.lookalike, photoFileName: $0.photoFileName)
-        }
         var picks: [LocalDate: UUID] = [:]
         for pick in try favouriteSightings() {
             if let date = LocalDate(pick.date) { picks[date] = pick.sightingID }
         }
-        return JournalIndex(walks: walks, sightings: sightings, picks: picks)
+        return JournalIndex(
+            walks: try allWalks().compactMap(Self.journalWalk),
+            sightings: try allSightings().map(Self.journalSighting),
+            picks: picks
+        )
+    }
+
+    /// One date of the Journal, read from only that date's Walks, their Sightings, and its Favourite Sighting pick.
+    func journalDay(_ date: LocalDate) throws -> JournalIndex.Day? {
+        let account = account, startDate = date.description
+        let walks = try context.fetch(FetchDescriptor<Walk>(predicate: #Predicate { $0.account == account && $0.startDate == startDate }))
+        let sightings = try walks.flatMap { try self.sightings(forWalk: $0.id) }
+        let pick = try favouriteSighting(on: date)
+        return JournalIndex(
+            walks: walks.compactMap(Self.journalWalk),
+            sightings: sightings.map(Self.journalSighting),
+            picks: pick.map { [date: $0.sightingID] } ?? [:]
+        ).day(date)
+    }
+
+    private static func journalWalk(_ walk: Walk) -> JournalIndex.Walk? {
+        guard let date = walk.localStartDate else { return nil }
+        return JournalIndex.Walk(
+            id: walk.id,
+            startTime: walk.startTime,
+            startDate: date,
+            outcome: walk.isInProgress ? nil : walk.outcome ?? .unfinished,
+            isHonourWalk: walk.isHonourWalk,
+            walkingSeconds: walk.walkingSeconds
+        )
+    }
+
+    private static func journalSighting(_ sighting: Sighting) -> JournalIndex.Sighting {
+        JournalIndex.Sighting(
+            id: sighting.id, walkID: sighting.walkID, capturedAt: sighting.capturedAt,
+            lookalike: sighting.lookalike, photoFileName: sighting.photoFileName
+        )
     }
 
     // MARK: Sync outbox

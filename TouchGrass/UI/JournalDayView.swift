@@ -89,7 +89,7 @@ struct JournalDayView: View {
     }
 
     private func reload() {
-        day = (try? store.journalIndex())?.day(date)
+        day = try? store.journalDay(date)
         hasLoaded = true
     }
 

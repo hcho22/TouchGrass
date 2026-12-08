@@ -201,29 +201,27 @@ struct StatTile: View {
 }
 
 extension View {
-    /// Reads the store on appear and right after each change, except that changes arriving in a quick burst, such as
-    /// saving a Lookalike as the Walker types, are read once the burst settles rather than on every keystroke.
+    /// Reads the store each time the screen appears, and again after every saved change while it is on screen. A
+    /// screen covered by another one in the navigation stack waits until it shows again.
     func reloading(from store: WalkStore, _ reload: @escaping () -> Void) -> some View {
         modifier(StoreReload(revision: store.revision, reload: reload))
     }
 }
 
 private struct StoreReload: ViewModifier {
-    static let burstWindow = Duration.milliseconds(300)
-
     let revision: Int
     let reload: () -> Void
-    @State private var lastChange: ContinuousClock.Instant?
+    @State private var isVisible = false
 
     func body(content: Content) -> some View {
-        content.task(id: revision) {
-            let now = ContinuousClock.now
-            let isBurst = lastChange.map { now - $0 < Self.burstWindow } ?? false
-            lastChange = now
-            if isBurst {
-                do { try await Task.sleep(for: Self.burstWindow) } catch { return }
+        content
+            .onAppear {
+                isVisible = true
+                reload()
             }
-            reload()
-        }
+            .onDisappear { isVisible = false }
+            .onChange(of: revision) {
+                if isVisible { reload() }
+            }
     }
 }

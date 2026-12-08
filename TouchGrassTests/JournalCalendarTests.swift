@@ -148,6 +148,25 @@ struct JournalCalendarTests {
         #expect(index.mostRecentWalkedDay == Self.date("2026-12-01"))
     }
 
+    @Test func oneDateReadsTheSameAsTheWholeJournal() async throws {
+        let world = SyncWorld()
+        let phone = try world.device("phone")
+        let first = try await phone.takeWalk(walkingMinutes: 11, sightings: 2)
+        try await phone.takeWalk(walkingMinutes: 2, sightings: 1)
+        world.clock.advance(minutes: 24 * 60)
+        try await phone.takeWalk(walkingMinutes: 3, sightings: 1)
+        let picked = try #require(try phone.store.sightings(forWalk: first.id).last)
+        let firstDate = try #require(first.localStartDate)
+        try phone.store.chooseFavourite(picked, on: firstDate, at: world.clock.now)
+        let index = try phone.store.journalIndex()
+        #expect(index.days.count == 2)
+        for date in index.days.keys {
+            #expect(try phone.store.journalDay(date) == index.day(date))
+        }
+        #expect(try phone.store.journalDay(firstDate)?.favouriteSightingID == picked.id)
+        #expect(try phone.store.journalDay(firstDate.adding(days: -1)) == nil)
+    }
+
     // MARK: Deleting Sightings (SIGHT-11, SIGHT-13)
 
     @Test func deletingSightingsChangesNoOutcomeAndNoWalkedDay() async throws {

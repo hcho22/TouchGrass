@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<ellipse cx="256" cy="448" rx="170" ry="24" fill="#6E4526"/>
+<path d="M96 446 Q256 398 416 446 Q256 470 96 446 Z" fill="#8A5A36"/>
+<path d="M150 434 Q200 414 250 420" stroke="#A8744A" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M125.5 440 Q128.0 429.2 128.0 422.0 Q129.5 431.0 130.5 440 Z" fill="#2E7D32"/>
+<path d="M137.5 440 Q140.0 425.6 140.0 416.0 Q141.5 428.0 142.5 440 Z" fill="#2E7D32"/>
+<path d="M373.5 440 Q376.0 428.0 376.0 420.0 Q377.5 430.0 378.5 440 Z" fill="#2E7D32"/>
+<path d="M385.5 440 Q388.0 431.6 388.0 426.0 Q389.5 433.0 390.5 440 Z" fill="#2E7D32"/>
+<path d="M232.6 426 Q185.8 436 154.6 446" stroke="#5E3A1F" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M279.4 426 Q326.2 436 357.4 446" stroke="#5E3A1F" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M217.0 436 C221.0 380 265.0 275 265.0 215 L299.0 215 C299.0 275 291.0 380 295.0 436 Z" fill="#7A4E2C"/>
+<path d="M271.6 293.75 Q207.0 273.75 205.0 215.0" stroke="#7A4E2C" stroke-width="15.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M271.6 293.75 Q305.0 273.75 359.0 215.0" stroke="#7A4E2C" stroke-width="15.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="161.6" cy="318.6" rx="23.8" ry="53.8" fill="#A3A04A"/>
+<ellipse cx="212.0" cy="308.8" rx="23.8" ry="41.7" fill="#7F7A33"/>
+<ellipse cx="265.2" cy="318.6" rx="23.8" ry="53.8" fill="#A3A04A"/>
+<ellipse cx="318.4" cy="308.8" rx="23.8" ry="41.7" fill="#7F7A33"/>
+<ellipse cx="368.8" cy="318.6" rx="23.8" ry="53.8" fill="#A3A04A"/>
+<ellipse cx="410.8" cy="308.8" rx="23.8" ry="41.7" fill="#7F7A33"/>
+<circle cx="186.5" cy="233.6" r="70.8" fill="#7F7A33"/>
+<circle cx="377.5" cy="233.6" r="70.8" fill="#7F7A33"/>
+<circle cx="232.7" cy="189.7" r="77.3" fill="#A3A04A"/>
+<circle cx="334.4" cy="191.2" r="74.7" fill="#A3A04A"/>
+<circle cx="282.0" cy="218.2" r="92.7" fill="#A3A04A"/>
+<circle cx="274.3" cy="254.3" r="64.4" fill="#A3A04A"/>
+<circle cx="282.0" cy="174.3" r="58.0" fill="#A3A04A"/>
+<circle cx="247.0" cy="194.0" r="28.0" fill="#C4BE6A" opacity="0.8"/>
+<path d="M170.0 436.0 Q162.1 425.7 149.3 428.5 Q157.3 438.8 170.0 436.0 Z" fill="#C4BE6A"/>
+<path d="M330.0 442.0 Q342.7 444.8 350.7 434.5 Q337.9 431.7 330.0 442.0 Z" fill="#C4BE6A"/>
+<path d="M370.0 434.0 Q357.3 431.2 349.3 441.5 Q362.1 444.3 370.0 434.0 Z" fill="#C4BE6A"/>
+</svg>

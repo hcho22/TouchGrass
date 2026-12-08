@@ -38,11 +38,13 @@ struct JournalView: View {
                     case .calendar:
                         if hasLoaded {
                             TimelineView(.periodic(from: .now, by: 1)) { _ in
-                                let today = controller.walkedDays().today
+                                let progress = controller.walkerProgress()
+                                let today = progress.today
                                 JournalCalendarView(
                                     controller: controller,
                                     index: index,
                                     today: today,
+                                    coveredDates: Set(progress.coveredDates.keys),
                                     selectedDate: Binding(
                                         get: { selectedDate ?? index.mostRecentWalkedDay ?? today },
                                         set: { selectedDate = $0 }

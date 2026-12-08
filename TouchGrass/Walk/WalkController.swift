@@ -25,6 +25,11 @@ enum StartReadiness: Equatable {
     case walkInProgress
 }
 
+enum StreakFreezeError: Error, Equatable {
+    case refused(SpendRefusal)
+    case cannotTakeBack
+}
+
 /// An ended Walk, as the finish screen shows it (section 7.7).
 struct FinishedWalk: Equatable, Identifiable {
     var id: UUID
@@ -34,6 +39,8 @@ struct FinishedWalk: Equatable, Identifiable {
     var endReason: WalkEndReason
     var startTime: Date
     var endTime: Date
+    /// The date the Walk started on, which its outcome belongs to (`DAY-02`, `DAY-03`).
+    var startDate: LocalDate?
 }
 
 /// Runs the Walk lifecycle: starting, live counting, rebuilding from stored motion records, Sightings,
@@ -54,6 +61,9 @@ final class WalkController {
     @ObservationIgnored private let timeZone: () -> TimeZone
     @ObservationIgnored private let timeZoneHistory: TimeZoneHistory
     @ObservationIgnored private var walkedDayCache: (key: WalkedDayKey, evaluation: WalkedDays.Evaluation)?
+    @ObservationIgnored private var progressCache: (key: WalkedDayKey, progress: WalkerProgress)?
+    @ObservationIgnored private let freezeNotices: StreakFreezeNotices
+    @ObservationIgnored private var plantNameCache: (revision: Int, name: String?)?
     @ObservationIgnored private var lastNotedTimeZone: String?
 
     private(set) var activeWalk: Walk?
@@ -62,6 +72,8 @@ final class WalkController {
     private(set) var countingState: MotionCountingState = .notCounting
     private(set) var finishedWalk: FinishedWalk?
     private(set) var lastError: String?
+    /// Goes up when the Walker dismisses a notice about an undone Streak Freeze, so Home reads the notices again.
+    private(set) var noticeRevision = 0
 
     @ObservationIgnored private var historyRecords: [MotionRecord] = []
     @ObservationIgnored private var liveRecords: [MotionRecord] = []
@@ -95,6 +107,7 @@ final class WalkController {
         self.defaults = defaults
         self.timeZone = timeZone
         timeZoneHistory = TimeZoneHistory(defaults: defaults)
+        freezeNotices = StreakFreezeNotices(defaults: defaults)
         store.accountObserver = { [weak self] in self?.storeAccountDidChange() }
     }
 
@@ -149,7 +162,7 @@ final class WalkController {
         noteTimeZone()
         let zone = timeZone()
         let now = clock.now()
-        let key = WalkedDayKey(revision: store.revision, today: LocalDate(now, in: zone), timeZone: zone.identifier)
+        let key = WalkedDayKey(revision: store.progressRevision, today: LocalDate(now, in: zone), timeZone: zone.identifier)
         if let cached = walkedDayCache, cached.key == key { return cached.evaluation }
         let entries = (try? store.walkedDayEntries()) ?? []
         let evaluation = WalkedDays.evaluate(entries, now: now, currentTimeZone: zone, timeZones: timeZoneHistory.timeline)
@@ -157,10 +170,67 @@ final class WalkController {
         return evaluation
     }
 
+    /// The Streak, Streak Freezes, Growth, and Wilting right now (sections 6.5 to 6.7).
+    ///
+    /// Recomputed from the Walk and Streak Freeze records whenever they change, the current date changes, or the time
+    /// zone changes, and from nothing else: every value of the replay moves only at those moments (`DATA-03`).
+    func walkerProgress() -> WalkerProgress {
+        noteTimeZone()
+        let zone = timeZone()
+        let now = clock.now()
+        let key = WalkedDayKey(revision: store.progressRevision, today: LocalDate(now, in: zone), timeZone: zone.identifier)
+        if let cached = progressCache, cached.key == key { return cached.progress }
+        let records = (try? store.progressRecords()) ?? (walks: [], spends: [])
+        let progress = ProgressEngine.evaluate(
+            walks: records.walks, spends: records.spends, now: now, currentTimeZone: zone, timeZones: timeZoneHistory.timeline
+        )
+        progressCache = (key, progress)
+        freezeNotices.noteCovering(progress)
+        return progress
+    }
+
     private struct WalkedDayKey: Equatable {
         var revision: Int
         var today: LocalDate
         var timeZone: String
+    }
+
+    // MARK: Streak Freezes
+
+    /// Spends a held Streak Freeze on `date`, after the Walker confirmed it (`FRZ-04`): a missed date before its
+    /// deadline (`FRZ-05`) or the current date or one of the next 6 (`FRZ-06`). The spend belongs to the iCloud account
+    /// the store shows and syncs like every other record.
+    @discardableResult
+    func spendStreakFreeze(on date: LocalDate) throws -> StreakFreezeSpend {
+        if case .refused(let reason) = walkerProgress().checkSpend(on: date) { throw StreakFreezeError.refused(reason) }
+        return try store.recordStreakFreezeSpend(covering: date, at: clock.now())
+    }
+
+    /// Takes back the advance Streak Freeze on `date`, before the date begins (`FRZ-06`).
+    func takeBackStreakFreeze(on date: LocalDate) throws {
+        guard let id = walkerProgress().spendToTakeBack(on: date), let spend = try store.streakFreezeSpend(id: id) else {
+            throw StreakFreezeError.cannotTakeBack
+        }
+        try store.takeBack(spend, at: clock.now())
+    }
+
+    /// The dates this iPhone showed as covered whose Streak Freezes a merge undid, oldest first (`SYNC-06`, `OQ-38`).
+    func undoneStreakFreezes() -> [(spendID: UUID, date: LocalDate)] {
+        _ = noticeRevision
+        return freezeNotices.notices(walkerProgress()).sorted { $0.date < $1.date }
+    }
+
+    func dismissUndoneStreakFreeze(_ spendID: UUID) {
+        freezeNotices.dismiss(spendID)
+        noticeRevision += 1
+    }
+
+    /// The Plant's name, or `nil` before the Walker has named it (`PLANT-01`). Read again only after the store changes.
+    func plantName() -> String? {
+        if let cached = plantNameCache, cached.revision == store.revision { return cached.name }
+        let name = try? store.plants().first?.name
+        plantNameCache = (store.revision, name)
+        return name
     }
 
     // MARK: Launch and scene changes
@@ -434,7 +504,8 @@ final class WalkController {
             sightingCount: sightingCount ?? sightings.count,
             endReason: reason,
             startTime: walk.startTime,
-            endTime: endTime
+            endTime: endTime,
+            startDate: walk.localStartDate
         )
         stopTracking()
         activeWalk = nil
@@ -454,7 +525,8 @@ final class WalkController {
             sightingCount: try store.sightingCount(forWalk: walk.id),
             endReason: reason,
             startTime: walk.startTime,
-            endTime: endTime
+            endTime: endTime,
+            startDate: walk.localStartDate
         )
     }
 }

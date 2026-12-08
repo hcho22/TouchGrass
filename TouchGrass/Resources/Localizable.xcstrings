@@ -313,6 +313,30 @@
         }
       }
     },
+    "finish.bonus.date" : {
+      "comment" : "Finish screen line for a bonus Completed Walk that started on an earlier date (WALK-13, DAY-03).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ was already a Walked day, so this Walk is a bonus for your Journal."
+          }
+        }
+      }
+    },
+    "finish.bonus.today" : {
+      "comment" : "Finish screen line for a Completed Walk on a date that was already a Walked day (WALK-13).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today was already a Walked day, so this Walk is a bonus for your Journal."
+          }
+        }
+      }
+    },
     "finish.completed.body" : {
       "comment" : "Finish screen line for a Completed Walk.",
       "extractionState" : "manual",
@@ -337,6 +361,54 @@
         }
       }
     },
+    "finish.freezeEarned" : {
+      "comment" : "Finish screen line when the Streak reached a multiple of 7 (FRZ-01, section 7.10).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You earned a Streak Freeze: your Streak reached %lld."
+          }
+        }
+      }
+    },
+    "finish.freezeNotKept" : {
+      "comment" : "Finish screen line when a Streak Freeze was earned while 2 were held (FRZ-02, section 7.10).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Streak reached %lld, but you already hold 2 Streak Freezes, so this one couldn't be kept."
+          }
+        }
+      }
+    },
+    "finish.freezeReturned" : {
+      "comment" : "Finish screen line when an advance Streak Freeze returned because its date became a Walked day (FRZ-06).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Streak Freeze covering this date wasn't needed, so it came back to you."
+          }
+        }
+      }
+    },
+    "finish.freezeReturnedNotKept" : {
+      "comment" : "Finish screen line when an advance Streak Freeze returned while 2 were held (FRZ-06).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Streak Freeze covering this date wasn't needed, but you already hold 2, so it couldn't be kept."
+          }
+        }
+      }
+    },
     "finish.home" : {
       "comment" : "Finish screen button that returns to Home.",
       "extractionState" : "manual",
@@ -345,6 +417,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Back to Home"
+          }
+        }
+      }
+    },
+    "finish.newStage.ancientTree" : {
+      "comment" : "Finish screen line when this Walked day brought the Plant (named by the argument) to a new Growth Stage (section 7.7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is an ancient tree now. Magnificent."
+          }
+        }
+      }
+    },
+    "finish.newStage.floweringTree" : {
+      "comment" : "Finish screen line when this Walked day brought the Plant (named by the argument) to a new Growth Stage (section 7.7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is flowering!"
+          }
+        }
+      }
+    },
+    "finish.newStage.grassTuft" : {
+      "comment" : "Finish screen line when this Walked day brought the Plant (named by the argument) to a new Growth Stage (section 7.7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ grew into a grass tuft!"
+          }
+        }
+      }
+    },
+    "finish.newStage.sapling" : {
+      "comment" : "Finish screen line when this Walked day brought the Plant (named by the argument) to a new Growth Stage (section 7.7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is a sapling now!"
+          }
+        }
+      }
+    },
+    "finish.newStage.seedling" : {
+      "comment" : "Finish screen line when this Walked day brought the Plant (named by the argument) to a new Growth Stage (section 7.7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is a seedling now!"
+          }
+        }
+      }
+    },
+    "finish.newStage.sprout" : {
+      "comment" : "Finish screen line when this Walked day brought the Plant (named by the argument) to a new Growth Stage (section 7.7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sprouted!"
+          }
+        }
+      }
+    },
+    "finish.newStage.tree" : {
+      "comment" : "Finish screen line when this Walked day brought the Plant (named by the argument) to a new Growth Stage (section 7.7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is a proper tree now!"
+          }
+        }
+      }
+    },
+    "finish.newStage.youngTree" : {
+      "comment" : "Finish screen line when this Walked day brought the Plant (named by the argument) to a new Growth Stage (section 7.7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is a young tree now!"
           }
         }
       }
@@ -421,6 +589,18 @@
         }
       }
     },
+    "finish.stat.growth" : {
+      "comment" : "Finish screen tile label for the Growth this Walked day added (section 7.7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Growth"
+          }
+        }
+      }
+    },
     "finish.stat.sightings" : {
       "comment" : "Finish screen label for the Walk's Sighting count.",
       "extractionState" : "manual",
@@ -429,6 +609,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sightings"
+          }
+        }
+      }
+    },
+    "finish.stat.streak" : {
+      "comment" : "Finish screen tile label for the new Streak (section 7.7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streak"
           }
         }
       }
@@ -529,6 +721,138 @@
         }
       }
     },
+    "freeze.confirm.advance" : {
+      "comment" : "Confirmation message for covering a date in advance (FRZ-06).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can take it back until that date begins, and if you walk that date anyway, it comes back to you."
+          }
+        }
+      }
+    },
+    "freeze.confirm.lastOne" : {
+      "comment" : "Confirmation line when the spend uses the last held Streak Freeze (FRZ-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It's the last Streak Freeze you hold for now."
+          }
+        }
+      }
+    },
+    "freeze.confirm.left" : {
+      "comment" : "Confirmation line saying how many Streak Freezes remain after the spend (FRZ-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You'll hold %lld Streak Freeze afterwards."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You'll hold %lld Streak Freezes afterwards."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "freeze.confirm.missed" : {
+      "comment" : "Confirmation message for covering a missed date (FRZ-05, PLANT-06).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It stays part of your Streak without adding to it, and your Plant stops wilting."
+          }
+        }
+      }
+    },
+    "freeze.confirm.title" : {
+      "comment" : "Confirmation title naming the date a Streak Freeze would cover (FRZ-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cover %@ with a Streak Freeze?"
+          }
+        }
+      }
+    },
+    "freeze.spend" : {
+      "comment" : "Action that spends a held Streak Freeze, on the Home banner and in its confirmation (FRZ-04, FRZ-10).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spend a Streak Freeze"
+          }
+        }
+      }
+    },
+    "freeze.takeBack.body" : {
+      "comment" : "Confirmation message for taking back an advance Streak Freeze (FRZ-06).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It comes back to you, and the date is no longer covered."
+          }
+        }
+      }
+    },
+    "freeze.takeBack.bodyFull" : {
+      "comment" : "Confirmation message for taking back an advance Streak Freeze while 2 are already held (FRZ-02, FRZ-06).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You already hold 2 Streak Freezes, so this one won't be kept, and the date is no longer covered."
+          }
+        }
+      }
+    },
+    "freeze.takeBack.confirm" : {
+      "comment" : "Confirmation button for taking back an advance Streak Freeze (FRZ-06).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take it back"
+          }
+        }
+      }
+    },
+    "freeze.takeBack.title" : {
+      "comment" : "Confirmation title for taking back an advance Streak Freeze (FRZ-06).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take back the Streak Freeze on %@?"
+          }
+        }
+      }
+    },
     "home.backToWalk" : {
       "comment" : "Home screen bar shown while a Walk is in progress.",
       "extractionState" : "manual",
@@ -537,6 +861,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Back to your Walk"
+          }
+        }
+      }
+    },
+    "home.freezeBanner.body.date" : {
+      "comment" : "Home banner message with the missed date in full and the deadline's date (FRZ-05, FRZ-10).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ went by without a Walk. Spend a Streak Freeze on it before the end of %2$@ and your Streak carries on."
+          }
+        }
+      }
+    },
+    "home.freezeBanner.body.today" : {
+      "comment" : "Home banner message with the missed date in full, when the deadline is the end of today (FRZ-05, FRZ-10).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ went by without a Walk. Spend a Streak Freeze on it before the end of today and your Streak carries on."
+          }
+        }
+      }
+    },
+    "home.freezeBanner.title" : {
+      "comment" : "Home banner title naming the weekday of a missed date a Streak Freeze can still cover (FRZ-10).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ can still be covered"
           }
         }
       }
@@ -625,30 +985,6 @@
         }
       }
     },
-    "home.tagline" : {
-      "comment" : "Home screen line under the title that states the daily bar.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "One Walk a day: 10 minutes of walking and one Sighting. Your grass is waiting."
-          }
-        }
-      }
-    },
-    "home.title" : {
-      "comment" : "App name shown as the Home screen title.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touch Grass"
-          }
-        }
-      }
-    },
     "home.today.notYet.body" : {
       "comment" : "Home status line while the current date is not a Walked day yet; the number is the 10-minute bar (section 7.2).",
       "extractionState" : "manual",
@@ -693,6 +1029,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Today is a Walked day"
+          }
+        }
+      }
+    },
+    "home.undone.body" : {
+      "comment" : "Home notice naming the date no longer covered after a merge undid its Streak Freeze (SYNC-06, OQ-38).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More Streak Freezes were spent across your iPhones than you held, so %@ is no longer covered."
+          }
+        }
+      }
+    },
+    "home.undone.dismiss" : {
+      "comment" : "Button that dismisses the undone Streak Freeze notice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Got it"
+          }
+        }
+      }
+    },
+    "home.undone.title" : {
+      "comment" : "Home notice title when a merge undid a Streak Freeze spend (SYNC-06, OQ-38).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Streak Freeze didn't stick"
           }
         }
       }
@@ -753,6 +1125,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Completed Walk"
+          }
+        }
+      }
+    },
+    "journal.covered" : {
+      "comment" : "Journal calendar frost mark's VoiceOver text and the panel badge for a covered date (FRZ-11, OQ-18).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Covered by a Streak Freeze"
+          }
+        }
+      }
+    },
+    "journal.covered.body" : {
+      "comment" : "Journal panel line for a covered date with no Walks (FRZ-11).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Streak Freeze kept your Streak going on this date."
           }
         }
       }
@@ -1305,6 +1701,486 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Save Sightings to Photos"
+          }
+        }
+      }
+    },
+    "plant.ahead.cover" : {
+      "comment" : "Button that spends a Streak Freeze on a date in advance (FRZ-06).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cover"
+          }
+        }
+      }
+    },
+    "plant.ahead.cover.accessibility" : {
+      "comment" : "VoiceOver label of the Cover button, naming the date (FRZ-06).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cover %@ with a Streak Freeze"
+          }
+        }
+      }
+    },
+    "plant.ahead.covered" : {
+      "comment" : "Status of a date a Streak Freeze covers (FRZ-11).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Covered"
+          }
+        }
+      }
+    },
+    "plant.ahead.footer" : {
+      "comment" : "Plant screen footer explaining advance Streak Freezes (FRZ-06, OQ-16).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spend a Streak Freeze on today or any of the next 6 dates. You can take it back until that date begins, and if you walk that date anyway, it comes back to you."
+          }
+        }
+      }
+    },
+    "plant.ahead.header" : {
+      "comment" : "Plant screen section for spending a Streak Freeze in advance (FRZ-06, section 7.10).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cover a date ahead"
+          }
+        }
+      }
+    },
+    "plant.ahead.none" : {
+      "comment" : "Plant screen line when no Streak Freeze is held to spend in advance (FRZ-01, FRZ-06).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You earn a Streak Freeze each time your Streak reaches a multiple of 7. Hold one to cover a date ahead."
+          }
+        }
+      }
+    },
+    "plant.ahead.takeBack" : {
+      "comment" : "Button that takes back an advance Streak Freeze before its date begins (FRZ-06).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take back"
+          }
+        }
+      }
+    },
+    "plant.ahead.takeBack.accessibility" : {
+      "comment" : "VoiceOver label of the Take back button, naming the date (FRZ-06).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take back the Streak Freeze on %@"
+          }
+        }
+      }
+    },
+    "plant.ancient.body" : {
+      "comment" : "Plant screen line after the ancient tree stage (PLANT-05).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No more Growth Stages to reach. Growth keeps counting, and the ancient tree dresses for the season."
+          }
+        }
+      }
+    },
+    "plant.art.accessibility" : {
+      "comment" : "VoiceOver description of the Plant: its name and Growth Stage, such as \"Fern, sapling\" (A11Y-01).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "plant.art.accessibility.wilting" : {
+      "comment" : "VoiceOver description of a Wilting Plant: its name, Growth Stage, and Wilting (A11Y-01).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, Wilting"
+          }
+        }
+      }
+    },
+    "plant.defaultName" : {
+      "comment" : "Shown in place of the Plant's name before the Walker has named it in onboarding (PLANT-01).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Plant"
+          }
+        }
+      }
+    },
+    "plant.freezes" : {
+      "comment" : "Label of the held Streak Freezes on Home and the Plant screen (FRZ-10).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streak Freezes"
+          }
+        }
+      }
+    },
+    "plant.freezes.accessibility" : {
+      "comment" : "VoiceOver value of the held Streak Freezes (FRZ-10, A11Y-01).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Streak Freeze held, of 2 at most"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Streak Freezes held, of 2 at most"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "plant.growth" : {
+      "comment" : "Label of the Plant's Growth (PLANT-10).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Growth"
+          }
+        }
+      }
+    },
+    "plant.longestStreak" : {
+      "comment" : "Label of the Longest Streak on the Plant screen; never framed as a goal (STRK-06, OQ-33).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longest Streak"
+          }
+        }
+      }
+    },
+    "plant.moreGrowth" : {
+      "comment" : "How much more Growth reaches the next Growth Stage (PLANT-10).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more Growth"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more Growth"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "plant.next" : {
+      "comment" : "Plant screen label naming the next Growth Stage (PLANT-10).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next: %@"
+          }
+        }
+      }
+    },
+    "plant.open.hint" : {
+      "comment" : "VoiceOver hint of the Plant on Home (section 7.2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the Plant screen."
+          }
+        }
+      }
+    },
+    "plant.season.autumn" : {
+      "comment" : "Season name for the ancient tree's seasonal look (PLANT-05).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autumn"
+          }
+        }
+      }
+    },
+    "plant.season.spring" : {
+      "comment" : "Season name for the ancient tree's seasonal look (PLANT-05).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spring"
+          }
+        }
+      }
+    },
+    "plant.season.summer" : {
+      "comment" : "Season name for the ancient tree's seasonal look (PLANT-05).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summer"
+          }
+        }
+      }
+    },
+    "plant.season.winter" : {
+      "comment" : "Season name for the ancient tree's seasonal look (PLANT-05).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Winter"
+          }
+        }
+      }
+    },
+    "plant.seasonalLook" : {
+      "comment" : "After the ancient tree stage: the Plant's current seasonal look, such as \"Winter look\" (PLANT-05, section 7.9).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ look"
+          }
+        }
+      }
+    },
+    "plant.seed.body" : {
+      "comment" : "Plant screen line while the Plant is still a seed (PLANT-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your first Completed Walk makes it sprout."
+          }
+        }
+      }
+    },
+    "plant.stage.ancientTree" : {
+      "comment" : "Growth Stage name in lowercase, as in the PRD's table (PLANT-03); screens capitalise its first letter for a label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ancient tree"
+          }
+        }
+      }
+    },
+    "plant.stage.floweringTree" : {
+      "comment" : "Growth Stage name in lowercase, as in the PRD's table (PLANT-03); screens capitalise its first letter for a label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "flowering tree"
+          }
+        }
+      }
+    },
+    "plant.stage.grassTuft" : {
+      "comment" : "Growth Stage name in lowercase, as in the PRD's table (PLANT-03); screens capitalise its first letter for a label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "grass tuft"
+          }
+        }
+      }
+    },
+    "plant.stage.sapling" : {
+      "comment" : "Growth Stage name in lowercase, as in the PRD's table (PLANT-03); screens capitalise its first letter for a label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sapling"
+          }
+        }
+      }
+    },
+    "plant.stage.seed" : {
+      "comment" : "What the Plant is before its first Walked day; not a Growth Stage (PLANT-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "seed"
+          }
+        }
+      }
+    },
+    "plant.stage.seedling" : {
+      "comment" : "Growth Stage name in lowercase, as in the PRD's table (PLANT-03); screens capitalise its first letter for a label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "seedling"
+          }
+        }
+      }
+    },
+    "plant.stage.sprout" : {
+      "comment" : "Growth Stage name in lowercase, as in the PRD's table (PLANT-03); screens capitalise its first letter for a label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sprout"
+          }
+        }
+      }
+    },
+    "plant.stage.tree" : {
+      "comment" : "Growth Stage name in lowercase, as in the PRD's table (PLANT-03); screens capitalise its first letter for a label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tree"
+          }
+        }
+      }
+    },
+    "plant.stage.youngTree" : {
+      "comment" : "Growth Stage name in lowercase, as in the PRD's table (PLANT-03); screens capitalise its first letter for a label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "young tree"
+          }
+        }
+      }
+    },
+    "plant.streak" : {
+      "comment" : "Label of the current Streak on Home and the Plant screen (STRK-05).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streak"
+          }
+        }
+      }
+    },
+    "plant.title" : {
+      "comment" : "Navigation title of the Plant screen (section 7.9).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plant"
+          }
+        }
+      }
+    },
+    "plant.wilting" : {
+      "comment" : "Badge on the Plant while it is Wilting; shown with a drooping shape, never colour alone (A11Y-03).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wilting"
+          }
+        }
+      }
+    },
+    "plant.wilting.body" : {
+      "comment" : "Plant screen line while the Plant (named by the argument) is Wilting, saying how to revive it (PLANT-06, section 7.9).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is a little droopy. One Completed Walk perks it right back up."
           }
         }
       }

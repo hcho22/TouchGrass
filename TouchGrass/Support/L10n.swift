@@ -15,8 +15,6 @@ nonisolated enum L10n {
     }
 
     enum Home {
-        static var title: String { tr("home.title") }
-        static var tagline: String { tr("home.tagline") }
         static var start: String { tr("home.start") }
         static var backToWalk: String { tr("home.backToWalk") }
         static func walkInProgress(minutes: Int) -> String {
@@ -38,6 +36,109 @@ nonisolated enum L10n {
         static func walkCountsForBody(_ date: LocalDate) -> String {
             format("home.walkCountsFor.body", Journal.dateTitle(date))
         }
+
+        /// The banner for a missed date a Streak Freeze can still cover, with its deadline (`FRZ-10`).
+        static func freezeBannerTitle(_ date: LocalDate) -> String {
+            format("home.freezeBanner.title", date.representativeInstant().formatted(.dateTime.weekday(.wide)))
+        }
+
+        /// - Parameter lastDate: The last date on which the Streak Freeze can still be spent.
+        static func freezeBannerBody(_ date: LocalDate, until lastDate: LocalDate, today: LocalDate) -> String {
+            lastDate == today
+                ? format("home.freezeBanner.body.today", Journal.dateInYear(date))
+                : format("home.freezeBanner.body.date", Journal.dateInYear(date), Journal.dateInYear(lastDate))
+        }
+
+        static var undoneTitle: String { tr("home.undone.title") }
+        static func undoneBody(_ date: LocalDate) -> String { format("home.undone.body", Journal.dateInYear(date)) }
+        static var undoneDismiss: String { tr("home.undone.dismiss") }
+    }
+
+    enum Plant {
+        static var title: String { tr("plant.title") }
+        static var defaultName: String { tr("plant.defaultName") }
+
+        /// The Plant's name, or "Your Plant" before the Walker names it (`PLANT-01`).
+        static func name(_ name: String?) -> String {
+            guard let name, !name.isEmpty else { return defaultName }
+            return name
+        }
+
+        /// The Growth Stage in lowercase for sentences, or "seed" (`PLANT-03`, `PLANT-04`).
+        static func stage(_ stage: GrowthStage?) -> String {
+            switch stage {
+            case nil: tr("plant.stage.seed")
+            case .sprout: tr("plant.stage.sprout")
+            case .grassTuft: tr("plant.stage.grassTuft")
+            case .seedling: tr("plant.stage.seedling")
+            case .sapling: tr("plant.stage.sapling")
+            case .youngTree: tr("plant.stage.youngTree")
+            case .tree: tr("plant.stage.tree")
+            case .floweringTree: tr("plant.stage.floweringTree")
+            case .ancientTree: tr("plant.stage.ancientTree")
+            }
+        }
+
+        /// The Growth Stage as a label, such as "Young tree".
+        static func stageLabel(_ stage: GrowthStage?) -> String {
+            let name = Self.stage(stage)
+            return name.prefix(1).uppercased() + name.dropFirst()
+        }
+
+        static func season(_ season: PlantSeason) -> String {
+            switch season {
+            case .spring: tr("plant.season.spring")
+            case .summer: tr("plant.season.summer")
+            case .autumn: tr("plant.season.autumn")
+            case .winter: tr("plant.season.winter")
+            }
+        }
+
+        /// The Plant's VoiceOver description: its name, Growth Stage, and Wilting state (`A11Y-01`).
+        static func accessibility(name: String?, look: PlantLook) -> String {
+            look.isWilting
+                ? format("plant.art.accessibility.wilting", Self.name(name), stage(look.stage))
+                : format("plant.art.accessibility", Self.name(name), stage(look.stage))
+        }
+
+        static var openHint: String { tr("plant.open.hint") }
+        static var wilting: String { tr("plant.wilting") }
+        static func wiltingBody(name: String?) -> String { format("plant.wilting.body", Self.name(name)) }
+        static var seedBody: String { tr("plant.seed.body") }
+        static var growth: String { tr("plant.growth") }
+        static func next(_ stage: GrowthStage) -> String { format("plant.next", stageLabel(stage)) }
+        static func moreGrowth(_ amount: Int) -> String { format("plant.moreGrowth", amount) }
+        static func seasonalLook(_ season: PlantSeason) -> String { format("plant.seasonalLook", Self.season(season)) }
+        static var ancientBody: String { tr("plant.ancient.body") }
+        static var streak: String { tr("plant.streak") }
+        static var longestStreak: String { tr("plant.longestStreak") }
+        static var freezes: String { tr("plant.freezes") }
+        static func freezesAccessibility(_ held: Int) -> String { format("plant.freezes.accessibility", held) }
+        static var aheadHeader: String { tr("plant.ahead.header") }
+        static var aheadFooter: String { tr("plant.ahead.footer") }
+        static var aheadNone: String { tr("plant.ahead.none") }
+        static var cover: String { tr("plant.ahead.cover") }
+        static func coverAccessibility(_ date: LocalDate) -> String { format("plant.ahead.cover.accessibility", Journal.dateTitle(date)) }
+        static var covered: String { tr("plant.ahead.covered") }
+        static var takeBack: String { tr("plant.ahead.takeBack") }
+        static func takeBackAccessibility(_ date: LocalDate) -> String {
+            format("plant.ahead.takeBack.accessibility", Journal.dateTitle(date))
+        }
+    }
+
+    /// Spending and taking back Streak Freezes (section 7.10).
+    enum Freeze {
+        static var spend: String { tr("freeze.spend") }
+        static func confirmTitle(_ date: LocalDate) -> String { format("freeze.confirm.title", Journal.dateInYear(date)) }
+        static func confirmMessage(missedDate: Bool, heldAfter: Int) -> String {
+            let first = missedDate ? tr("freeze.confirm.missed") : tr("freeze.confirm.advance")
+            return first + " " + (heldAfter == 0 ? tr("freeze.confirm.lastOne") : format("freeze.confirm.left", heldAfter))
+        }
+        static func takeBackTitle(_ date: LocalDate) -> String { format("freeze.takeBack.title", Journal.dateInYear(date)) }
+        static func takeBackMessage(alreadyHoldingMost: Bool) -> String {
+            alreadyHoldingMost ? tr("freeze.takeBack.bodyFull") : tr("freeze.takeBack.body")
+        }
+        static var takeBackConfirm: String { tr("freeze.takeBack.confirm") }
     }
 
     enum Journal {
@@ -70,6 +171,8 @@ nonisolated enum L10n {
         static var unfinishedWalk: String { tr("journal.unfinishedWalk") }
         static var walkInProgress: String { tr("journal.walkInProgress") }
         static var honourWalk: String { tr("journal.honourWalk") }
+        static var covered: String { tr("journal.covered") }
+        static var coveredBody: String { tr("journal.covered.body") }
 
         /// A calendar month, such as "December 2026".
         static func monthTitle(_ month: LocalDate) -> String {
@@ -79,6 +182,11 @@ nonisolated enum L10n {
         /// A date in full, such as "Sunday, 6 December 2026" in the Walker's own format.
         static func dateTitle(_ date: LocalDate) -> String {
             date.representativeInstant().formatted(.dateTime.weekday(.wide).day().month(.wide).year())
+        }
+
+        /// A recent date in full but without its year, such as "Sunday, 6 December".
+        static func dateInYear(_ date: LocalDate) -> String {
+            date.representativeInstant().formatted(.dateTime.weekday(.wide).day().month(.wide))
         }
 
         /// A date short enough for a navigation bar, such as "Sun, 6 Dec".
@@ -267,6 +375,37 @@ nonisolated enum L10n {
                 Int(WalkRules.idleEndSeconds / 60)
             )
         }
+        static var growth: String { tr("finish.stat.growth") }
+        static var streak: String { tr("finish.stat.streak") }
+
+        /// What the Walked day brought the Plant, named by `name`, when it reached a new Growth Stage (section 7.7).
+        static func newStage(_ stage: GrowthStage, name: String?) -> String {
+            let plant = Plant.name(name)
+            return switch stage {
+            case .sprout: format("finish.newStage.sprout", plant)
+            case .grassTuft: format("finish.newStage.grassTuft", plant)
+            case .seedling: format("finish.newStage.seedling", plant)
+            case .sapling: format("finish.newStage.sapling", plant)
+            case .youngTree: format("finish.newStage.youngTree", plant)
+            case .tree: format("finish.newStage.tree", plant)
+            case .floweringTree: format("finish.newStage.floweringTree", plant)
+            case .ancientTree: format("finish.newStage.ancientTree", plant)
+            }
+        }
+
+        static func freezeEarned(_ arrival: FreezeArrival, streak: Int) -> String {
+            arrival == .kept ? format("finish.freezeEarned", streak) : format("finish.freezeNotKept", streak)
+        }
+
+        static func freezeReturned(_ arrival: FreezeArrival) -> String {
+            arrival == .kept ? tr("finish.freezeReturned") : tr("finish.freezeReturnedNotKept")
+        }
+
+        /// A Completed Walk on a date that was already a Walked day (`WALK-13`).
+        static func bonus(date: LocalDate, today: LocalDate) -> String {
+            date == today ? tr("finish.bonus.today") : format("finish.bonus.date", Journal.dateTitle(date))
+        }
+
         static var walkingMinutes: String { tr("finish.stat.walkingMinutes") }
         static var sightings: String { tr("finish.stat.sightings") }
         static var home: String { tr("finish.home") }

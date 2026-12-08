@@ -84,11 +84,9 @@ nonisolated enum WalkedDays {
         var jumped = Set<LocalDate>()
         if let first = walked.min(), first.next < today {
             let candidates = first.next.through(today.previous)
-            // Margin of two days on each side covers every time zone's offset from UTC.
-            let start = first.representativeInstant(in: .gmt).addingTimeInterval(-2 * 86_400)
-            let shown = timeZones.shownDates(from: start, to: now, current: currentTimeZone)
+            let segments = timeZones.segments(now: now, current: currentTimeZone)
             for date in candidates where !walked.contains(date) {
-                if !shown.contains(date) {
+                if !TimeZoneTimeline.wasShown(date, segments: segments, before: now) {
                     jumped.insert(date)
                 } else if !inProgress.contains(date) {
                     missed.append(date)

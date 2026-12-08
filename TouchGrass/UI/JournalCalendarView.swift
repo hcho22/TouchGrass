@@ -5,12 +5,15 @@ import SwiftUI
 ///
 /// - It moves back to the first month that has a Walk and forward to the current month, never further (`JRNL-02`).
 /// - Selecting a date that has Sightings opens its day view (`JRNL-03`).
-/// - A date with only Unfinished Walks shows a small dot and is not shown as a Walked day (`JRNL-05`), and a
-///   Walked day whose Sightings were all deleted shows a leaf placeholder (`JRNL-07`, `OQ-18`).
+/// - A date with only Unfinished Walks shows a small dot and is not shown as a Walked day (`JRNL-05`), a
+///   Walked day whose Sightings were all deleted shows a leaf placeholder (`JRNL-07`, `OQ-18`), and a date a Streak
+///   Freeze covers shows a frost mark (`FRZ-11`, `OQ-18`).
 struct JournalCalendarView: View {
     let controller: WalkController
     let index: JournalIndex
     let today: LocalDate
+    /// The dates a Streak Freeze covers, including dates ahead (`FRZ-11`).
+    let coveredDates: Set<LocalDate>
     @Binding var selectedDate: LocalDate
     let open: (AppRoute) -> Void
 
@@ -35,12 +38,16 @@ struct JournalCalendarView: View {
                         month: shownMonth,
                         index: index,
                         today: today,
+                        coveredDates: coveredDates,
                         selectedDate: selectedDate,
                         photos: controller.photos,
                         select: select
                     )
                 }
-                SelectedDatePanel(controller: controller, date: selectedDate, day: index.day(selectedDate), today: today, open: open)
+                SelectedDatePanel(
+                    controller: controller, date: selectedDate, day: index.day(selectedDate), today: today,
+                    isCovered: coveredDates.contains(selectedDate), open: open
+                )
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
@@ -117,6 +124,7 @@ private struct MonthGridView: View {
     let month: LocalDate
     let index: JournalIndex
     let today: LocalDate
+    let coveredDates: Set<LocalDate>
     let selectedDate: LocalDate
     let photos: SightingPhotoStore
     let select: (LocalDate) -> Void
@@ -144,6 +152,7 @@ private struct MonthGridView: View {
                                 date: date,
                                 day: index.day(date),
                                 isToday: date == today,
+                                isCovered: coveredDates.contains(date),
                                 isSelected: date == selectedDate,
                                 isFuture: date > today,
                                 photos: photos,
@@ -176,6 +185,8 @@ private struct DayCell: View {
     let date: LocalDate
     let day: JournalIndex.Day?
     let isToday: Bool
+    /// A Streak Freeze covers the date: it shows the frost mark (`FRZ-11`, `OQ-18`).
+    let isCovered: Bool
     let isSelected: Bool
     let isFuture: Bool
     let photos: SightingPhotoStore
@@ -259,6 +270,17 @@ private struct DayCell: View {
                         .accessibilityHidden(true)
                 }
             }
+        } else if isCovered {
+            // The frost mark: an icy cell with a snowflake, so colour is never the only sign (`A11Y-03`).
+            ZStack(alignment: .topTrailing) {
+                Theme.frost.opacity(isFuture ? 0.1 : 0.18)
+                Image(systemName: "snowflake")
+                    // A fixed size keeps the mark in its corner, clear of the date number, at every text size.
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(Theme.frost)
+                    .padding(4)
+                    .accessibilityHidden(true)
+            }
         } else if isToday {
             Theme.grass.opacity(0.12)
         } else {
@@ -285,6 +307,7 @@ private struct DayCell: View {
         } else if day?.hasOnlyUnfinishedWalks == true {
             parts.append(L10n.Journal.onlyUnfinished)
         }
+        if isCovered { parts.append(L10n.Journal.covered) }
         return parts.joined(separator: ", ")
     }
 }
@@ -295,6 +318,7 @@ private struct SelectedDatePanel: View {
     let date: LocalDate
     let day: JournalIndex.Day?
     let today: LocalDate
+    let isCovered: Bool
     let open: (AppRoute) -> Void
 
     @State private var image: UIImage?
@@ -335,11 +359,23 @@ private struct SelectedDatePanel: View {
                 if day.hasHonourWalk { HonourMark() }
             }
         } else if day?.hasOnlyUnfinishedWalks == true {
-            Label(L10n.Journal.notWalkedDay, systemImage: "circle.fill")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .labelStyle(SmallIconLabelStyle())
+            FlowRow {
+                Label(L10n.Journal.notWalkedDay, systemImage: "circle.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .labelStyle(SmallIconLabelStyle())
+                if isCovered { coveredBadge }
+            }
+        } else if isCovered {
+            coveredBadge
         }
+    }
+
+    private var coveredBadge: some View {
+        Label(L10n.Journal.covered, systemImage: "snowflake")
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Theme.frost)
+            .accessibilityIdentifier("journal.panel.covered")
     }
 
     @ViewBuilder
@@ -395,6 +431,8 @@ private struct SelectedDatePanel: View {
                 .accessibilityIdentifier("journal.panel.openDay")
         } else if day != nil {
             message(L10n.Journal.walkWithoutSightingsBody, systemImage: nil)
+        } else if isCovered {
+            message(L10n.Journal.coveredBody, systemImage: nil)
         } else {
             message(date == today ? L10n.Journal.nothingYetToday : L10n.Journal.nothingOnDate, systemImage: nil)
         }

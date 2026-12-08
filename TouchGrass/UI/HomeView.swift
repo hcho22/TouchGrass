@@ -7,12 +7,15 @@ enum AppRoute: Hashable {
     case sighting(UUID)
     /// A date's day view in the Journal (`JRNL-03`).
     case day(LocalDate)
+    /// The Plant screen (section 7.9).
+    case plant
 }
 
-/// Home: Start, or the way back to the Walk in progress, whether the current date is a Walked day yet, and links
-/// to the Journal and Settings (section 7.2).
+/// Home: the Plant, the Streak, held Streak Freezes, whether the current date is a Walked day yet, Start or the way
+/// back to the Walk in progress, and links to the Journal, the Plant screen, and Settings (section 7.2).
 ///
-/// The Plant, the Streak, and Streak Freezes arrive with M4.
+/// While a missed date can still be covered, a banner names it and its deadline and spends a Streak Freeze on it after
+/// a confirmation (`FRZ-04`, `FRZ-10`).
 struct HomeView: View {
     let controller: WalkController
     let sync: SyncCoordinator
@@ -22,30 +25,28 @@ struct HomeView: View {
     @State private var path: [AppRoute] = []
     @State private var startSheet: StartSheet?
     @State private var isFieldLogShown = false
-    @ScaledMetric(relativeTo: .largeTitle) private var heroSize: CGFloat = 140
+    @State private var freezeQuestion: FreezeQuestion?
+    @State private var spends = 0
+    @ScaledMetric(relativeTo: .largeTitle) private var plantSize: CGFloat = 170
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         NavigationStack(path: $path) {
             ActionScreen {
-                VStack(spacing: 0) {
-                    if sync.isNoticeShown {
-                        syncNotice
-                            .padding(.horizontal, 20)
-                            .padding(.top, 8)
-                            .transition(.opacity)
-                    }
-                    VStack(spacing: 8) {
-                        hero
-                        TodayStatusCard(controller: controller)
-                            .padding(.horizontal, 20)
-                    }
-                    .frame(maxHeight: .infinity)
+                // The current date, deadlines, and the Streak move on at midnight even while Home stays open (`DAY-05`).
+                TimelineView(.periodic(from: .now, by: 1)) { _ in
+                    content(controller.walkerProgress())
                 }
             } actions: {
                 bottomAction
             }
             .animation(.smooth(duration: 0.25), value: sync.isNoticeShown)
+            .freezeConfirmation($freezeQuestion, held: controller.walkerProgress().heldStreakFreezes) { question in
+                guard case .spend(let date, _) = question else { return }
+                // The deadline may have passed while the question was open; then nothing is spent.
+                if (try? controller.spendStreakFreeze(on: date)) != nil { spends += 1 }
+            }
+            .sensoryFeedback(.success, trigger: spends)
             .navigationDestination(for: AppRoute.self) { route in
                 switch route {
                 case .journal:
@@ -59,6 +60,8 @@ struct HomeView: View {
                     SightingDetailView(controller: controller, photoSaver: photoSaver, sightingID: id)
                 case .day(let date):
                     JournalDayView(controller: controller, date: date)
+                case .plant:
+                    PlantScreen(controller: controller)
                 }
             }
             .toolbar {
@@ -139,26 +142,118 @@ struct HomeView: View {
             .accessibilityIdentifier("home.syncNotice.dismiss")
     }
 
-    private var hero: some View {
-        VStack(spacing: 24) {
-            Image(systemName: "figure.walk")
-                .font(.system(size: heroSize * 0.42, weight: .semibold))
-                .foregroundStyle(Theme.grass)
-                .frame(width: min(heroSize, 200), height: min(heroSize, 200))
-                .background(Theme.grass.opacity(0.12), in: Circle())
-                .accessibilityHidden(true)
+    private func content(_ progress: WalkerProgress) -> some View {
+        VStack(spacing: 0) {
             VStack(spacing: 12) {
-                Text(L10n.Home.title)
-                    .font(Theme.titleFont)
-                    .accessibilityAddTraits(.isHeader)
-                Text(L10n.Home.tagline)
-                    .font(.title3)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
+                if sync.isNoticeShown {
+                    syncNotice
+                        .transition(.opacity)
+                }
+                if let undone = controller.undoneStreakFreezes().first {
+                    undoneNotice(spendID: undone.spendID, date: undone.date)
+                }
+                if let miss = progress.missToCover {
+                    freezeBanner(miss, today: progress.today)
+                }
             }
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+            VStack(spacing: 16) {
+                plantHero(progress)
+                TileRow {
+                    ProgressTile.number(progress.streak, label: L10n.Plant.streak, identifier: "home.streak")
+                    ProgressTile.freezes(progress.heldStreakFreezes, identifier: "home.freezes")
+                }
+                TodayStatusCard(controller: controller)
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 16)
+            .frame(maxHeight: .infinity)
         }
-        .padding(.horizontal, 28)
-        .padding(.vertical, 24)
+    }
+
+    /// The Plant, its name, and its Growth Stage, which open the Plant screen (`STRK-05`, `PLANT-10`).
+    private func plantHero(_ progress: WalkerProgress) -> some View {
+        let look = PlantLook(progress: progress, hemisphere: .current)
+        let name = controller.plantName()
+        return Button {
+            path.append(.plant)
+        } label: {
+            VStack(spacing: 10) {
+                PlantArtwork(look: look, name: name, size: min(plantSize, 240))
+                Text(L10n.Plant.name(name))
+                    .font(Theme.titleFont)
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(.primary)
+                HStack(spacing: 8) {
+                    Text(L10n.Plant.stageLabel(look.stage))
+                        .font(.title3)
+                        .foregroundStyle(.secondary)
+                    if look.isWilting { WiltingBadge() }
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L10n.Plant.accessibility(name: name, look: look))
+        .accessibilityHint(L10n.Plant.openHint)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("home.plant")
+    }
+
+    /// A missed date that a Streak Freeze can still cover, its deadline, and the action to cover it (`FRZ-10`).
+    private func freezeBanner(_ miss: CoverableMiss, today: LocalDate) -> some View {
+        let lastDate = LocalDate(miss.deadline.addingTimeInterval(-1), in: controller.currentTimeZone())
+        return VStack(alignment: .leading, spacing: 12) {
+            Label {
+                Text(L10n.Home.freezeBannerTitle(miss.date))
+                    .font(.headline)
+            } icon: {
+                Image(systemName: "snowflake")
+                    .foregroundStyle(Theme.frost)
+            }
+            Text(L10n.Home.freezeBannerBody(miss.date, until: lastDate, today: today))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(L10n.Freeze.spend) {
+                freezeQuestion = .spend(miss.date, missedDate: true)
+            }
+            .buttonStyle(SecondaryButtonStyle())
+            .accessibilityIdentifier("home.freezeBanner.spend")
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.cardBackground, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("home.freezeBanner")
+    }
+
+    /// A date this iPhone showed as covered until a merge undid its Streak Freeze (`SYNC-06`, `OQ-38`).
+    private func undoneNotice(spendID: UUID, date: LocalDate) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label {
+                Text(L10n.Home.undoneTitle)
+                    .font(.headline)
+            } icon: {
+                Image(systemName: "snowflake.slash")
+                    .foregroundStyle(Theme.frost)
+            }
+            Text(L10n.Home.undoneBody(date))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(L10n.Home.undoneDismiss) { controller.dismissUndoneStreakFreeze(spendID) }
+                .buttonStyle(SecondaryButtonStyle())
+                .accessibilityIdentifier("home.undone.dismiss")
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.cardBackground, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("home.undone")
     }
 
     @ViewBuilder

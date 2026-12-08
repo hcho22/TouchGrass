@@ -19,16 +19,46 @@ Also called: restore screen, welcome back screen.
 
 ## Home
 Where: the screen the app opens to whenever no Walk is on screen.
-What: start a Walk, or get back to the Walk in progress, see whether today is a Walked day yet, and open the Journal and Settings.
+What: see the Plant, the Streak, held Streak Freezes, and whether today is a Walked day yet; start a Walk or get back to the Walk in progress; cover a missed date with a Streak Freeze; and open the Journal, the Plant screen, and Settings.
 
-### Touch Grass hero
-Where: centre of the screen, a green walking figure in a pale circle above the "Touch Grass" title and the one-line tagline.
-What: tells the Walker what a day's Walk takes; it is not tappable.
-Also called: logo, title, tagline.
-Code: TouchGrass/UI/HomeView.swift
+### Plant
+Where: centre of the screen, the Plant's picture in a pale green circle above its name (or "Your Plant" before it has one) and its Growth Stage, with a "Wilting" badge beside the stage while it is Wilting.
+What: shows the Plant as a seed, its Growth Stage, or its Wilting look; tapping it opens the Plant screen.
+Also called: Plant picture, Fern, hero.
+Code: TouchGrass/UI/HomeView.swift (plantHero), TouchGrass/UI/PlantComponents.swift (PlantArtwork)
+
+### Streak tile
+Where: grey rounded tile below the Plant, on the left, a large number above "Streak".
+What: shows the current Streak, the same number as on the Plant screen.
+Also called: streak counter.
+Code: TouchGrass/UI/PlantComponents.swift (ProgressTile)
+
+### Streak Freezes tile
+Where: grey rounded tile beside the Streak tile, two snowflakes above "Streak Freezes", one filled blue for each held Streak Freeze and grey for the rest.
+What: shows how many Streak Freezes are held, 0 to 2.
+Also called: freezes, snowflakes.
+Code: TouchGrass/UI/PlantComponents.swift (FreezeMeter)
+
+### Streak Freeze banner
+Where: grey rounded card at the top of Home with a blue snowflake, titled "<Weekday> can still be covered", a line naming the missed date and its deadline, and a "Spend a Streak Freeze" button; shown while a missed date can still be covered and a Streak Freeze is held.
+What: Spend a Streak Freeze asks to confirm the date, then covers it, which keeps the Streak and stops the Wilting.
+Also called: missed date banner, deadline banner, cover banner.
+Code: TouchGrass/UI/HomeView.swift (freezeBanner)
+
+### Cover <date> with a Streak Freeze? confirmation
+Where: system alert over Home or the Plant screen after Spend a Streak Freeze or Cover.
+What: names the date and how many Streak Freezes will be left; Spend a Streak Freeze spends one, Not now spends nothing.
+Also called: spend confirmation.
+Code: TouchGrass/UI/PlantComponents.swift (freezeConfirmation)
+
+### A Streak Freeze didn't stick notice
+Where: grey rounded card at the top of Home with a crossed-out snowflake and a "Got it" button, shown after a sync when this iPhone had shown a date as covered and the merge undid its Streak Freeze because more were spent across iPhones than were held.
+What: names the date that is no longer covered; Got it dismisses it for good.
+Also called: undone Streak Freeze notice, over-spend notice.
+Code: TouchGrass/UI/HomeView.swift (undoneNotice)
 
 ### Today status
-Where: grey rounded card below the tagline, an icon in a circle beside a bold title and one line.
+Where: grey rounded card below the Streak tiles, an icon in a circle beside a bold title and one line.
 What: says "Today's Walk is still out there" with a sun, or "Today is a Walked day" with a green seal once a Completed Walk started today (Start stays available for a bonus Walk); during a Walk that started before midnight it says "This Walk counts for <weekday>" with a moon, since its outcome goes to the date it started.
 Also called: today card, day status, Walked day status.
 Code: TouchGrass/UI/HomeView.swift (TodayStatusCard)
@@ -87,6 +117,40 @@ Also called: motion denied, motion restricted.
 Where: sheet shown on Start when the device provides no motion data, with a Close button.
 What: explains that a Walk can't start on this iPhone yet.
 Also called: motion unavailable.
+
+## Plant screen
+Where: pushed from the Plant on Home, with a back button in the top-left corner and the title "Plant" centred at the top.
+What: the Plant large, its Growth and the way to the next Growth Stage, Wilting and how to revive it, the Streak, the Longest Streak, held Streak Freezes, and covering dates ahead with Streak Freezes.
+Code: TouchGrass/UI/PlantScreen.swift
+
+### Plant picture
+Where: top of the screen, the Plant large in a pale green circle, its name in large bold type and its Growth Stage under it.
+What: shows the seed, the Growth Stage, its Wilting look, or after the ancient tree stage its seasonal look.
+Also called: Plant art.
+
+### Wilting line
+Where: under the Growth Stage while the Plant is Wilting, a "Wilting" badge with a drop above one line saying a Completed Walk perks it right back up.
+What: says the Plant is Wilting and how to revive it.
+Also called: wilting badge, revival line.
+
+### Growth card
+Where: grey rounded card below the Plant, "Growth" with its number, a progress bar, and "Next: <Growth Stage>" with how much more Growth it takes; after the ancient tree stage, "<Season> look" and a line that Growth keeps counting instead.
+What: shows the Plant's Growth and how far it is from the next Growth Stage.
+Also called: progress bar, next stage.
+
+### Streak, Longest Streak, and Streak Freezes tiles
+Where: three grey rounded tiles in a row below the Growth card (one under the other at the largest text sizes).
+What: show the current Streak, the highest Streak ever reached as a plain number, and the held Streak Freezes as snowflakes.
+Also called: best streak, record.
+
+### Cover a date ahead
+Where: below the tiles, a heading over a grey rounded list of today and the next 6 dates, each with a Cover button, or "Covered" with a blue snowflake and a Take back button, or "Walked day"; a footnote explains taking back and returns; with no Streak Freeze held and nothing covered, one line explains how to earn one instead.
+What: Cover asks to confirm, then spends a Streak Freeze on that date; Take back asks to confirm, then returns it, until the date begins.
+Also called: advance Streak Freeze, plan ahead.
+
+### Take back the Streak Freeze on <date>? confirmation
+Where: system alert over the Plant screen after Take back.
+What: says the Streak Freeze comes back (or is not kept when 2 are held) and the date is no longer covered; Take it back returns it, Not now keeps the date covered.
 
 ## Walk in progress
 Where: slides up over Home after starting a Walk, or after tapping Back to your Walk.
@@ -178,13 +242,18 @@ Also called: outcome screen, results screen.
 Code: TouchGrass/UI/FinishView.swift
 
 ### Outcome heading
-Where: upper part of the screen, a large icon in a circle above the title and a short message.
-What: "Completed Walk!" with a seal icon, or "Unfinished Walk" with a walking figure (short of 10 walking minutes) or a camera icon (no Sighting); adds a line when the Walk ended itself after a long stop, and, for a Walk short of walking minutes that has Sightings, notes they are kept in the Journal.
-Also called: Completed Walk screen, Unfinished Walk screen, auto-ended message.
+Where: upper part of the screen, a large icon in a circle above the title and a short message; for a Completed Walk that made its date a Walked day, the Plant grows into view in place of the icon.
+What: "Completed Walk!" with the Plant or, for a bonus Walk on a date that was already a Walked day, a seal icon and a line saying it is a bonus for the Journal; or "Unfinished Walk" with a walking figure (short of 10 walking minutes) or a camera icon (no Sighting); adds a line when the Walk ended itself after a long stop, and, for a Walk short of walking minutes that has Sightings, notes they are kept in the Journal.
+Also called: Completed Walk screen, Unfinished Walk screen, auto-ended message, bonus Walk.
+
+### Progress moments
+Where: below the message of a Completed Walk that made its date a Walked day, bold lines each beside a leaf or a snowflake.
+What: says when the Plant reached a new Growth Stage, and when a Streak Freeze was earned, could not be kept because 2 are held, or came back because its date was walked.
+Also called: celebration, new stage line, Streak Freeze earned.
 
 ### Walk stat tiles
-Where: two tiles side by side below the outcome heading, "Walking minutes" and "Sightings".
-What: show the Walk's walking minutes and Sighting count.
+Where: two tiles side by side below the outcome heading, "Walking minutes" and "Sightings", with "Growth" (+1) and "Streak" under them for a Completed Walk that made its date a Walked day.
+What: show the Walk's walking minutes and Sighting count, and the Growth and new Streak its Walked day brought.
 Also called: stats.
 
 ### Back to Home
@@ -214,12 +283,12 @@ Also called: month switcher, calendar arrows.
 
 ### Month grid
 Where: below the month header, weekday initials over the month's dates in rounded square cells, seven to a week.
-What: a Walked day shows its Favourite Sighting as a darkened photo behind a white date number, or a pale green cell with a small leaf when its Sightings were all deleted; a date with only Unfinished Walks has a small grey dot under its number; today has a pale green cell and a green number; later dates are faded and not tappable; the selected date has a dark outline. Tapping a date selects it, and opens its day view when it has Sightings.
+What: a Walked day shows its Favourite Sighting as a darkened photo behind a white date number, or a pale green cell with a small leaf when its Sightings were all deleted; a date with only Unfinished Walks has a small grey dot under its number; today has a pale green cell and a green number; later dates are faded and not tappable; a date a Streak Freeze covers, including one ahead, has the frost mark, a pale blue cell with a small snowflake in its top-right corner; the selected date has a dark outline. Tapping a date selects it, and opens its day view when it has Sightings.
 Also called: date cells, calendar cells, day cells.
 
 ### Selected-date panel
-Where: grey rounded card under the month grid, headed by the selected date in full with a "Walked day" seal or a "Not a Walked day" dot under it.
-What: shows the date's Favourite Sighting large with a "Favourite" badge and its Lookalike (or "No Lookalike yet"), and tapping it opens the day view; otherwise one line explains the date (only Unfinished Walks, with a See this date's Sightings button; Sightings all deleted; nothing yet today; no Walks). It starts on the most recent Walked day.
+Where: grey rounded card under the month grid, headed by the selected date in full with a "Walked day" seal, a "Not a Walked day" dot, or a blue "Covered by a Streak Freeze" snowflake under it.
+What: shows the date's Favourite Sighting large with a "Favourite" badge and its Lookalike (or "No Lookalike yet"), and tapping it opens the day view; otherwise one line explains the date (only Unfinished Walks, with a See this date's Sightings button; Sightings all deleted; covered by a Streak Freeze; nothing yet today; no Walks). It starts on the most recent Walked day.
 Also called: panel, Favourite panel, preview card.
 
 ### Sighting grid

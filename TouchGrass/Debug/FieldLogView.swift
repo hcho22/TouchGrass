@@ -36,8 +36,10 @@ enum FieldDiagnostics {
 struct FieldLogView: View {
     let controller: WalkController
     let sync: SyncCoordinator
+    let scheduler: ReminderScheduler
     @Environment(\.dismiss) private var dismiss
     @State private var walks: [Walk] = []
+    @State private var pending: [LocalNotificationRequest] = []
     @State private var exportURL: URL?
     @State private var exportError: String?
 
@@ -67,6 +69,27 @@ struct FieldLogView: View {
                     Button { Task { await sync.syncNow() } } label: { Text(verbatim: "Sync now") }
                 } header: {
                     Text(verbatim: "iCloud")
+                }
+
+                Section {
+                    LabeledContent { Text(verbatim: scheduler.authorization.rawValue) } label: { Text(verbatim: "Notification permission") }
+                        .accessibilityIdentifier("fieldLog.notifications")
+                    LabeledContent { Text(verbatim: String((try? controller.store.doesNotWalkOnFoot()) ?? false)) } label: { Text(verbatim: "I don't walk on foot") }
+                    if pending.isEmpty {
+                        Text(verbatim: "Nothing scheduled.").foregroundStyle(.secondary)
+                            .accessibilityIdentifier("fieldLog.reminders.none")
+                    }
+                    ForEach(pending, id: \.identifier) { request in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(verbatim: "\(request.identifier) at \(Self.describe(request.trigger))").font(.footnote.monospaced())
+                            Text(verbatim: request.title).font(.subheadline.weight(.semibold))
+                            Text(verbatim: request.body).font(.subheadline)
+                        }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier("fieldLog.reminder")
+                    }
+                } header: {
+                    Text(verbatim: "Reminders (M5 field protocol)")
                 }
 
                 Section {
@@ -101,6 +124,19 @@ struct FieldLogView: View {
             }
         }
         .onAppear { walks = (try? controller.store.allWalks()) ?? [] }
+        .task {
+            await scheduler.settle()
+            pending = await scheduler.notifications.pendingRequests().sorted { $0.identifier < $1.identifier }
+        }
+    }
+
+    private static func describe(_ trigger: LocalNotificationRequest.Trigger) -> String {
+        switch trigger {
+        case .calendar(let parts):
+            String(format: "%04d-%02d-%02d %02d:%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0, parts.hour ?? 0, parts.minute ?? 0)
+        case .after(let seconds):
+            "+\(Int(seconds))s"
+        }
     }
 
     private func export(_ walk: Walk) async {

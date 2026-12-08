@@ -341,12 +341,13 @@ struct WalkLifecycleTests {
         #expect(try h.store.allWalks().isEmpty)
     }
 
-    @Test func hardwareWithoutMotionStartsNothing() throws {
+    @Test func hardwareWithoutMotionStartsAnHonourWalk() throws {
         let h = try LifecycleHarness()
         h.motion.isAvailable = false
-        #expect(h.controller.startReadiness == .motionUnavailable)
+        h.motion.authorization = .notDetermined
+        #expect(h.controller.startReadiness == .readyForHonourWalk(.deviceCannotRecordMotion)) // HON-01, OQ-08
         try h.controller.startWalk()
-        #expect(try h.store.allWalks().isEmpty)
+        #expect(try h.store.allWalks().map(\.isHonourWalk) == [true])
     }
 
     @Test func coreMotionStatesMapOneToOne() {

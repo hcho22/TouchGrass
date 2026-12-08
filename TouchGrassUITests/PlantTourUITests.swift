@@ -35,7 +35,7 @@ final class PlantTourUITests: XCTestCase {
         let size = ProcessInfo.processInfo.environment["TG_CONTENT_SIZE"] ?? ""
         for stop in Self.stops {
             let app = XCUIApplication()
-            app.launchArguments = ["-TGResetState", "YES", "-TGSeedProgress", stop.history, "-TGPlantName", "Fern"]
+            app.launchArguments = ["-TGOnboarded", "YES", "-TGResetState", "YES", "-TGSeedProgress", stop.history, "-TGPlantName", "Fern"]
                 + (size.isEmpty ? [] : ["-UIPreferredContentSizeCategoryName", size])
             app.launch()
             let plant = app.buttons["home.plant"]

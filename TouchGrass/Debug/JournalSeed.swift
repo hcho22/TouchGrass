@@ -38,7 +38,8 @@ enum JournalSeed {
     ]
 
     static func fill(store: WalkStore, photos: SightingPhotoStore, now: Date, timeZone: TimeZone = .current) {
-        guard (try? store.isEmpty()) == true else { return }
+        // Only an empty Journal is filled; a Plant named by onboarding is fine.
+        guard (try? store.allWalks().isEmpty) == true, (try? store.allSightings().isEmpty) == true else { return }
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
         let today = calendar.startOfDay(for: now)

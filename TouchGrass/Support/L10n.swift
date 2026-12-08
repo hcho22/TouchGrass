@@ -203,8 +203,10 @@ nonisolated enum L10n {
             format("journal.walk.heading", startTime.formatted(date: .omitted, time: .shortened))
         }
 
-        static func walkMinutes(_ walkingSeconds: TimeInterval) -> String {
-            format("journal.walk.minutes", WalkProgress(walkingSeconds: walkingSeconds, sightingCount: 0).walkingMinutes)
+        /// A Walk's walking minutes, or an Honour Walk's elapsed minutes (`HON-03`).
+        static func walkMinutes(_ walkingSeconds: TimeInterval, honour: Bool = false) -> String {
+            let minutes = WalkProgress(walkingSeconds: walkingSeconds, sightingCount: 0).walkingMinutes
+            return honour ? format("journal.walk.honourMinutes", minutes) : format("journal.walk.minutes", minutes)
         }
 
         /// A Sighting's VoiceOver description: its Lookalike when it has one, its capture time otherwise (`A11Y-01`).
@@ -245,6 +247,62 @@ nonisolated enum L10n {
         static var autoSaveTitle: String { tr("settings.autoSave.title") }
         static var autoSaveBody: String { tr("settings.autoSave.body") }
         static var autoSaveFooter: String { tr("settings.autoSave.footer") }
+
+        static var reminderHeader: String { tr("settings.reminder.header") }
+        static var reminderTitle: String { tr("settings.reminder.title") }
+        static var reminderBody: String { tr("settings.reminder.body") }
+        static var reminderTime: String { tr("settings.reminder.time") }
+        static var reminderFooter: String { tr("settings.reminder.footer") }
+        static var reminderDeniedFooter: String { tr("settings.reminder.deniedFooter") }
+        static var notificationsOffTitle: String { tr("settings.notificationsOff.title") }
+        static var notificationsOffBody: String { tr("settings.notificationsOff.body") }
+
+        static var plantHeader: String { tr("settings.plant.header") }
+        static var plantName: String { tr("settings.plant.name") }
+        static var renameTitle: String { tr("settings.rename.title") }
+        static var renameSave: String { tr("settings.rename.save") }
+
+        static var walkingHeader: String { tr("settings.walking.header") }
+        static var declarationTitle: String { tr("settings.declaration.title") }
+        static var declarationFooter: String { format("settings.declaration.footer", WalkRules.barMinutes) }
+
+        static var permissionsHeader: String { tr("settings.permissions.header") }
+        static var permissionsFooter: String { tr("settings.permissions.footer") }
+        static func permissionTitle(_ permission: Permission) -> String {
+            switch permission {
+            case .motion: tr("settings.permission.motion")
+            case .camera: tr("settings.permission.camera")
+            case .notifications: tr("settings.permission.notifications")
+            case .photos: tr("settings.permission.photos")
+            }
+        }
+        static func permissionStatus(_ status: PermissionStatus, _ permission: Permission) -> String {
+            switch status {
+            case .granted: tr("settings.permission.granted")
+            case .denied: tr("settings.permission.denied")
+            case .unavailable: tr("settings.permission.unavailable")
+            case .notAsked:
+                switch permission {
+                case .motion: tr("settings.permission.notAsked.motion")
+                case .camera: tr("settings.permission.notAsked.camera")
+                case .notifications: tr("settings.permission.notAsked.notifications")
+                case .photos: tr("settings.permission.notAsked.photos")
+                }
+            }
+        }
+
+        static var aboutHeader: String { tr("settings.about.header") }
+        static var privacyBody: String { tr("settings.privacy.body") }
+        static var version: String { tr("settings.version") }
+        static func versionValue(_ version: String, build: String) -> String { format("settings.version.value", version, build) }
+
+        static var deleteAll: String { tr("settings.deleteAll") }
+        static var deleteAllFooter: String { tr("settings.deleteAll.footer") }
+        static var deleteTitle: String { tr("delete.title") }
+        static var deleteBody: String { tr("delete.body") }
+        static func deletePrompt(_ name: String) -> String { format("delete.prompt", name) }
+        static var deleteConfirm: String { tr("delete.confirm") }
+        static var deleteFailed: String { tr("delete.failed") }
     }
 
     enum Sync {
@@ -296,8 +354,6 @@ nonisolated enum L10n {
         static var deniedTitle: String { tr("motion.denied.title") }
         static var deniedBody: String { tr("motion.denied.body") }
         static var restrictedBody: String { tr("motion.restricted.body") }
-        static var unavailableTitle: String { tr("motion.unavailable.title") }
-        static var unavailableBody: String { tr("motion.unavailable.body") }
     }
 
     enum Common {
@@ -305,14 +361,21 @@ nonisolated enum L10n {
         static var notNow: String { tr("common.notNow") }
         static var openSettings: String { tr("common.openSettings") }
         static var close: String { tr("common.close") }
+        static var cancel: String { tr("common.cancel") }
     }
 
     enum Walk {
         static var minimize: String { tr("walk.minimize") }
-        static func minutesCaption() -> String { format("walk.minutes.caption", WalkRules.barMinutes) }
-        static func minutesAccessibility(minutes: Int) -> String {
-            format("walk.minutes.accessibility", minutes, WalkRules.barMinutes)
+        static func minutesCaption(honour: Bool = false) -> String {
+            honour ? format("walk.honour.minutes.caption", WalkRules.barMinutes) : format("walk.minutes.caption", WalkRules.barMinutes)
         }
+        static func minutesAccessibility(minutes: Int, honour: Bool = false) -> String {
+            honour
+                ? format("walk.honour.minutes.accessibility", minutes, WalkRules.barMinutes)
+                : format("walk.minutes.accessibility", minutes, WalkRules.barMinutes)
+        }
+        /// The Honour Walk's status line: elapsed time is what counts (`HON-08`).
+        static var statusHonour: String { tr("walk.status.honour") }
         static var statusCounting: String { tr("walk.status.counting") }
         static var statusPaused: String { tr("walk.status.paused") }
         static var statusUnavailable: String { tr("walk.status.unavailable") }
@@ -323,11 +386,13 @@ nonisolated enum L10n {
         static var camera: String { tr("walk.camera") }
         static var finish: String { tr("walk.finish") }
         static var confirmTitle: String { tr("walk.confirm.title") }
-        static func confirmMessage(_ missing: WalkProgress.Missing) -> String {
+        static func confirmMessage(_ missing: WalkProgress.Missing, honour: Bool = false) -> String {
             switch missing {
-            case .walkingMinutes(let minutes): format("walk.confirm.minutes", minutes)
+            case .walkingMinutes(let minutes):
+                honour ? format("walk.honour.confirm.minutes", minutes) : format("walk.confirm.minutes", minutes)
             case .sighting: tr("walk.confirm.sighting")
-            case .walkingMinutesAndSighting(let minutes): format("walk.confirm.minutesAndSighting", minutes)
+            case .walkingMinutesAndSighting(let minutes):
+                honour ? format("walk.honour.confirm.minutesAndSighting", minutes) : format("walk.confirm.minutesAndSighting", minutes)
             }
         }
         static var keepWalking: String { tr("walk.confirm.keepWalking") }
@@ -362,7 +427,16 @@ nonisolated enum L10n {
         static var completedTitle: String { tr("finish.completed.title") }
         static var completedBody: String { tr("finish.completed.body") }
         static var shortTitle: String { tr("finish.short.title") }
-        static func shortBody(minutes: Int) -> String { format("finish.short.body", minutes, WalkRules.barMinutes) }
+        static func shortBody(minutes: Int, honour: Bool = false) -> String {
+            honour
+                ? format("finish.honour.short.body", minutes, WalkRules.barMinutes)
+                : format("finish.short.body", minutes, WalkRules.barMinutes)
+        }
+        /// An Honour Walk that ended itself 2 hours after it started (`HON-04`).
+        static func timeLimitEnded(at endTime: Date) -> String {
+            format("finish.honour.timeLimit", endTime.formatted(date: .omitted, time: .shortened), Int(HonourWalkRules.timeLimit / 3600))
+        }
+        static var honourMinutes: String { tr("finish.stat.honourMinutes") }
         static func sightingsKept(_ count: Int) -> String {
             count == 1 ? tr("finish.short.sightingKept") : tr("finish.short.sightingsKept")
         }
@@ -409,6 +483,96 @@ nonisolated enum L10n {
         static var walkingMinutes: String { tr("finish.stat.walkingMinutes") }
         static var sightings: String { tr("finish.stat.sightings") }
         static var home: String { tr("finish.home") }
+    }
+
+    /// Onboarding (section 7.1).
+    enum Onboarding {
+        /// One of the editable suggested names for the Plant (`ONB-02`).
+        static func suggestedName(seed: Int) -> String {
+            let names = [
+                tr("onboarding.suggestion.1"), tr("onboarding.suggestion.2"), tr("onboarding.suggestion.3"),
+                tr("onboarding.suggestion.4"), tr("onboarding.suggestion.5"), tr("onboarding.suggestion.6"),
+                tr("onboarding.suggestion.7"), tr("onboarding.suggestion.8"),
+            ]
+            return names[((seed % names.count) + names.count) % names.count]
+        }
+
+        static var welcomeTitle: String { tr("onboarding.welcome.title") }
+        static var welcomeBody: String { tr("onboarding.welcome.body") }
+        static var barWalkTitle: String { tr("onboarding.bar.walk.title") }
+        static var barWalkBody: String { tr("onboarding.bar.walk.body") }
+        static var barMinutesTitle: String { format("onboarding.bar.minutes.title", WalkRules.barMinutes) }
+        static var barMinutesBody: String { tr("onboarding.bar.minutes.body") }
+        static var barSightingTitle: String { tr("onboarding.bar.sighting.title") }
+        static var barSightingBody: String { tr("onboarding.bar.sighting.body") }
+        static var welcomeGrow: String { tr("onboarding.welcome.grow") }
+        /// "Welcome back" with the Plant's name and Growth Stage (`ONB-06`).
+        static func welcomeBackPlant(name: String?, look: PlantLook) -> String {
+            look.stage == nil
+                ? format("onboarding.welcomeBack.seed", Plant.name(name))
+                : format("onboarding.welcomeBack.plant", Plant.name(name), Plant.stage(look.stage))
+        }
+        static var welcomeBackNoPlant: String { tr("onboarding.welcomeBack.noPlant") }
+        static var nameTitle: String { tr("onboarding.name.title") }
+        static var nameBody: String { tr("onboarding.name.body") }
+        static var namePlaceholder: String { tr("onboarding.name.placeholder") }
+        static var nameFieldLabel: String { tr("onboarding.name.label") }
+        static func nameHint(_ isValid: Bool) -> String {
+            isValid ? format("onboarding.name.hint", PlantName.maxLength) : format("onboarding.name.hint.invalid", PlantName.maxLength)
+        }
+        static var reminderTitle: String { tr("onboarding.reminder.title") }
+        static var reminderBody: String { tr("onboarding.reminder.body") }
+        static var readyTitle: String { tr("onboarding.ready.title") }
+        static func readySeed(name: String?) -> String { format("onboarding.ready.seed", Plant.name(name)) }
+        static func readyBack(name: String?) -> String { format("onboarding.ready.back", Plant.name(name)) }
+        static var readyPermissionsTitle: String { tr("onboarding.ready.permissions.title") }
+        static var readyPermissionsBody: String { tr("onboarding.ready.permissions.body") }
+        static var readyRemindersOffTitle: String { tr("onboarding.ready.remindersOff.title") }
+        static var readyRemindersOffBody: String { tr("onboarding.ready.remindersOff.body") }
+        static var readyStart: String { tr("onboarding.ready.start") }
+        static var saveFailed: String { tr("onboarding.saveFailed") }
+        static var back: String { tr("onboarding.back") }
+    }
+
+    /// The daily reminder and the in-Walk nudge (sections 6.10, 7.12).
+    enum Reminder {
+        /// A date's reminder: playful, with the Plant's name and state, never shaming (`REM-04`, `VOICE-02`), and the
+        /// deadline when a missed date can still be covered (`REM-05`).
+        static func text(_ line: ReminderLine, plantName: String?, on date: LocalDate) -> (title: String, body: String) {
+            let name = Plant.name(plantName)
+            switch line {
+            case .seed(let variant):
+                let bodies = [
+                    format("reminder.seed.1", name), format("reminder.seed.2", name),
+                    format("reminder.seed.3", name), format("reminder.seed.4", name),
+                ]
+                return (tr("reminder.title"), bodies[variant % bodies.count])
+            case .growing(let variant):
+                let bodies = [
+                    format("reminder.growing.1", name), format("reminder.growing.2", name),
+                    format("reminder.growing.3", name), format("reminder.growing.4", name),
+                    format("reminder.growing.5", name), format("reminder.growing.6", name),
+                    format("reminder.growing.7", name), format("reminder.growing.8", name),
+                ]
+                return (tr("reminder.title"), bodies[variant % bodies.count])
+            case .wilting(let variant):
+                let bodies = [
+                    format("reminder.wilting.1", name), format("reminder.wilting.2", name),
+                    format("reminder.wilting.3", name), format("reminder.wilting.4", name),
+                ]
+                return (tr("reminder.title.wilting"), bodies[variant % bodies.count])
+            case .coverableMiss(let missed, let lastDate, let variant):
+                let missedDay = missed.representativeInstant().formatted(.dateTime.weekday(.wide))
+                let body = lastDate == date
+                    ? [format("reminder.miss.today.1", missedDay, name), format("reminder.miss.today.2", missedDay, name)][variant % 2]
+                    : [format("reminder.miss.date.1", missedDay, Journal.dateInYear(lastDate), name),
+                       format("reminder.miss.date.2", missedDay, Journal.dateInYear(lastDate), name)][variant % 2]
+                return (tr("reminder.title.miss"), body)
+            }
+        }
+
+        static var nudgeTitle: String { tr("reminder.nudge.title") }
+        static var nudgeBody: String { tr("reminder.nudge.body") }
     }
 
     enum Errors {

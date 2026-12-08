@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// The Walk in progress screen, functional version (`WALK-17`, section 7.4).
+/// The Walk in progress screen (`WALK-17`, section 7.4). An Honour Walk shows elapsed minutes against the same
+/// 10-minute bar instead of walking minutes, and is otherwise the same (`HON-08`).
 struct WalkView: View {
     let controller: WalkController
     let makeCamera: () -> SightingCamera
@@ -34,6 +35,7 @@ struct WalkView: View {
                     fraction: min(1, progress.walkingSeconds / WalkRules.barSeconds),
                     minutes: progress.walkingMinutes,
                     isComplete: controller.isBarMet,
+                    isHonourWalk: controller.isHonourWalk,
                     reduceMotion: reduceMotion
                 )
 
@@ -109,7 +111,7 @@ struct WalkView: View {
             Button(L10n.Walk.finishAnyway, role: .destructive) { finish() }
                 .accessibilityIdentifier("walk.confirm.finishAnyway")
         } message: { missing in
-            Text(L10n.Walk.confirmMessage(missing))
+            Text(L10n.Walk.confirmMessage(missing, honour: controller.isHonourWalk))
         }
     }
 
@@ -118,6 +120,7 @@ struct WalkView: View {
         case .counting: (L10n.Walk.statusCounting, "figure.walk", Theme.grass)
         case .notCounting: (L10n.Walk.statusPaused, "pause.circle", .secondary)
         case .unavailable: (L10n.Walk.statusUnavailable, "exclamationmark.triangle", .orange)
+        case .elapsedTime: (L10n.Walk.statusHonour, "hand.raised.fill", Theme.grass)
         }
         return Label {
             Text(text)
@@ -159,12 +162,13 @@ private struct CameraPresentation: Identifiable {
     let camera: SightingCamera
 }
 
-/// Walking minutes against the 10-minute bar.
+/// Walking minutes against the 10-minute bar, or an Honour Walk's elapsed minutes (`HON-08`).
 private struct ProgressRing: View {
     var size: CGFloat
     var fraction: Double
     var minutes: Int
     var isComplete: Bool
+    var isHonourWalk: Bool
     var reduceMotion: Bool
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -198,12 +202,12 @@ private struct ProgressRing: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(L10n.Walk.minutesAccessibility(minutes: minutes))
+        .accessibilityLabel(L10n.Walk.minutesAccessibility(minutes: minutes, honour: isHonourWalk))
         .accessibilityIdentifier("walk.ring")
     }
 
     private var caption: some View {
-        Text(L10n.Walk.minutesCaption())
+        Text(L10n.Walk.minutesCaption(honour: isHonourWalk))
             .font(.subheadline.weight(.medium))
             .foregroundStyle(.secondary)
             .multilineTextAlignment(.center)

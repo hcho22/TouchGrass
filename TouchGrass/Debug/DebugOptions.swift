@@ -41,8 +41,16 @@ struct DebugOptions {
     var seedJournal: Bool
     /// Fill an empty store with a history of dates ending yesterday, such as `w7 m1`. See `ProgressSeed`.
     var seedProgress: String?
-    /// Name the Plant, which onboarding does from M5.
+    /// The Plant's name for seeded data and `onboarded`.
     var plantName: String?
+    /// Finish onboarding without showing it: name the Plant (`plantName`, or Fern) and pick the default reminder time.
+    var onboarded: Bool
+    /// Turn the "I don't walk on foot" declaration on or off at launch.
+    var doesNotWalkOnFoot: Bool?
+    /// Use a stand-in for the system's notifications with this permission state (notDetermined, granted, denied).
+    var fakeNotifications: String?
+    /// What the stand-in's permission prompt answers (granted or denied).
+    var fakeNotificationsAnswer: String?
 
     static func current(_ defaults: UserDefaults = .standard) -> DebugOptions {
         #if targetEnvironment(simulator)
@@ -68,7 +76,11 @@ struct DebugOptions {
             clockStart: defaults.string(forKey: "TGClockStart").flatMap { try? Date($0, strategy: .iso8601) },
             seedJournal: defaults.bool(forKey: "TGSeedJournal"),
             seedProgress: defaults.string(forKey: "TGSeedProgress"),
-            plantName: defaults.string(forKey: "TGPlantName")
+            plantName: defaults.string(forKey: "TGPlantName"),
+            onboarded: defaults.bool(forKey: "TGOnboarded"),
+            doesNotWalkOnFoot: defaults.object(forKey: "TGDoesNotWalkOnFoot") as? Bool,
+            fakeNotifications: defaults.string(forKey: "TGFakeNotifications"),
+            fakeNotificationsAnswer: defaults.string(forKey: "TGFakeNotificationsAnswer")
         )
     }
 
@@ -78,6 +90,15 @@ struct DebugOptions {
         return FakePhotoLibrary(
             access: PhotoLibraryAccess(rawValue: fakePhotoLibrary) ?? .notDetermined,
             promptAnswer: fakePhotoLibraryAnswer.flatMap(PhotoLibraryAccess.init(rawValue:)) ?? .granted
+        )
+    }
+
+    /// The stand-in for the system's notifications these options ask for, if any.
+    func notifications() -> FakeNotifications? {
+        guard let fakeNotifications else { return nil }
+        return FakeNotifications(
+            access: NotificationAuthorization(rawValue: fakeNotifications) ?? .notDetermined,
+            promptAnswer: fakeNotificationsAnswer.flatMap(NotificationAuthorization.init(rawValue:)) ?? .granted
         )
     }
 

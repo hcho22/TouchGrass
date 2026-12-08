@@ -4,7 +4,7 @@ An iPhone app that gets people who sit all day to take one real Walk of at least
 The product is defined in [docs/prd/v1.md](docs/prd/v1.md), its language in [GLOSSARY.md](GLOSSARY.md), and its lasting decisions in [docs/adr](docs/adr).
 Every screen and on-screen feature has one name in [FEATURE_MAP.md](FEATURE_MAP.md).
 
-The app covers milestones M1 to M4 of the PRD:
+The app covers milestones M1 to M5 of the PRD:
 
 - **M1, "A real Walk on a real iPhone":** start a Walk, count walking minutes from the phone's motion records while it is locked, end itself after about 5 minutes without walking, take Sightings with the in-app camera, and finish with an outcome.
 - **M2, "Sync that survives a new phone":** every Walk, Sighting, and Lookalike syncs through the Walker's private iCloud, works offline, merges concurrent changes without asking, and comes back after a reinstall or on a new phone.
@@ -14,6 +14,8 @@ The app covers milestones M1 to M4 of the PRD:
 - **M4, "Streak, Streak Freezes, and the Plant":** the Streak and Longest Streak, Streak Freezes earned every 7 days of Streak and spent on a missed date or a date ahead, Growth and the Plant's Growth Stages with Wilting, the Plant on Home and its own Plant screen, progress on the finish screen, the frost mark on covered dates in the Journal, and the sync rules for Streak Freezes spent on two iPhones.
   All of it is replayed from Walk and Streak Freeze records, never stored, as [ADR 0006](docs/adr/0006-progress-is-replayed-from-records.md) records.
   The Plant's art is placeholder art in its final image slots until the final art arrives; [docs/plant-art.md](docs/plant-art.md) lists the slots and sizes.
+- **M5, "Onboarding, reminders, settings, and Honour Walks":** a first launch that explains the daily bar, restores from iCloud or names a new Plant, and picks a reminder time; one local reminder per date at that time, withheld on a Walked day, following the phone's clock across time zones, with rotating lines about the Plant and the deadline of a missed date, plus the in-Walk Sighting nudge; the complete Settings screen with permissions, the "I don't walk on foot" declaration, renaming the Plant, and Delete all data from the phone and iCloud; and Honour Walks that count elapsed time and carry their mark in the Journal.
+  How Delete all data reaches iCloud is recorded in [ADR 0007](docs/adr/0007-delete-all-data-deletes-record-by-record.md).
 
 ## Requirements
 
@@ -36,7 +38,9 @@ The scheme runs two test bundles:
   For M2 it adds the data model and its migration from the M1 store, and sync with two or three simulated devices on a fake iCloud: offline changes, conflicting Lookalike edits, deletions racing edits, two Plants, unavailable iCloud, switching iCloud accounts, and restore after a reinstall.
   For M3 it adds the Walked-day engine (midnight, time-zone changes, dates jumped over or shown twice, Walks in progress at midnight), Favourite Sightings with their default and fallback, the calendar's months, deleting Sightings, and saving to a stand-in Photos library.
   For M4 it adds the Streak, Streak Freeze, and Growth engines against every rule of sections 6.5 to 6.7 (deadlines, two missed dates in a row, advance spends taken back or returned, Growth loss on a break, Wilting, time zones), the Plant's looks and image slots, and Streak Freezes spent on two simulated iPhones offline.
+  For M5 it adds the reminder plan (one per date, Walked days, midnight, daylight saving, time-zone changes, every line family and its rotation), scheduling against a stand-in for the system's notifications, the in-Walk nudge, Honour Walk eligibility and lifecycle checked against the Walked-day and Progress engines, onboarding and restore, settings syncing between two simulated iPhones and staying with their iCloud account, and Delete all data on the phone, in iCloud, offline, and across an account switch.
 - `TouchGrassUITests`: end-to-end flows in the simulator: Walks (completed, ended itself, no Sighting, Finish confirmation, motion and camera permissions, survival across termination), the Journal grid and Lookalike editing, restore after a reinstall, the iCloud status and one-time notice, for M3 the Journal calendar and day view, picking a Favourite Sighting, Save to Photos and auto-save with Photos access granted or denied, the Lookalike on the post-capture card, and a Walk across midnight; and for M4 earning a Streak Freeze at a 7-day Streak, a bonus Walk, a missed date's Wilting and banner, spending a Streak Freeze after confirming, the frost mark, Growth going back after a break, and covering a date ahead and taking it back.
+  For M5 they add onboarding (naming, the reminder time, notifications allowed or denied), Settings in order with renaming and the reminder switch, Delete all data against a fake iCloud followed by a reinstall, and Honour Walks with their Journal mark.
   `PlantTourUITests` screenshots Home and the Plant screen at every Growth Stage and while Wilting; it runs only with `TEST_RUNNER_TG_PLANT_TOUR=1`.
 
 `scripts/check-guardrails.sh path/to/TouchGrass.app` checks any build, including Release, for location, Health, Watch, background modes, entitlements beyond CloudKit, and anything linked from outside the OS (`PLAT-03`, `PLAT-04`, `PLAT-05`, `BATT-01`, `DATA-01`).
@@ -69,7 +73,7 @@ Nothing about your team or container is committed: both live in the ignored `Sig
 
 Debug builds add tools that Release builds compile out entirely:
 
-- **Field log:** the clipboard button on Home lists every Walk with walking time to the second, battery readings, the motion authorization state, and an export of the Walk's motion records in the engine's fixture format.
+- **Field log:** the clipboard button on Home lists the scheduled reminders, every Walk with walking time to the second, battery readings, the motion authorization state, and an export of the Walk's motion records in the engine's fixture format.
   The field protocols in [docs/field](docs/field) use it.
 - **Launch arguments** for the simulator and UI tests, which have no motion coprocessor and no camera:
   - `-TGMotionScript w360,s60,w360` replaces Core Motion with a scripted source anchored to the Walk's start (`w` walking, `r` running, `s` stationary, `a` automotive, `c` cycling, `u` unknown, each followed by seconds; stationary after the script ends).
@@ -85,15 +89,20 @@ Debug builds add tools that Release builds compile out entirely:
     Set the `TZ` environment variable, such as `TZ=Europe/London`, to choose the time zone.
   - `-TGSeedProgress "w7 m1"` fills an empty store with a history of dates ending yesterday, oldest first: `w` a Walked day, `u` only an Unfinished Walk, `m` no Walk, `f` a date covered by a Streak Freeze, each followed by a count of dates.
     For example `w6` is one Walk short of a Streak Freeze, `w7 m1` shows a Wilting Plant and the Streak Freeze banner, and `w400` an ancient tree.
-    `-TGPlantName Fern` names the Plant, which onboarding does from M5.
+    `-TGPlantName Fern` names the Plant.
+  - `-TGOnboarded YES` finishes onboarding without showing it: it names the Plant (`-TGPlantName`, or Fern) and picks the 8:00 reminder.
+  - `-TGFakeNotifications notDetermined|granted|denied` replaces the system's notifications with an in-memory stand-in in that permission state, and `-TGFakeNotificationsAnswer granted|denied` sets what its prompt answers; the Field log lists what it has scheduled.
+  - `-TGDoesNotWalkOnFoot YES|NO` turns the "I don't walk on foot" declaration on or off at launch.
+  - `-TGMotionAuthorization unavailable` makes the iPhone one that cannot record motion, which starts Honour Walks.
   - `-TGSeedJournal YES` fills an empty Journal with a few weeks of Walks and Sightings: Walked days with and without Lookalikes, a date with only an Unfinished Walk, a Walked day whose Sightings were deleted, a picked Favourite Sighting, and a Walk across midnight.
 
 ## Layout
 
-- `TouchGrass/Domain`: pure rules: the walking-minute engine, outcomes, local dates, the Walked-day engine, Favourite Sightings, the Journal by date, the Progress engine (Streak, Streak Freezes, Growth, and Wilting), Growth Stages, and the Plant's looks.
+- `TouchGrass/Domain`: pure rules: the walking-minute engine, Honour Walks and what Start does, the reminder plan, Plant names, outcomes, local dates, the Walked-day engine, Favourite Sightings, the Journal by date, the Progress engine (Streak, Streak Freezes, Growth, and Wilting), Growth Stages, and the Plant's looks.
 - `TouchGrass/Storage`: the versioned SwiftData store (with its migration from M1's version) and Sighting photo files.
 - `TouchGrass/Sync`: the sync coordinator, merge rules, record mapping, and the `CKSyncEngine` transport behind the `CloudTransport` protocol.
 - `TouchGrass/Motion`, `TouchGrass/Camera`, `TouchGrass/Photos`: Core Motion, AVFoundation, and add-only Photos behind small protocols.
-- `TouchGrass/Walk`: `WalkController`, the Walk lifecycle.
+- `TouchGrass/Walk`: `WalkController`, the Walk lifecycle, including Honour Walks and the in-Walk nudge.
+- `TouchGrass/Notifications`: local notifications behind a protocol, and the scheduler that keeps the daily reminders in step.
 - `TouchGrass/UI`: SwiftUI screens; all copy comes from `TouchGrass/Resources/Localizable.xcstrings` through `L10n` (`VOICE-04`).
 - `TouchGrass/Debug`: debug-only tools, including the fake iCloud.

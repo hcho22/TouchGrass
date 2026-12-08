@@ -169,14 +169,24 @@ extension WalkStore {
         for record in records {
             if try apply(record, photos: photos) { requeued.append(record.id) }
         }
-        try keepFirstPlant()
         try commit()
         return requeued
+    }
+
+    /// Keeps only the Plant created first, once a fetch has brought everything it had (`SYNC-05`).
+    ///
+    /// It waits for the end of the fetch because records arrive in batches: a batch can bring a new Plant before a later
+    /// one brings the deletion of an older one, such as after the Walker deleted all data and named a new Plant
+    /// (`SET-05`), and the older one must not win in between.
+    func settlePlants() throws {
+        try keepFirstPlant()
+        try commit()
     }
 
     /// Applies records deleted in iCloud: a deletion wins over any local edit (`SYNC-03`, `SIGHT-12`).
     func applyDeletions(_ ids: [CloudRecordID], photos: SightingPhotoStore) throws {
         for id in ids {
+            if isNewCopy(of: id) { continue }
             switch id.type {
             case .walk:
                 if let walk = try walk(id: id.id), !walk.isInProgress { context.delete(walk) }
@@ -201,6 +211,19 @@ extension WalkStore {
         try commit()
     }
 
+    /// Whether the local record under `id` is a new one made after this device saw the server's copy deleted, which a
+    /// fetched deletion of that older copy must not remove.
+    ///
+    /// Only records whose identifier every device derives the same way (the preferences and each date's Favourite
+    /// Sighting pick) can be made again under an identifier iCloud has seen deleted, as when the Walker onboards again
+    /// after deleting all data (`SET-05`). Such a record is waiting to be sent and carries no server version, since the
+    /// deletion's confirmation forgot it. Any other record keeps the rule that a deletion wins (`SYNC-03`).
+    private func isNewCopy(of id: CloudRecordID) -> Bool {
+        guard id.type == .preferences || id.type == .favouriteSighting,
+              let state = recordState(id), state.needsSave, !state.needsDelete, state.systemFields == nil else { return false }
+        return (try? hasLocalRecord(id)) == true
+    }
+
     private func removePhoto(of sighting: Sighting, photos: SightingPhotoStore) {
         if !sighting.photoFileName.isEmpty { try? photos.delete(fileName: sighting.photoFileName) }
         sighting.photoFileName = ""
@@ -213,6 +236,8 @@ extension WalkStore {
         // A local deletion that has not reached the server yet wins over the fetched record (`SYNC-03`).
         if state.needsDelete { return false }
         if id.type == .sightingPhoto, recordState(CloudRecordID(.sighting, id.id))?.needsDelete == true { return false }
+        // Whether this device's copy came from iCloud, rather than being made here and never sent.
+        let knewServerCopy = state.systemFields != nil
         state.systemFields = record.systemFields
 
         let fields = record.fields
@@ -286,6 +311,24 @@ extension WalkStore {
                 insert(created)
                 return created
             }()
+            // iCloud's copy is only ever replaced by a later one when the Walker deleted all data and onboarded again
+            // (`SET-05`): merges only ever move its creation time earlier. A device that missed the deletion takes the
+            // new copy as it is, so nothing from before, such as the old onboarding date, comes back.
+            if knewServerCopy, createdAt.timeIntervalSince(preferences.createdAt) > MergeRules.timePrecision {
+                preferences.createdAt = createdAt
+                preferences.reminderMinutes = fields[CloudField.reminderMinutes]?.int
+                preferences.reminderMinutesEditedAt = fields[CloudField.reminderMinutesEditedAt]?.date
+                preferences.reminderEnabled = fields[CloudField.reminderEnabled]?.bool
+                preferences.reminderEnabledEditedAt = fields[CloudField.reminderEnabledEditedAt]?.date
+                preferences.doesNotWalkOnFoot = fields[CloudField.doesNotWalkOnFoot]?.bool ?? false
+                preferences.doesNotWalkOnFootEditedAt = fields[CloudField.doesNotWalkOnFootEditedAt]?.date
+                preferences.onboardingDate = fields[CloudField.onboardingDate]?.string
+                if state.needsSave {
+                    state.needsSave = false
+                    noteOutboxRemoval(.save(id))
+                }
+                return false
+            }
             var localWon = false
             func merge<V: Equatable>(_ value: ReferenceWritableKeyPath<Preferences, V>, _ editedAt: ReferenceWritableKeyPath<Preferences, Date?>, _ incoming: MergeRules.Stamped<V>) {
                 let local = MergeRules.Stamped(value: preferences[keyPath: value], editedAt: preferences[keyPath: editedAt])
@@ -376,9 +419,13 @@ extension WalkStore {
     }
 
     /// Clears the tombstones of deletions iCloud confirmed.
+    ///
+    /// A record that exists here again by then, such as the preferences or the Plant made by onboarding after the Walker
+    /// deleted all data (`SET-05`), goes up again: its tombstone kept it back until the old copy was gone.
     func didDelete(_ ids: [CloudRecordID]) throws {
         for id in ids where recordState(id)?.needsDelete == true {
             forgetRecordState(id)
+            if try hasLocalRecord(id) { markForSave(id) }
         }
         try commit()
     }

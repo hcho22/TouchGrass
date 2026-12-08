@@ -2,20 +2,41 @@
 
 Touch Grass, a habit app for iPhone (iOS only, portrait).
 
-## First launch iCloud check
-Where: full screen shown instead of Home on the very first launch on a phone, only while the phone holds no Touch Grass data.
-What: looks for the Walker's existing data in iCloud for up to 10 seconds before anything is created, then opens Home, or Welcome back when data was found.
-Code: TouchGrass/UI/FirstLaunchView.swift
+## Onboarding
+Where: full screen shown instead of Home on the very first launch on a phone, and again after Delete all data.
+What: explains the daily bar, looks for the Walker's data in iCloud, names the Plant, picks the reminder time, and opens Home with the Plant as a seed.
+Also called: first launch, setup.
+Code: TouchGrass/UI/OnboardingView.swift
+
+### Welcome to Touch Grass
+Where: first screen: the seed in a pale green circle, the title, a grey card listing "One Walk", "At least 10 minutes of walking", and "At least one Sighting" each beside a green symbol, a line that the Plant grows, and a full-width green Continue button pinned to the bottom.
+What: explains the daily bar; the iCloud check runs behind it, and Continue moves on.
+Also called: welcome screen, daily bar.
 
 ### Looking for your Walks in iCloud
-Where: centre of the screen, a green spinner above the title and "Hang tight, this takes a few seconds at most."
-What: shows while the check runs; it has no buttons and moves on by itself.
+Where: centre of the screen, a green spinner above the title and "Hang tight, this takes a few seconds at most."; shown only when Continue is tapped before the iCloud check has answered.
+What: waits up to 10 seconds for the check, then moves on by itself.
 Also called: restore check, first launch spinner.
 
 ### Welcome back!
-Where: replaces the spinner when existing data was found: a green heart with a down arrow in a pale circle, the title, a line saying photos keep arriving, two tiles "Walks" and "Sightings", and a full-width green "Let's go" button pinned to the bottom.
-What: tells the Walker their Journal is coming back from iCloud; the tile counts grow while the restore carries on, and Let's go opens Home.
+Where: replaces Name your Plant when existing data was found: the Plant in a pale green circle, the title, a bold line with the Plant's name and Growth Stage, a line saying photos keep arriving, two tiles "Walks" and "Sightings", and a full-width green Continue button.
+What: tells the Walker their Plant and Journal are coming back from iCloud; the tile counts grow while the restore carries on, and Continue goes to the reminder step (or Name your Plant when no Plant came back).
 Also called: restore screen, welcome back screen.
+
+### Name your Plant
+Where: a back chevron in the top-left corner, the seed in a pale green circle, the title, a grey rounded name field holding an editable suggested name, a hint under it, and Continue pinned to the bottom.
+What: names the Plant, 1 to 24 characters; Continue stays greyed out until the name is valid.
+Also called: naming step, Plant name field.
+
+### When should we nudge you?
+Where: a back chevron in the top-left corner, a bell in a pale green circle, the title, a line about the reminder, an hour-and-minute wheel preset to 8:00, and Continue pinned to the bottom.
+What: picks the daily reminder time; Continue asks iOS for notification permission, and either answer moves on.
+Also called: reminder step, reminder time picker.
+
+### You're all set
+Where: last screen: the Plant in a pale green circle, the title, a bold line about the Plant, a grey card saying motion and camera come on the first Walk (and, when notifications were not allowed, that reminders are off for now), and a full-width green "Let's go" button.
+What: Let's go saves the Plant, the reminder time, and the onboarding date, and opens Home.
+Also called: ready screen.
 
 ## Home
 Where: the screen the app opens to whenever no Walk is on screen.
@@ -65,7 +86,7 @@ Code: TouchGrass/UI/HomeView.swift (TodayStatusCard)
 
 ### Start a Walk
 Where: full-width green capsule button pinned to the bottom, shown when no Walk is in progress.
-What: starts a Walk, first showing a motion permission explanation when one is needed.
+What: starts a Walk, first showing a motion permission explanation when one is needed; it starts an Honour Walk at once while "I don't walk on foot" is on or the iPhone cannot record motion.
 Also called: Start button.
 Code: TouchGrass/UI/HomeView.swift
 
@@ -109,14 +130,9 @@ What: Continue shows the iOS Motion & Fitness prompt; Not now returns to Home.
 Also called: motion explanation, motion pre-prompt.
 
 ### Motion access is off
-Where: sheet shown on Start when motion access was denied or is restricted, with Open Settings and Close buttons.
-What: explains how to turn motion access back on; no Walk starts.
+Where: sheet shown on Start when motion access was denied or is restricted (including Fitness Tracking turned off), with Open Settings and Close buttons.
+What: explains how to turn motion access back on; no Walk and no Honour Walk starts.
 Also called: motion denied, motion restricted.
-
-### This iPhone can't count walking
-Where: sheet shown on Start when the device provides no motion data, with a Close button.
-What: explains that a Walk can't start on this iPhone yet.
-Also called: motion unavailable.
 
 ## Plant screen
 Where: pushed from the Plant on Home, with a back button in the top-left corner and the title "Plant" centred at the top.
@@ -154,7 +170,7 @@ What: says the Streak Freeze comes back (or is not kept when 2 are held) and the
 
 ## Walk in progress
 Where: slides up over Home after starting a Walk, or after tapping Back to your Walk.
-What: watch walking minutes count toward the 10-minute bar, take Sightings, and finish the Walk.
+What: watch walking minutes count toward the 10-minute bar, take Sightings, and finish the Walk; an Honour Walk counts elapsed minutes instead.
 Also called: Walk screen.
 Code: TouchGrass/UI/WalkView.swift
 
@@ -164,13 +180,13 @@ What: hides the Walk screen and returns to Home while the Walk keeps going.
 Also called: minimize button.
 
 ### Progress ring
-Where: upper middle, a large ring with the walking minutes in the centre and "of 10 walking minutes" under the number.
-What: fills as walking minutes count toward the 10-minute bar.
+Where: upper middle, a large ring with the walking minutes in the centre and "of 10 walking minutes" under the number ("of 10 minutes" on an Honour Walk).
+What: fills as walking minutes, or an Honour Walk's elapsed minutes, count toward the 10-minute bar.
 Also called: ring, timer, minutes counter.
 
 ### Walking status line
 Where: below the progress ring, an icon and one line of text.
-What: says whether minutes are counting ("Walking - minutes are counting"), paused ("Stopped - minutes count again when you walk"), or on hold because motion can't be read.
+What: says whether minutes are counting ("Walking - minutes are counting"), paused ("Stopped - minutes count again when you walk"), or on hold because motion can't be read; on an Honour Walk it reads "Honour Walk: minutes are counting" beside a raised hand.
 Also called: status, counting indicator.
 
 ### Sighting count
@@ -243,7 +259,7 @@ Code: TouchGrass/UI/FinishView.swift
 
 ### Outcome heading
 Where: upper part of the screen, a large icon in a circle above the title and a short message; for a Completed Walk that made its date a Walked day, the Plant grows into view in place of the icon.
-What: "Completed Walk!" with the Plant or, for a bonus Walk on a date that was already a Walked day, a seal icon and a line saying it is a bonus for the Journal; or "Unfinished Walk" with a walking figure (short of 10 walking minutes) or a camera icon (no Sighting); adds a line when the Walk ended itself after a long stop, and, for a Walk short of walking minutes that has Sightings, notes they are kept in the Journal.
+What: "Completed Walk!" with the Plant or, for a bonus Walk on a date that was already a Walked day, a seal icon and a line saying it is a bonus for the Journal; or "Unfinished Walk" with a walking figure (short of 10 walking minutes) or a camera icon (no Sighting); adds a line when the Walk ended itself after a long stop, or when an Honour Walk ended itself 2 hours after it started, and, for a Walk short of walking minutes that has Sightings, notes they are kept in the Journal.
 Also called: Completed Walk screen, Unfinished Walk screen, auto-ended message, bonus Walk.
 
 ### Progress moments
@@ -252,7 +268,7 @@ What: says when the Plant reached a new Growth Stage, and when a Streak Freeze w
 Also called: celebration, new stage line, Streak Freeze earned.
 
 ### Walk stat tiles
-Where: two tiles side by side below the outcome heading, "Walking minutes" and "Sightings", with "Growth" (+1) and "Streak" under them for a Completed Walk that made its date a Walked day.
+Where: two tiles side by side below the outcome heading, "Walking minutes" ("Minutes" for an Honour Walk) and "Sightings", with "Growth" (+1) and "Streak" under them for a Completed Walk that made its date a Walked day.
 What: show the Walk's walking minutes and Sighting count, and the Growth and new Streak its Walked day brought.
 Also called: stats.
 
@@ -283,7 +299,7 @@ Also called: month switcher, calendar arrows.
 
 ### Month grid
 Where: below the month header, weekday initials over the month's dates in rounded square cells, seven to a week.
-What: a Walked day shows its Favourite Sighting as a darkened photo behind a white date number, or a pale green cell with a small leaf when its Sightings were all deleted; a date with only Unfinished Walks has a small grey dot under its number; today has a pale green cell and a green number; later dates are faded and not tappable; a date a Streak Freeze covers, including one ahead, has the frost mark, a pale blue cell with a small snowflake in its top-right corner; the selected date has a dark outline. Tapping a date selects it, and opens its day view when it has Sightings.
+What: a Walked day shows its Favourite Sighting as a darkened photo behind a white date number, or a pale green cell with a small leaf when its Sightings were all deleted; a date with only Unfinished Walks has a small grey dot under its number; today has a pale green cell and a green number; later dates are faded and not tappable; a date a Streak Freeze covers, including one ahead, has the frost mark, a pale blue cell with a small snowflake in its top-right corner; a date with an Honour Walk has the Honour mark, a small grey raised hand in a white circle in its top-left corner; the selected date has a dark outline. Tapping a date selects it, and opens its day view when it has Sightings.
 Also called: date cells, calendar cells, day cells.
 
 ### Selected-date panel
@@ -317,7 +333,7 @@ Where: top of the screen, the date in full above a "Walked day" seal or a "Not a
 What: says whether the date is a Walked day.
 
 ### Walk sections
-Where: one per Walk with Sightings, headed "Walk at <time>" above its outcome badge ("Completed Walk", "Unfinished Walk", or "Walk in progress") and its walking minutes, with its Sightings below in two columns (one at the largest text sizes).
+Where: one per Walk with Sightings, headed "Walk at <time>" above its outcome badge ("Completed Walk", "Unfinished Walk", or "Walk in progress"), an "Honour Walk" badge for an Honour Walk, and its walking minutes (minutes for an Honour Walk), with its Sightings below in two columns (one at the largest text sizes).
 What: tapping a Sighting's photo opens its detail screen; the Favourite Sighting has a "Favourite" badge on its photo.
 Also called: Walk groups.
 
@@ -378,18 +394,77 @@ Also called: Photos denied.
 
 ## Settings
 Where: pushed from the Settings button on Home, or from See why on the iCloud sync is off notice, with a back button in the top-left corner and the title "Settings" centred at the top.
-What: auto-save Sightings to Photos and the iCloud sync status; the rest of Settings arrives in a later milestone.
+What: the daily reminder, the Plant's name, auto-save to Photos, "I don't walk on foot", permissions, iCloud sync, privacy and about, and Delete all data, in that order.
 Code: TouchGrass/UI/SettingsView.swift
 
+### Remind me to walk
+Where: first row, under the "Daily reminder" header, a switch beside its title and a line, with a "Time" row and a compact time button under it while it is on; when notifications are not allowed, the switch is off, an Open Settings row follows, and the footer says why.
+What: turns the daily reminder on or off and changes its time; turning it on asks iOS for notification permission the first time, or explains how to allow it when it is off.
+Also called: reminder switch, reminder time.
+
+### Notifications are off
+Where: sheet over Settings after turning the reminder on while notifications are not allowed, with Open Settings and Close buttons.
+What: explains how to allow notifications for Touch Grass.
+
+### Name
+Where: the row under the "Plant" header, "Name" with the Plant's name and a chevron.
+What: opens Rename your Plant.
+Also called: Plant name, rename.
+
+### Rename your Plant
+Where: pushed from Name, a grey rounded name field with a hint under it and Save in the top-right corner.
+What: renames the Plant, 1 to 24 characters; Save stays greyed out until the name is valid and different, and the new name reaches the Walker's other iPhones.
+Code: TouchGrass/UI/SettingsView.swift (RenamePlantView)
+
 ### Auto-save Sightings to Photos
-Where: first row, under the "Sightings" header, a switch beside its title and a line about adding each new Sighting, with a footer saying only this iPhone's new Sightings are saved; at the largest text sizes the switch sits under the text.
+Where: the row under the "Sightings" header, a switch beside its title and a line about adding each new Sighting, with a footer saying only this iPhone's new Sightings are saved; at the largest text sizes the switch sits under the text.
 What: while on, every Sighting taken on this iPhone is also added to the Photos library right after capture; it is off by default and set per iPhone, and turning it on explains and asks for Photos access first, staying off if access is denied.
 Also called: auto-save, auto-save switch.
+
+### I don't walk on foot
+Where: the row under the "Walking" header, a switch, with a footer explaining it is for Walkers who get around without walking.
+What: while on, every new Walk is an Honour Walk that counts 10 minutes of elapsed time instead of walking motion; it is off by default, applies from the next Walk, and reaches the Walker's other iPhones.
+Also called: declaration, wheelchair setting, Honour Walk switch.
+
+### Permissions
+Where: four rows under the "Permissions" header, Motion & Fitness, Camera, Notifications, and Adding to Photos, each with a symbol, its status ("Allowed" with a green check, when it will be asked, or "Off: turn it on in Settings"), and an Open Settings button when it is off.
+What: shows whether each permission is granted and links to Touch Grass's page in the Settings app for any that is off.
+Also called: permission status.
 
 ### iCloud sync status
 Where: the row under the "iCloud sync" header, an icon beside a bold title and an explanation, with a footer saying the data is in the Walker's private iCloud; at the largest text sizes the icon sits above the text.
 What: says whether data is synced ("Synced with iCloud" with the last sync time), syncing, waiting for a connection, or not syncing and why: signed out or turned off for Touch Grass, restricted, needing attention, storage full, or not set up in this build.
 Also called: sync status, iCloud row.
+
+### Privacy and about
+Where: under the "Privacy and about" header, a paragraph about where the data lives and what Touch Grass never does, and a Version row.
+What: says the data stays on the iPhone and in the Walker's own iCloud, and shows the app version.
+Also called: privacy statement, version.
+
+### Delete all data
+Where: last row, a red trash icon and red title, with a footer saying what it removes.
+What: opens Delete everything?.
+
+### Delete everything?
+Where: sheet over Settings: a red trash icon in a pale red circle, the title, a line saying what goes and from where, "Type "<Plant name>" to confirm" above a grey rounded field, a full-width red "Delete everything" button, and Cancel.
+What: Delete everything stays greyed out until the Plant's name is typed exactly, capital letters included, then removes every Walk, Sighting, Streak Freeze, the Plant, and the settings from this iPhone and the Walker's iCloud and returns to Onboarding.
+Also called: delete all confirmation, erase.
+Code: TouchGrass/UI/SettingsView.swift (DeleteAllDataView)
+
+## Notifications
+Where: iOS notifications from Touch Grass, on the Lock Screen, as banners, and in Notification Centre.
+What: the daily reminder and the in-Walk nudge; Touch Grass sends nothing else.
+Code: TouchGrass/Notifications/ReminderScheduler.swift
+
+### Daily reminder
+Where: arrives once a day at the picked time, titled "Time to touch grass" (or a Wilting or Streak Freeze title), with a playful line using the Plant's name; never on a date that is already a Walked day.
+What: tapping it opens Home with Start a Walk ready; when a missed date can still be covered, the line names it and the deadline.
+Also called: reminder, nudge.
+
+### No Sighting yet
+Where: arrives 11 minutes into a Walk that has no Sighting yet; never once a Sighting is taken or the Walk ends.
+What: reminds the Walker to take a Sighting; tapping it opens the Walk in progress screen.
+Also called: in-Walk nudge, Sighting nudge.
 
 ## Field log
 Where: sheet opened from the Field log button on Home; debug builds only.
@@ -406,8 +481,13 @@ Where: second section of the list.
 What: shows the sync transport, the iCloud container, the iCloud account status, the sync status, how many changes wait to send, the last sync time, and the Sightings on this iPhone, with a Sync now button that fetches and sends right away.
 Also called: sync diagnostics.
 
+### Reminders (M5 field protocol)
+Where: third section of the list.
+What: shows notification permission, the "I don't walk on foot" setting, and every scheduled reminder and nudge with its date, time, and text.
+Also called: scheduled reminders.
+
 ### Walks, newest first
-Where: third section of the list, one row per Walk.
+Where: fourth section of the list, one row per Walk.
 What: shows each Walk's start time, outcome, walking time, and Sightings, with an Export motion records button that shares them as JSON.
 Also called: walk list, export.
 

@@ -12,6 +12,8 @@ nonisolated enum WalkEndReason: String, Codable, Sendable {
     case finished
     /// The Walk ended itself after about 5 minutes without walking motion (`WALK-06`).
     case noWalkingMotion
+    /// An Honour Walk ended itself 2 hours after it started (`HON-04`, `OQ-07`).
+    case timeLimit
 }
 
 /// A Walk's progress towards the day's bar, as the Walk screen and the Finish confirmation see it.

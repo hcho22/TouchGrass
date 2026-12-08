@@ -32,4 +32,10 @@ struct StreakFreezeNotices {
         dismissed.append(spendID.uuidString)
         defaults.set(dismissed, forKey: Self.dismissedKey)
     }
+
+    /// Forgets what this iPhone has shown, after the Walker deleted all data (`SET-05`).
+    func forgetAll() {
+        defaults.removeObject(forKey: Self.shownKey)
+        defaults.removeObject(forKey: Self.dismissedKey)
+    }
 }

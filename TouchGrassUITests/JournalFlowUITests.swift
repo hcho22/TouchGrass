@@ -16,7 +16,7 @@ final class JournalFlowUITests: XCTestCase {
 
     private func launch(seed: Bool = true, photos: String = "notDetermined", photosAnswer: String = "granted", extra: [String] = []) {
         app.launchArguments = [
-            "-TGMotionScript", "w100000", "-TGTimeScale", "60", "-TGSimulatedCamera", "YES", "-TGResetState", "YES",
+            "-TGOnboarded", "YES", "-TGMotionScript", "w100000", "-TGTimeScale", "60", "-TGSimulatedCamera", "YES", "-TGResetState", "YES",
             "-TGFakePhotoLibrary", photos, "-TGFakePhotoLibraryAnswer", photosAnswer,
         ] + (seed ? ["-TGSeedJournal", "YES"] : []) + extra + Self.appearanceArguments
         app.launch()

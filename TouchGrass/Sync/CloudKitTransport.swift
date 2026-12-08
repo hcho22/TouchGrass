@@ -167,8 +167,11 @@ final class CloudKitTransport: CloudTransport {
         case .sentRecordZoneChanges(let sent):
             handleSent(sent)
 
+        case .didFetchChanges:
+            delegate?.cloudTransportDidFinishFetching()
+
         case .sentDatabaseChanges, .willFetchChanges, .willFetchRecordZoneChanges, .didFetchRecordZoneChanges,
-             .didFetchChanges, .willSendChanges, .didSendChanges:
+             .willSendChanges, .didSendChanges:
             break
 
         @unknown default:

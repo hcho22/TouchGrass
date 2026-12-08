@@ -1,7 +1,7 @@
 import Foundation
 
 /// What iOS reports about the app's access to motion data.
-enum MotionAuthorization: String, Equatable, Sendable {
+nonisolated enum MotionAuthorization: String, Equatable, Sendable {
     case notDetermined
     case authorized
     case denied

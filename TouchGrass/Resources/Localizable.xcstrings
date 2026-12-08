@@ -229,6 +229,18 @@
         }
       }
     },
+    "common.cancel" : {
+      "comment" : "Cancel button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
     "common.close" : {
       "comment" : "Button that closes a screen.",
       "extractionState" : "manual",
@@ -273,6 +285,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Settings"
+          }
+        }
+      }
+    },
+    "delete.body" : {
+      "comment" : "Body of the delete all data confirmation (SET-05, VOICE-03).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This removes every Walk, Sighting, Streak Freeze, your Plant, and your settings from this iPhone and from your iCloud, so your other iPhones lose them too. Copies you saved to Photos stay there. It can't be undone."
+          }
+        }
+      }
+    },
+    "delete.confirm" : {
+      "comment" : "Button that deletes all data once the Plant's name is typed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete everything"
+          }
+        }
+      }
+    },
+    "delete.failed" : {
+      "comment" : "Shown if deleting all data failed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something went wrong and nothing was deleted. Try again in a moment."
+          }
+        }
+      }
+    },
+    "delete.prompt" : {
+      "comment" : "Asks the Walker to type the Plant's name (%@) to confirm (SET-05, OQ-28).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type “%@” to confirm"
+          }
+        }
+      }
+    },
+    "delete.title" : {
+      "comment" : "Title of the delete all data confirmation (SET-05).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete everything?"
           }
         }
       }
@@ -417,6 +489,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Back to Home"
+          }
+        }
+      }
+    },
+    "finish.honour.short.body" : {
+      "comment" : "Finish screen of an Honour Walk that ended short of 10 minutes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You got %1$lld of %2$lld minutes in. Try again whenever you're ready. Your grass isn't going anywhere."
+          }
+        }
+      }
+    },
+    "finish.honour.timeLimit" : {
+      "comment" : "An Honour Walk ended itself at %1$@, %2$lld hours after it started (HON-04, OQ-07).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Walk ended itself at %1$@, %2$lld hours after it started."
           }
         }
       }
@@ -597,6 +693,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Growth"
+          }
+        }
+      }
+    },
+    "finish.stat.honourMinutes" : {
+      "comment" : "Finish screen tile for an Honour Walk's elapsed minutes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutes"
           }
         }
       }
@@ -1501,6 +1609,30 @@
         }
       }
     },
+    "journal.walk.honourMinutes" : {
+      "comment" : "Day view: an Honour Walk's elapsed minutes (HON-03).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minutes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "journal.walk.minutes" : {
       "comment" : "Day view line with a Walk's walking minutes (JRNL-03).",
       "extractionState" : "manual",
@@ -1621,26 +1753,458 @@
         }
       }
     },
-    "motion.unavailable.body" : {
-      "comment" : "Body of the screen shown when the hardware cannot record motion (M1; Honour Walks arrive in M5).",
+    "onboarding.back" : {
+      "comment" : "VoiceOver label of the onboarding back button.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touch Grass counts walking minutes from motion data, and this iPhone doesn't provide it, so a Walk can't start here yet."
+            "value" : "Back"
           }
         }
       }
     },
-    "motion.unavailable.title" : {
-      "comment" : "Title of the screen shown when the hardware cannot record motion.",
+    "onboarding.bar.minutes.body" : {
+      "comment" : "Daily bar, second condition detail (WALK-05).",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This iPhone can't count walking"
+            "value" : "Short stops for crossings and photos are fine."
+          }
+        }
+      }
+    },
+    "onboarding.bar.minutes.title" : {
+      "comment" : "Daily bar, second condition; %lld is 10 (WALK-18).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At least %lld minutes of walking"
+          }
+        }
+      }
+    },
+    "onboarding.bar.sighting.body" : {
+      "comment" : "Daily bar, third condition detail: a Sighting is a photo taken in the app during the Walk.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A photo of something you spot along the way, taken in the app."
+          }
+        }
+      }
+    },
+    "onboarding.bar.sighting.title" : {
+      "comment" : "Daily bar, third condition.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At least one Sighting"
+          }
+        }
+      }
+    },
+    "onboarding.bar.walk.body" : {
+      "comment" : "Daily bar, first condition detail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start it in the app, whenever suits you."
+          }
+        }
+      }
+    },
+    "onboarding.bar.walk.title" : {
+      "comment" : "Daily bar, first condition (ONB-01).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One Walk"
+          }
+        }
+      }
+    },
+    "onboarding.name.body" : {
+      "comment" : "Body of the Plant naming step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It starts as a seed and grows every day you walk. You can rename it in Settings any time."
+          }
+        }
+      }
+    },
+    "onboarding.name.hint" : {
+      "comment" : "Hint under a valid Plant name; %lld is 24 (PLANT-01).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to %lld characters."
+          }
+        }
+      }
+    },
+    "onboarding.name.hint.invalid" : {
+      "comment" : "Hint under an empty Plant name; %lld is 24 (PLANT-01).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Plant needs a name of 1 to %lld characters."
+          }
+        }
+      }
+    },
+    "onboarding.name.label" : {
+      "comment" : "VoiceOver label of the Plant name field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plant name"
+          }
+        }
+      }
+    },
+    "onboarding.name.placeholder" : {
+      "comment" : "Placeholder of the Plant name field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plant name"
+          }
+        }
+      }
+    },
+    "onboarding.name.title" : {
+      "comment" : "Title of the Plant naming step (ONB-02).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name your Plant"
+          }
+        }
+      }
+    },
+    "onboarding.ready.back" : {
+      "comment" : "Ready line for a Plant restored from iCloud; %@ is its name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is right where you left it."
+          }
+        }
+      }
+    },
+    "onboarding.ready.permissions.body" : {
+      "comment" : "Ready screen detail about motion and camera permission (ONB-07).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch Grass asks for motion access when you first tap Start, and for the camera when you take your first Sighting."
+          }
+        }
+      }
+    },
+    "onboarding.ready.permissions.title" : {
+      "comment" : "Ready screen: motion and camera come on the first Walk (ONB-07, OQ-25).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motion and camera come later"
+          }
+        }
+      }
+    },
+    "onboarding.ready.remindersOff.body" : {
+      "comment" : "Ready screen detail when notification permission was denied (PERM-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything else works. You can turn reminders on in Settings whenever you like."
+          }
+        }
+      }
+    },
+    "onboarding.ready.remindersOff.title" : {
+      "comment" : "Ready screen when notification permission was denied (PERM-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminders are off for now"
+          }
+        }
+      }
+    },
+    "onboarding.ready.seed" : {
+      "comment" : "Ready line for a new Plant; %@ is its name (ONB-05).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is a seed for now. Your first Completed Walk makes it sprout."
+          }
+        }
+      }
+    },
+    "onboarding.ready.start" : {
+      "comment" : "Button that finishes onboarding and opens Home (ONB-05).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let's go"
+          }
+        }
+      }
+    },
+    "onboarding.ready.title" : {
+      "comment" : "Title of the last onboarding screen (ONB-07).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You're all set"
+          }
+        }
+      }
+    },
+    "onboarding.reminder.body" : {
+      "comment" : "Body of the reminder time step; permission is requested on Continue (ONB-03, REM-03).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One reminder a day at this time, skipped once that day's Walk is done. Next, iOS asks if Touch Grass may send it."
+          }
+        }
+      }
+    },
+    "onboarding.reminder.title" : {
+      "comment" : "Title of the reminder time step (ONB-03).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When should we nudge you?"
+          }
+        }
+      }
+    },
+    "onboarding.saveFailed" : {
+      "comment" : "Shown if finishing onboarding could not be saved.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That didn't save. Try again in a moment."
+          }
+        }
+      }
+    },
+    "onboarding.suggestion.1" : {
+      "comment" : "An editable suggested name for the Plant during onboarding (ONB-02). At most 24 characters.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fern"
+          }
+        }
+      }
+    },
+    "onboarding.suggestion.2" : {
+      "comment" : "An editable suggested name for the Plant during onboarding (ONB-02). At most 24 characters.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basil"
+          }
+        }
+      }
+    },
+    "onboarding.suggestion.3" : {
+      "comment" : "An editable suggested name for the Plant during onboarding (ONB-02). At most 24 characters.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clover"
+          }
+        }
+      }
+    },
+    "onboarding.suggestion.4" : {
+      "comment" : "An editable suggested name for the Plant during onboarding (ONB-02). At most 24 characters.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moss"
+          }
+        }
+      }
+    },
+    "onboarding.suggestion.5" : {
+      "comment" : "An editable suggested name for the Plant during onboarding (ONB-02). At most 24 characters.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprout"
+          }
+        }
+      }
+    },
+    "onboarding.suggestion.6" : {
+      "comment" : "An editable suggested name for the Plant during onboarding (ONB-02). At most 24 characters.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juniper"
+          }
+        }
+      }
+    },
+    "onboarding.suggestion.7" : {
+      "comment" : "An editable suggested name for the Plant during onboarding (ONB-02). At most 24 characters.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pip"
+          }
+        }
+      }
+    },
+    "onboarding.suggestion.8" : {
+      "comment" : "An editable suggested name for the Plant during onboarding (ONB-02). At most 24 characters.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sage"
+          }
+        }
+      }
+    },
+    "onboarding.welcome.body" : {
+      "comment" : "Line under the welcome title, before the daily bar.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One small thing a day gets you outside:"
+          }
+        }
+      }
+    },
+    "onboarding.welcome.grow" : {
+      "comment" : "Closing line of the welcome: the Plant grows when the Walker walks (section 7.1).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do it every day and your Plant grows with you."
+          }
+        }
+      }
+    },
+    "onboarding.welcome.title" : {
+      "comment" : "Title of the first onboarding screen (ONB-01).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcome to Touch Grass"
+          }
+        }
+      }
+    },
+    "onboarding.welcomeBack.noPlant" : {
+      "comment" : "Welcome back line when Walks came back but no Plant has arrived yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Walks are on their way back."
+          }
+        }
+      }
+    },
+    "onboarding.welcomeBack.plant" : {
+      "comment" : "Welcome back line with the restored Plant's name (%1$@) and Growth Stage in lowercase (%2$@) (ONB-06).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ made it back, still a %2$@."
+          }
+        }
+      }
+    },
+    "onboarding.welcomeBack.seed" : {
+      "comment" : "Welcome back line when the restored Plant is still a seed; %@ is its name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ made it back, still a seed."
           }
         }
       }
@@ -2185,6 +2749,318 @@
         }
       }
     },
+    "reminder.growing.1" : {
+      "comment" : "Daily reminder line while the Plant is growing; %@ is its name (REM-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is getting thirsty. A Walk and a Sighting would hit the spot."
+          }
+        }
+      }
+    },
+    "reminder.growing.2" : {
+      "comment" : "Daily reminder line while the Plant is growing; %@ is its name (REM-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ says the outside is still there. Go check?"
+          }
+        }
+      }
+    },
+    "reminder.growing.3" : {
+      "comment" : "Daily reminder line while the Plant is growing; %@ is its name (REM-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten minutes of fresh air, one Sighting, one happy %@."
+          }
+        }
+      }
+    },
+    "reminder.growing.4" : {
+      "comment" : "Daily reminder line while the Plant is growing; %@ is its name (REM-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ heard there are clouds shaped like things today. Go find one."
+          }
+        }
+      }
+    },
+    "reminder.growing.5" : {
+      "comment" : "Daily reminder line while the Plant is growing; %@ is its name (REM-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your desk will wait. %@ is rooting for a Walk."
+          }
+        }
+      }
+    },
+    "reminder.growing.6" : {
+      "comment" : "Daily reminder line while the Plant is growing; %@ is its name (REM-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is stretching towards the sun. Join it for ten minutes?"
+          }
+        }
+      }
+    },
+    "reminder.growing.7" : {
+      "comment" : "Daily reminder line while the Plant is growing; %@ is its name (REM-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick one: a Walk, a Sighting, and %@ grows a little."
+          }
+        }
+      }
+    },
+    "reminder.growing.8" : {
+      "comment" : "Daily reminder line while the Plant is growing; %@ is its name (REM-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ would like a postcard from outside. A Sighting counts."
+          }
+        }
+      }
+    },
+    "reminder.miss.date.1" : {
+      "comment" : "Reminder when a missed date (%1$@, a weekday) can be covered until the end of %2$@ (a date); %3$@ is the Plant's name (REM-05).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ can still be covered: spend a Streak Freeze by the end of %2$@ to keep %3$@'s Streak going."
+          }
+        }
+      }
+    },
+    "reminder.miss.date.2" : {
+      "comment" : "Reminder when a missed date (%1$@, a weekday) can be covered until the end of %2$@ (a date); %3$@ is the Plant's name (REM-05).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Streak Freeze can still cover %1$@ until the end of %2$@. %3$@ says thanks in advance."
+          }
+        }
+      }
+    },
+    "reminder.miss.today.1" : {
+      "comment" : "Reminder when a missed date (%1$@, a weekday) can be covered until the end of today; %2$@ is the Plant's name (REM-05).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ can still be covered: spend a Streak Freeze before midnight tonight to keep %2$@'s Streak going."
+          }
+        }
+      }
+    },
+    "reminder.miss.today.2" : {
+      "comment" : "Reminder when a missed date (%1$@, a weekday) can be covered until the end of today; %2$@ is the Plant's name (REM-05).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good news: a Streak Freeze can still cover %1$@ until midnight tonight. %2$@ says thanks in advance."
+          }
+        }
+      }
+    },
+    "reminder.nudge.body" : {
+      "comment" : "Body of the in-Walk nudge (REM-09, OQ-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take a photo of something fun so this Walk can count. Any Sighting will do."
+          }
+        }
+      }
+    },
+    "reminder.nudge.title" : {
+      "comment" : "Title of the in-Walk nudge 11 minutes into a Walk with no Sighting (REM-09).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Sighting yet"
+          }
+        }
+      }
+    },
+    "reminder.seed.1" : {
+      "comment" : "Daily reminder line while the Plant is a seed; %@ is its name (REM-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is a seed with big plans. One Walk and one Sighting and it sprouts."
+          }
+        }
+      }
+    },
+    "reminder.seed.2" : {
+      "comment" : "Daily reminder line while the Plant is a seed; %@ is its name (REM-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is waiting in the soil. Ten minutes outside should wake it up."
+          }
+        }
+      }
+    },
+    "reminder.seed.3" : {
+      "comment" : "Daily reminder line while the Plant is a seed; %@ is its name (REM-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psst. %@ would love to see daylight. A short Walk does it."
+          }
+        }
+      }
+    },
+    "reminder.seed.4" : {
+      "comment" : "Daily reminder line while the Plant is a seed; %@ is its name (REM-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is ready to sprout the moment you are. Shoes on?"
+          }
+        }
+      }
+    },
+    "reminder.title" : {
+      "comment" : "Title of the daily reminder notification.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time to touch grass"
+          }
+        }
+      }
+    },
+    "reminder.title.miss" : {
+      "comment" : "Title of the daily reminder when a missed date can still be covered (REM-05).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Streak Freeze can still save the day"
+          }
+        }
+      }
+    },
+    "reminder.title.wilting" : {
+      "comment" : "Title of the daily reminder while the Plant is Wilting.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A little drink, maybe?"
+          }
+        }
+      }
+    },
+    "reminder.wilting.1" : {
+      "comment" : "Daily reminder line while the Plant is Wilting; %@ is its name (REM-04, PLANT-06). Never guilt-trips.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is drooping a bit. One Completed Walk perks it right back up."
+          }
+        }
+      }
+    },
+    "reminder.wilting.2" : {
+      "comment" : "Daily reminder line while the Plant is Wilting; %@ is its name (REM-04, PLANT-06). Never guilt-trips.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is a little floppy today. A Walk is all it takes."
+          }
+        }
+      }
+    },
+    "reminder.wilting.3" : {
+      "comment" : "Daily reminder line while the Plant is Wilting; %@ is its name (REM-04, PLANT-06). Never guilt-trips.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No harm done: a Walk and a Sighting and %@ stands tall again."
+          }
+        }
+      }
+    },
+    "reminder.wilting.4" : {
+      "comment" : "Daily reminder line while the Plant is Wilting; %@ is its name (REM-04, PLANT-06). Never guilt-trips.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ could use some sunshine. Ten minutes and it's back on its feet."
+          }
+        }
+      }
+    },
+    "settings.about.header" : {
+      "comment" : "Settings section header for privacy and about.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy and about"
+          }
+        }
+      }
+    },
     "settings.autoSave.body" : {
       "comment" : "Settings line under the auto-save switch (JRNL-10).",
       "extractionState" : "manual",
@@ -2221,6 +3097,54 @@
         }
       }
     },
+    "settings.declaration.footer" : {
+      "comment" : "Explains the declaration in plain words (SET-03, HON-07); %lld is 10.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For Walkers who get around without walking, for example in a wheelchair. While it's on, each new Walk counts %lld minutes of elapsed time instead of walking motion, and shows the Honour Walk mark. Walks you've already taken stay as they are."
+          }
+        }
+      }
+    },
+    "settings.declaration.title" : {
+      "comment" : "Settings switch for the declaration (SET-03).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I don't walk on foot"
+          }
+        }
+      }
+    },
+    "settings.deleteAll" : {
+      "comment" : "Settings button that deletes all data (SET-05).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete all data"
+          }
+        }
+      }
+    },
+    "settings.deleteAll.footer" : {
+      "comment" : "Footer under Delete all data (SET-05).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removes every Walk, Sighting, Streak Freeze, your Plant, and your settings from this iPhone and from your iCloud, then starts Touch Grass over."
+          }
+        }
+      }
+    },
     "settings.icloud.footer" : {
       "comment" : "Footer of the iCloud sync section about privacy (PRIV-02, VOICE-03).",
       "extractionState" : "manual",
@@ -2245,6 +3169,318 @@
         }
       }
     },
+    "settings.notificationsOff.body" : {
+      "comment" : "Body of the notifications-off sheet (VOICE-03).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch Grass can't send your daily reminder while notifications are off for it.\n\nIn Settings, open Notifications and turn on Allow Notifications. Everything else works either way."
+          }
+        }
+      }
+    },
+    "settings.notificationsOff.title" : {
+      "comment" : "Title of the sheet when turning the reminder on while notifications are off (PERM-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications are off"
+          }
+        }
+      }
+    },
+    "settings.permission.camera" : {
+      "comment" : "Permission row title: camera (SET-02).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camera"
+          }
+        }
+      }
+    },
+    "settings.permission.denied" : {
+      "comment" : "Permission status: not allowed (SET-02).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off: turn it on in Settings"
+          }
+        }
+      }
+    },
+    "settings.permission.granted" : {
+      "comment" : "Permission status: allowed (SET-02).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allowed"
+          }
+        }
+      }
+    },
+    "settings.permission.motion" : {
+      "comment" : "Permission row title: motion (SET-02).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motion & Fitness"
+          }
+        }
+      }
+    },
+    "settings.permission.notAsked.camera" : {
+      "comment" : "Permission status: camera not asked yet (PERM-03).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asked when you take your first Sighting"
+          }
+        }
+      }
+    },
+    "settings.permission.notAsked.motion" : {
+      "comment" : "Permission status: motion not asked yet (PERM-01).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asked when you first tap Start"
+          }
+        }
+      }
+    },
+    "settings.permission.notAsked.notifications" : {
+      "comment" : "Permission status: notifications not asked yet (PERM-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asked when you turn the reminder on"
+          }
+        }
+      }
+    },
+    "settings.permission.notAsked.photos" : {
+      "comment" : "Permission status: Photos not asked yet (PERM-05).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asked the first time you save to Photos"
+          }
+        }
+      }
+    },
+    "settings.permission.notifications" : {
+      "comment" : "Permission row title: notifications (SET-02).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications"
+          }
+        }
+      }
+    },
+    "settings.permission.photos" : {
+      "comment" : "Permission row title: adding to Photos (SET-02).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adding to Photos"
+          }
+        }
+      }
+    },
+    "settings.permission.unavailable" : {
+      "comment" : "Permission status: this iPhone cannot record motion (HON-01).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not available on this iPhone, so Walks count elapsed time"
+          }
+        }
+      }
+    },
+    "settings.permissions.footer" : {
+      "comment" : "Footer of the permissions section (PRIV-01, PERM-06).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch Grass asks for each one only when it needs it, and never asks for your location."
+          }
+        }
+      }
+    },
+    "settings.permissions.header" : {
+      "comment" : "Settings section header for permissions (SET-02).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permissions"
+          }
+        }
+      }
+    },
+    "settings.plant.header" : {
+      "comment" : "Settings section header for the Plant.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plant"
+          }
+        }
+      }
+    },
+    "settings.plant.name" : {
+      "comment" : "Settings row that opens renaming the Plant (PLANT-01).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        }
+      }
+    },
+    "settings.privacy.body" : {
+      "comment" : "Privacy statement in Settings (PRIV-02, PRIV-03, VOICE-03).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Walks, Sightings, and Plant live on this iPhone and in your own private iCloud, and nowhere else. Touch Grass has no accounts, no ads, and no tracking, never uses your location, and never looks at what's in your photos."
+          }
+        }
+      }
+    },
+    "settings.reminder.body" : {
+      "comment" : "Line under the reminder switch.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One nudge a day, unless that day's Walk is already done."
+          }
+        }
+      }
+    },
+    "settings.reminder.deniedFooter" : {
+      "comment" : "Footer of the reminder section when notifications are not allowed (PERM-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications are off for Touch Grass, so reminders are off too. Turn them on in Settings to get your daily nudge."
+          }
+        }
+      }
+    },
+    "settings.reminder.footer" : {
+      "comment" : "Footer of the reminder section (SET-06).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The time follows your iPhone's clock wherever you are, and is the same on all your iPhones."
+          }
+        }
+      }
+    },
+    "settings.reminder.header" : {
+      "comment" : "Settings section header for the daily reminder.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily reminder"
+          }
+        }
+      }
+    },
+    "settings.reminder.time" : {
+      "comment" : "Label of the reminder time picker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time"
+          }
+        }
+      }
+    },
+    "settings.reminder.title" : {
+      "comment" : "Settings switch for the daily reminder (REM-02).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remind me to walk"
+          }
+        }
+      }
+    },
+    "settings.rename.save" : {
+      "comment" : "Save button on the rename Plant screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        }
+      }
+    },
+    "settings.rename.title" : {
+      "comment" : "Title of the rename Plant screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename your Plant"
+          }
+        }
+      }
+    },
     "settings.sightings.header" : {
       "comment" : "Settings section header for Sighting options.",
       "extractionState" : "manual",
@@ -2265,6 +3501,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Settings"
+          }
+        }
+      }
+    },
+    "settings.version" : {
+      "comment" : "Settings row label for the app version.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version"
+          }
+        }
+      }
+    },
+    "settings.version.value" : {
+      "comment" : "App version (%1$@) and build (%2$@).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "settings.walking.header" : {
+      "comment" : "Settings section header for the declaration.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walking"
           }
         }
       }
@@ -2725,6 +3997,78 @@
         }
       }
     },
+    "walk.honour.confirm.minutes" : {
+      "comment" : "Finish confirmation of an Honour Walk short of 10 minutes (WALK-08, HON-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You still need %lld more minute for a Completed Walk."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You still need %lld more minutes for a Completed Walk."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "walk.honour.confirm.minutesAndSighting" : {
+      "comment" : "Finish confirmation of an Honour Walk short of minutes and a Sighting (HON-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You still need %lld more minute and a Sighting for a Completed Walk."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You still need %lld more minutes and a Sighting for a Completed Walk."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "walk.honour.minutes.accessibility" : {
+      "comment" : "VoiceOver for an Honour Walk's ring (HON-08).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld minutes"
+          }
+        }
+      }
+    },
+    "walk.honour.minutes.caption" : {
+      "comment" : "Under the ring of an Honour Walk: elapsed minutes against %lld (HON-08).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "of %lld minutes"
+          }
+        }
+      }
+    },
     "walk.minimize" : {
       "comment" : "Accessibility label of the button that leaves the Walk screen for Home while the Walk keeps going.",
       "extractionState" : "manual",
@@ -2805,6 +4149,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Walking - minutes are counting"
+          }
+        }
+      }
+    },
+    "walk.status.honour" : {
+      "comment" : "Status line of an Honour Walk in progress (HON-08).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Honour Walk: minutes are counting"
           }
         }
       }

@@ -127,7 +127,11 @@ struct FinishView: View {
 
     @ViewBuilder
     private var statTiles: some View {
-        StatTile(label: L10n.Finish.walkingMinutes, value: walkingMinutes, identifier: "finish.walkingMinutes")
+        StatTile(
+            label: finished.isHonourWalk ? L10n.Finish.honourMinutes : L10n.Finish.walkingMinutes,
+            value: walkingMinutes,
+            identifier: "finish.walkingMinutes"
+        )
         StatTile(label: L10n.Finish.sightings, value: finished.sightingCount, identifier: "finish.sightings")
     }
 
@@ -163,15 +167,17 @@ struct FinishView: View {
                 lines.append(L10n.Finish.bonus(date: finished.startDate ?? today, today: today))
             }
         case .unfinishedShortOfWalking:
-            lines.append(L10n.Finish.shortBody(minutes: walkingMinutes))
+            lines.append(L10n.Finish.shortBody(minutes: walkingMinutes, honour: finished.isHonourWalk))
             if finished.sightingCount > 0 {
                 lines.append(L10n.Finish.sightingsKept(finished.sightingCount))
             }
         case .unfinishedWithoutSighting:
             lines.append(L10n.Finish.noSightingBody)
         }
-        if finished.endReason == .noWalkingMotion {
-            lines.append(L10n.Finish.autoEnded(at: finished.endTime))
+        switch finished.endReason {
+        case .noWalkingMotion: lines.append(L10n.Finish.autoEnded(at: finished.endTime))
+        case .timeLimit: lines.append(L10n.Finish.timeLimitEnded(at: finished.endTime))
+        case .finished: break
         }
         return lines
     }

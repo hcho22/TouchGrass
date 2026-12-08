@@ -6,6 +6,8 @@ enum WalkStoreError: Error, Equatable {
     /// At most one Walk can be in progress on a device (`WALK-02`).
     case walkAlreadyInProgress
     case walkAlreadyEnded
+    /// A Plant name must be 1 to 24 characters (`PLANT-01`).
+    case invalidPlantName
 }
 
 /// Reads and writes the Walker's records in the on-device store.
@@ -173,9 +175,10 @@ final class WalkStore {
     /// Starts a Walk at `startTime`, refusing when another Walk is still in progress (`WALK-02`).
     ///
     /// A Walk in progress stays on this device; it syncs once it ends (`SYNC-02`).
-    func startWalk(at startTime: Date, timeZone: TimeZone) throws -> Walk {
+    /// Whether it is an Honour Walk is stored when it starts and never changes (`HON-07`).
+    func startWalk(at startTime: Date, timeZone: TimeZone, isHonourWalk: Bool = false) throws -> Walk {
         guard try inProgressWalk() == nil else { throw WalkStoreError.walkAlreadyInProgress }
-        let walk = Walk(startTime: startTime, timeZone: timeZone)
+        let walk = Walk(startTime: startTime, timeZone: timeZone, isHonourWalk: isHonourWalk)
         insert(walk)
         try commit()
         return walk

@@ -99,7 +99,8 @@ extension AppClock {
         let appOrigin = origin ?? realAnchor
         return AppClock(
             now: { appOrigin.addingTimeInterval(Date().timeIntervalSince(realAnchor) * scale) },
-            tickInterval: .milliseconds(250)
+            tickInterval: .milliseconds(250),
+            scale: scale
         )
     }
 }

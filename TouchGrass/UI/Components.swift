@@ -199,3 +199,29 @@ struct StatTile: View {
         .accessibilityIdentifier(identifier)
     }
 }
+
+extension View {
+    /// Reads the store each time the screen appears, and again after every saved change while it is on screen. A
+    /// screen covered by another one in the navigation stack waits until it shows again.
+    func reloading(from store: WalkStore, _ reload: @escaping () -> Void) -> some View {
+        modifier(StoreReload(revision: store.revision, reload: reload))
+    }
+}
+
+private struct StoreReload: ViewModifier {
+    let revision: Int
+    let reload: () -> Void
+    @State private var isVisible = false
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear {
+                isVisible = true
+                reload()
+            }
+            .onDisappear { isVisible = false }
+            .onChange(of: revision) {
+                if isVisible { reload() }
+            }
+    }
+}

@@ -81,18 +81,24 @@ final class SimulatedMotionSource: MotionSource {
 }
 
 extension AppClock {
-    /// A clock that runs `scale` times faster than real time, continuing across relaunches.
-    static func accelerated(scale: Double, defaults: UserDefaults = .standard) -> AppClock {
-        let key = "TGDebugClockAnchor"
-        let anchor: Date
-        if let stored = defaults.object(forKey: key) as? Date {
-            anchor = stored
-        } else {
+    static let debugAnchorKey = "TGDebugClockAnchor"
+    static let debugOriginKey = "TGDebugClockOrigin"
+
+    /// A clock that runs `scale` times faster than real time from `start` (or from now), continuing across
+    /// relaunches that ask for the same start.
+    static func accelerated(scale: Double, start: Date? = nil, defaults: UserDefaults = .standard) -> AppClock {
+        var anchor = defaults.object(forKey: debugAnchorKey) as? Date
+        var origin = defaults.object(forKey: debugOriginKey) as? Date
+        if anchor == nil || (start != nil && origin != start) {
             anchor = Date()
-            defaults.set(anchor, forKey: key)
+            origin = start ?? anchor
+            defaults.set(anchor, forKey: debugAnchorKey)
+            defaults.set(origin, forKey: debugOriginKey)
         }
+        let realAnchor = anchor ?? Date()
+        let appOrigin = origin ?? realAnchor
         return AppClock(
-            now: { anchor.addingTimeInterval(Date().timeIntervalSince(anchor) * scale) },
+            now: { appOrigin.addingTimeInterval(Date().timeIntervalSince(realAnchor) * scale) },
             tickInterval: .milliseconds(250)
         )
     }

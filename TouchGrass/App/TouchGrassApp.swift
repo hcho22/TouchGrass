@@ -6,8 +6,17 @@ struct TouchGrassApp: App {
 
     var body: some Scene {
         WindowGroup {
-            if let controller = environment.controller, let sync = environment.sync, let firstLaunch = environment.firstLaunch {
-                RootView(controller: controller, sync: sync, firstLaunch: firstLaunch, makeCamera: environment.makeCamera)
+            if let controller = environment.controller, let sync = environment.sync, let firstLaunch = environment.firstLaunch,
+               let photoSaver = controller.photoSaver {
+                RootView(controller: controller, sync: sync, firstLaunch: firstLaunch, photoSaver: photoSaver, makeCamera: environment.makeCamera)
+                #if DEBUG
+                    // After launch: drawing the seed's photos while the app is still starting resets its accent colour.
+                    .task {
+                        if DebugOptions.current().seedJournal {
+                            JournalSeed.fill(store: controller.store, photos: controller.photos, now: controller.now())
+                        }
+                    }
+                #endif
             } else {
                 StorageErrorView()
             }
@@ -15,7 +24,8 @@ struct TouchGrassApp: App {
     }
 }
 
-/// Builds the app's dependencies: the on-device store, sync, the motion source, the clock, and the camera.
+/// Builds the app's dependencies: the on-device store, sync, the motion source, the clock, the camera, and the
+/// Photos library.
 @MainActor
 final class AppEnvironment {
     let controller: WalkController?
@@ -35,11 +45,14 @@ final class AppEnvironment {
         var motion: MotionSource = CoreMotionSource()
         var makeCamera: () -> SightingCamera = { DeviceSightingCamera() }
         var transport: CloudTransport?
+        var photoLibrary: PhotoLibrary = SystemPhotoLibrary()
 
         #if DEBUG
         let options = DebugOptions.current()
         if options.resetState { resetDebugState() }
-        if options.timeScale > 1 { clock = .accelerated(scale: options.timeScale) }
+        if options.timeScale > 1 || options.clockStart != nil {
+            clock = .accelerated(scale: options.timeScale, start: options.clockStart)
+        }
         if let script = options.motionScript {
             motion = SimulatedMotionSource(
                 script: script,
@@ -50,6 +63,7 @@ final class AppEnvironment {
         }
         if options.simulatedCamera { makeCamera = { SimulatedSightingCamera() } }
         transport = options.fakeCloud()
+        if let fake = options.photoLibrary() { photoLibrary = fake }
         #endif
         if transport == nil, let container = CloudSyncConfiguration.containerIdentifier {
             transport = CloudKitTransport(containerIdentifier: container, stateURL: CloudKitTransport.defaultStateURL)
@@ -59,7 +73,8 @@ final class AppEnvironment {
             try FileManager.default.createDirectory(at: .applicationSupportDirectory, withIntermediateDirectories: true)
             let store = try WalkStore.open(at: WalkStore.defaultURL)
             let photos = SightingPhotoStore(directory: SightingPhotoStore.defaultDirectory)
-            let controller = WalkController(store: store, photos: photos, motion: motion, clock: clock)
+            let photoSaver = PhotoSaver(library: photoLibrary)
+            let controller = WalkController(store: store, photos: photos, motion: motion, clock: clock, photoSaver: photoSaver)
             controller.restore()
             let firstLaunch = FirstLaunch(store: store)
             // Sync keeps wall-clock time, even when a debug build speeds up the Walk clock.
@@ -80,7 +95,8 @@ final class AppEnvironment {
         try? SightingPhotoStore(directory: SightingPhotoStore.defaultDirectory).removeAll()
         try? fileManager.removeItem(at: CloudKitTransport.defaultStateURL)
         for key in [
-            WalkController.pendingFinishKey, "TGDebugClockAnchor", "TGFieldBattery", FirstLaunch.doneKey,
+            WalkController.pendingFinishKey, AppClock.debugAnchorKey, AppClock.debugOriginKey, "TGFieldBattery", FirstLaunch.doneKey,
+            TimeZoneHistory.key, PhotoSaver.autoSaveKey,
             SyncCoordinator.noticeSeenKey, SyncCoordinator.lastSyncedKey, "TGFakeCloudToken", "TGFakeCloudZoneGeneration",
         ] {
             UserDefaults.standard.removeObject(forKey: key)

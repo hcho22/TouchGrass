@@ -48,8 +48,13 @@ final class WalkController {
     @ObservationIgnored let photos: SightingPhotoStore
     @ObservationIgnored let motion: MotionSource
     @ObservationIgnored let clock: AppClock
+    /// Saves new Sightings to Photos while auto-save is on (`JRNL-10`); `nil` where Photos is not wired up.
+    @ObservationIgnored let photoSaver: PhotoSaver?
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let timeZone: () -> TimeZone
+    @ObservationIgnored private let timeZoneHistory: TimeZoneHistory
+    @ObservationIgnored private var walkedDayCache: (key: WalkedDayKey, evaluation: WalkedDays.Evaluation)?
+    @ObservationIgnored private var lastNotedTimeZone: String?
 
     private(set) var activeWalk: Walk?
     private(set) var sightings: [Sighting] = []
@@ -78,15 +83,18 @@ final class WalkController {
         photos: SightingPhotoStore,
         motion: MotionSource,
         clock: AppClock = .system,
+        photoSaver: PhotoSaver? = nil,
         defaults: UserDefaults = .standard,
-        timeZone: @escaping () -> TimeZone = { .current }
+        timeZone: @escaping () -> TimeZone = { .autoupdatingCurrent }
     ) {
         self.store = store
         self.photos = photos
         self.motion = motion
         self.clock = clock
+        self.photoSaver = photoSaver
         self.defaults = defaults
         self.timeZone = timeZone
+        timeZoneHistory = TimeZoneHistory(defaults: defaults)
         store.accountObserver = { [weak self] in self?.storeAccountDidChange() }
     }
 
@@ -122,10 +130,44 @@ final class WalkController {
 
     func now() -> Date { clock.now() }
 
+    /// The phone's current time zone, which decides the current date (`DAY-05`).
+    func currentTimeZone() -> TimeZone { timeZone() }
+
+    /// Notes the phone's current time zone, so a date a time-zone change jumps over is never missed (`DAY-08`).
+    func noteTimeZone() {
+        let zone = timeZone()
+        guard zone.identifier != lastNotedTimeZone else { return }
+        timeZoneHistory.record(zone, at: clock.now())
+        lastNotedTimeZone = zone.identifier
+    }
+
+    /// Walked days, the current date, and missed dates right now (section 6.4).
+    ///
+    /// Recomputed from the Walk records whenever the records, the current date, or the time zones change; the
+    /// result depends on nothing else, so Home can ask every second for next to nothing.
+    func walkedDays() -> WalkedDays.Evaluation {
+        noteTimeZone()
+        let zone = timeZone()
+        let now = clock.now()
+        let key = WalkedDayKey(revision: store.revision, today: LocalDate(now, in: zone), timeZone: zone.identifier)
+        if let cached = walkedDayCache, cached.key == key { return cached.evaluation }
+        let entries = (try? store.walkedDayEntries()) ?? []
+        let evaluation = WalkedDays.evaluate(entries, now: now, currentTimeZone: zone, timeZones: timeZoneHistory.timeline)
+        walkedDayCache = (key, evaluation)
+        return evaluation
+    }
+
+    private struct WalkedDayKey: Equatable {
+        var revision: Int
+        var today: LocalDate
+        var timeZone: String
+    }
+
     // MARK: Launch and scene changes
 
     /// Loads a Walk in progress and any ended Walk whose finish screen the Walker has not seen yet.
     func restore() {
+        noteTimeZone()
         do {
             if let walk = try store.inProgressWalk() {
                 try adopt(walk)
@@ -159,6 +201,7 @@ final class WalkController {
     /// Rebuilds the Walk from stored motion records and resumes live counting (`WALK-14`, `WALK-15`).
     func sceneDidBecomeActive() async {
         isForeground = true
+        noteTimeZone()
         liveRecords = []
         guard activeWalk != nil else { return }
         await rebuild()
@@ -240,6 +283,8 @@ final class WalkController {
                 sightings.append(sighting)
                 evaluate()
             }
+            // Only a Sighting taken here, now, is auto-saved: never one from another device (`JRNL-10`, `OQ-22`).
+            photoSaver?.autoSaveNewSighting(id: id, photoAt: photos.url(for: fileName), capturedAt: capturedAt)
             return sighting
         } catch {
             try? photos.delete(fileName: fileName)

@@ -5,14 +5,18 @@ enum AppRoute: Hashable {
     case journal
     case settings
     case sighting(UUID)
+    /// A date's day view in the Journal (`JRNL-03`).
+    case day(LocalDate)
 }
 
-/// Home: Start, or the way back to the Walk in progress, with links to the Journal and Settings.
+/// Home: Start, or the way back to the Walk in progress, whether the current date is a Walked day yet, and links
+/// to the Journal and Settings (section 7.2).
 ///
-/// The Plant, the Streak, and the day's status arrive with later milestones (section 7.2).
+/// The Plant, the Streak, and Streak Freezes arrive with M4.
 struct HomeView: View {
     let controller: WalkController
     let sync: SyncCoordinator
+    let photoSaver: PhotoSaver
     let openWalk: () -> Void
 
     @State private var path: [AppRoute] = []
@@ -31,8 +35,12 @@ struct HomeView: View {
                             .padding(.top, 8)
                             .transition(.opacity)
                     }
-                    hero
-                        .frame(maxHeight: .infinity)
+                    VStack(spacing: 8) {
+                        hero
+                        TodayStatusCard(controller: controller)
+                            .padding(.horizontal, 20)
+                    }
+                    .frame(maxHeight: .infinity)
                 }
             } actions: {
                 bottomAction
@@ -41,14 +49,16 @@ struct HomeView: View {
             .navigationDestination(for: AppRoute.self) { route in
                 switch route {
                 case .journal:
-                    JournalView(controller: controller) {
+                    JournalView(controller: controller, startWalk: {
                         path = []
                         tapStart()
-                    }
+                    }, open: { path.append($0) })
                 case .settings:
-                    SettingsView(sync: sync)
+                    SettingsView(sync: sync, photoSaver: photoSaver)
                 case .sighting(let id):
-                    SightingDetailView(controller: controller, sightingID: id)
+                    SightingDetailView(controller: controller, photoSaver: photoSaver, sightingID: id)
+                case .day(let date):
+                    JournalDayView(controller: controller, date: date)
                 }
             }
             .toolbar {
@@ -266,6 +276,92 @@ struct HomeView: View {
                 message: L10n.Motion.unavailableBody,
                 primary: .init(title: L10n.Common.close, identifier: "motion.close") { startSheet = nil }
             )
+        }
+    }
+}
+
+/// Whether the current date is a Walked day yet (section 7.2, `WALK-13`), and, during a Walk that started before
+/// midnight, which date that Walk counts for (`DAY-03`).
+private struct TodayStatusCard: View {
+    let controller: WalkController
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        // The current date moves on at midnight even while Home stays open (`DAY-05`).
+        TimelineView(.periodic(from: .now, by: 1)) { _ in
+            content(controller.walkedDays())
+        }
+    }
+
+    private func content(_ days: WalkedDays.Evaluation) -> some View {
+        let status = Status(days: days, walkStartDate: controller.activeWalk?.localStartDate)
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: 14))
+        return layout {
+            Image(systemName: status.symbol)
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(status.isDone ? Theme.grass : .secondary)
+                .frame(width: 48, height: 48)
+                .background((status.isDone ? Theme.grass : Color.secondary).opacity(0.12), in: Circle())
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(status.title)
+                    .font(.system(.headline, design: .rounded))
+                    .accessibilityIdentifier("home.today.title")
+                Text(status.body)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.cardBackground, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("home.today")
+    }
+
+    private enum Status {
+        /// A Walk in progress started on an earlier date, so its outcome goes to that date (`DAY-03`).
+        case walkCountsFor(LocalDate)
+        /// The current date is a Walked day; more Walks are a bonus (`WALK-13`).
+        case walked
+        case notYet
+
+        init(days: WalkedDays.Evaluation, walkStartDate: LocalDate?) {
+            if let walkStartDate, walkStartDate < days.today {
+                self = .walkCountsFor(walkStartDate)
+            } else {
+                self = days.isTodayWalked ? .walked : .notYet
+            }
+        }
+
+        var isDone: Bool { if case .walked = self { true } else { false } }
+
+        var symbol: String {
+            switch self {
+            case .walkCountsFor: "moon.stars.fill"
+            case .walked: "checkmark.seal.fill"
+            case .notYet: "sun.max.fill"
+            }
+        }
+
+        var title: String {
+            switch self {
+            case .walkCountsFor(let date): L10n.Home.walkCountsForTitle(date)
+            case .walked: L10n.Home.todayWalkedTitle
+            case .notYet: L10n.Home.todayNotYetTitle
+            }
+        }
+
+        var body: String {
+            switch self {
+            case .walkCountsFor(let date): L10n.Home.walkCountsForBody(date)
+            case .walked: L10n.Home.todayWalkedBody
+            case .notYet: L10n.Home.todayNotYetBody
+            }
         }
     }
 }

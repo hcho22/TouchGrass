@@ -41,6 +41,15 @@ final class SyncFlowUITests: XCTestCase {
         app.descendants(matching: .any)[identifier].firstMatch
     }
 
+    /// Opens the Journal and switches it to the grid of every Sighting; the Journal opens on its calendar (`JRNL-01`).
+    private func openJournalGrid() {
+        waitFor(app.buttons["home.journal"])
+        app.buttons["home.journal"].tap()
+        let grid = app.segmentedControls["journal.mode"].buttons["All Sightings"]
+        waitFor(grid)
+        grid.tap()
+    }
+
     private func allowCameraIfAsked() {
         let continueButton = app.buttons["camera.continue"]
         guard continueButton.waitForExistence(timeout: 3) else { return }
@@ -106,7 +115,7 @@ final class SyncFlowUITests: XCTestCase {
         app.buttons["finish.home"].tap()
         waitFor(app.buttons["home.start"])
 
-        app.buttons["home.journal"].tap()
+        openJournalGrid()
         let cells = app.buttons.matching(identifier: "journal.sighting")
         waitFor(cells.firstMatch)
         XCTAssertEqual(cells.count, 3)
@@ -126,7 +135,7 @@ final class SyncFlowUITests: XCTestCase {
 
         app.terminate()
         launch(reset: false, cloud: false)
-        app.buttons["home.journal"].tap()
+        openJournalGrid()
         waitFor(app.buttons["grumpy penguin 🐧"]) // REL-02: it survived termination
     }
 
@@ -134,7 +143,7 @@ final class SyncFlowUITests: XCTestCase {
         app.resetAuthorizationStatus(for: .camera)
         launch(cloud: false)
         takeCompletedWalk(sightings: 2)
-        app.buttons["home.journal"].tap()
+        openJournalGrid()
         let cells = app.buttons.matching(identifier: "journal.sighting")
         waitFor(cells.firstMatch)
         cells.element(boundBy: 0).tap()
@@ -154,7 +163,7 @@ final class SyncFlowUITests: XCTestCase {
         app.resetAuthorizationStatus(for: .camera)
         launch()
         takeCompletedWalk(sightings: 2)
-        app.buttons["home.journal"].tap()
+        openJournalGrid()
         let cells = app.buttons.matching(identifier: "journal.sighting")
         waitFor(cells.firstMatch)
         cells.element(boundBy: 0).tap()
@@ -180,7 +189,7 @@ final class SyncFlowUITests: XCTestCase {
         snapshot("31-welcome-back")
         app.buttons["firstLaunch.continue"].tap()
         waitFor(app.buttons["home.journal"])
-        app.buttons["home.journal"].tap()
+        openJournalGrid()
         waitFor(cells.firstMatch)
         XCTAssertEqual(cells.count, 2)
         snapshot("32-journal-restoring-placeholders")

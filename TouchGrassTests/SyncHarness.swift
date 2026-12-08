@@ -14,6 +14,9 @@ final class SyncDevice {
     private(set) var photos: SightingPhotoStore
     private(set) var controller: WalkController
     private(set) var sync: SyncCoordinator
+    /// This phone's Photos library, already allowing additions.
+    let photoLibrary = FakePhotoLibrary(access: .granted)
+    private(set) var photoSaver: PhotoSaver
 
     init(_ name: String, server: FakeCloudServer, clock: ManualClock, accountID: String = "walker") throws {
         self.name = name
@@ -22,16 +25,20 @@ final class SyncDevice {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defaults = UserDefaults(suiteName: "TouchGrassSync-\(UUID().uuidString)")!
         transport = FakeCloudTransport(server: server, accountID: accountID)
-        (store, photos, controller, sync) = try Self.launch(folder: folder, clock: clock, motion: motion, defaults: defaults, transport: transport)
+        photoSaver = PhotoSaver(library: photoLibrary, defaults: defaults)
+        (store, photos, controller, sync) = try Self.launch(
+            folder: folder, clock: clock, motion: motion, defaults: defaults, transport: transport, photoSaver: photoSaver
+        )
     }
 
     private static func launch(
-        folder: URL, clock: ManualClock, motion: FakeMotionSource, defaults: UserDefaults, transport: FakeCloudTransport
+        folder: URL, clock: ManualClock, motion: FakeMotionSource, defaults: UserDefaults, transport: FakeCloudTransport,
+        photoSaver: PhotoSaver
     ) throws -> (WalkStore, SightingPhotoStore, WalkController, SyncCoordinator) {
         let store = try WalkStore.open(at: folder.appending(path: "TouchGrass.store"))
         let photos = SightingPhotoStore(directory: folder.appending(path: "Sightings"))
-        let controller = WalkController(store: store, photos: photos, motion: motion, clock: clock.appClock, defaults: defaults,
-                                        timeZone: { TimeZone(identifier: "Europe/London")! })
+        let controller = WalkController(store: store, photos: photos, motion: motion, clock: clock.appClock, photoSaver: photoSaver,
+                                        defaults: defaults, timeZone: { TimeZone(identifier: "Europe/London")! })
         let sync = SyncCoordinator(store: store, photos: photos, transport: transport, defaults: defaults,
                                    now: { [clock] in clock.now }, sendDelay: nil)
         sync.start()
@@ -46,13 +53,19 @@ final class SyncDevice {
         defaults = UserDefaults(suiteName: "TouchGrassSync-\(UUID().uuidString)")!
         transport.resetServerState()
         transport.removePending(transport.pending)
-        (store, photos, controller, sync) = try Self.launch(folder: folder, clock: clock, motion: motion, defaults: defaults, transport: transport)
+        photoSaver = PhotoSaver(library: photoLibrary, defaults: defaults)
+        (store, photos, controller, sync) = try Self.launch(
+            folder: folder, clock: clock, motion: motion, defaults: defaults, transport: transport, photoSaver: photoSaver
+        )
     }
 
     /// Terminates the app and opens it again on the same files; whatever the transport held in memory is gone.
     func relaunch() throws {
         transport.removePending(transport.pending)
-        (store, photos, controller, sync) = try Self.launch(folder: folder, clock: clock, motion: motion, defaults: defaults, transport: transport)
+        photoSaver = PhotoSaver(library: photoLibrary, defaults: defaults)
+        (store, photos, controller, sync) = try Self.launch(
+            folder: folder, clock: clock, motion: motion, defaults: defaults, transport: transport, photoSaver: photoSaver
+        )
     }
 
     var isOnline: Bool {

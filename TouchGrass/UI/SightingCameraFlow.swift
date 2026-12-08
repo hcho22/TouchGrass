@@ -124,6 +124,7 @@ private struct CameraCaptureView: View {
 
             if let sighting = lastSighting {
                 SightingCard(
+                    controller: controller,
                     sighting: sighting,
                     photoURL: controller.photos.url(for: sighting.photoFileName),
                     done: { lastSighting = nil },
@@ -187,14 +188,18 @@ private struct CameraCaptureView: View {
     }
 }
 
-/// The card shown right after a capture: the Sighting is already saved (`SIGHT-05`).
+/// The card shown right after a capture: the Sighting is already saved (`SIGHT-05`), and the Walker may give it a
+/// Lookalike straight away (`SIGHT-07`, section 7.5).
 private struct SightingCard: View {
+    let controller: WalkController
     let sighting: Sighting
     let photoURL: URL
     let done: () -> Void
     let delete: () -> Void
     @State private var image: UIImage?
     @State private var isConfirmingDelete = false
+    @State private var isEditingLookalike = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var card: some View {
         VStack(spacing: 16) {
@@ -207,17 +212,31 @@ private struct SightingCard: View {
                     Theme.cardBackground
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: 460)
+            // The photo makes room for the keyboard while the Walker types, so Done stays in reach.
+            .frame(maxWidth: .infinity, maxHeight: isEditingLookalike ? 120 : 360)
             .aspectRatio(3 / 4, contentMode: .fit)
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .accessibilityElement()
             .accessibilityLabel(L10n.Camera.photoAccessibility(capturedAt: sighting.capturedAt))
             .accessibilityAddTraits(.isImage)
 
-            Label(L10n.Camera.saved, systemImage: "checkmark.circle.fill")
-                .font(.system(.headline, design: .rounded))
-                .foregroundStyle(Theme.grass)
-                .accessibilityIdentifier("camera.card.saved")
+            VStack(spacing: 4) {
+                Label(L10n.Camera.saved, systemImage: "checkmark.circle.fill")
+                    .font(.system(.headline, design: .rounded))
+                    .foregroundStyle(Theme.grass)
+                    .accessibilityIdentifier("camera.card.saved")
+                if let line = autoSaveLine {
+                    Text(line)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .accessibilityIdentifier("camera.card.autoSave")
+                }
+            }
+
+            LookalikeEditor(controller: controller, sightingID: sighting.id, identifier: "camera.card.lookalike") { editing in
+                withAnimation(reduceMotion ? nil : .smooth(duration: 0.25)) { isEditingLookalike = editing }
+            }
 
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 12) { cardButtons }
@@ -226,6 +245,16 @@ private struct SightingCard: View {
         }
         .padding(20)
         .background(.background, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+    }
+
+    /// Whether auto-save also put the Sighting in Photos (`JRNL-10`), or why it could not (`PERM-05`).
+    private var autoSaveLine: String? {
+        switch controller.photoSaver?.autoSaveOutcomes[sighting.id] {
+        case .saved: L10n.Camera.autoSaved
+        case .accessDenied: L10n.Camera.autoSaveDenied
+        case .failed: L10n.Camera.autoSaveFailed
+        case nil: nil
+        }
     }
 
     @ViewBuilder
@@ -258,6 +287,7 @@ private struct SightingCard: View {
                         .frame(maxWidth: .infinity, minHeight: proxy.size.height)
                 }
                 .scrollBounceBehavior(.basedOnSize)
+                .scrollDismissesKeyboard(.interactively)
             }
         }
         .task {

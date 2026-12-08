@@ -36,6 +36,18 @@
           }
         }
       }
+    },
+    "NSPhotoLibraryAddUsageDescription" : {
+      "comment" : "Photos add-only purpose string (PRIV-01, PERM-05). Keep identical to INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch Grass saves copies of your Sightings to your photo library when you ask it to."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

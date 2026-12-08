@@ -328,8 +328,9 @@ final class JournalFlowUITests: XCTestCase {
     func testAWalkAcrossMidnightCountsForTheDateItStarted() {
         app.resetAuthorizationStatus(for: .camera)
         app.launchEnvironment["TZ"] = "Europe/London"
-        // 10 minutes before midnight at 60 times real speed: 10 seconds to start the Walk.
-        launch(seed: false, extra: ["-TGClockStart", "2026-12-06T23:50:00Z"])
+        // 30 minutes before midnight at 60 times real speed: 30 seconds to start the Walk, which a slow CI
+        // simulator needs (launch to the Start tap alone has taken 13 seconds there).
+        launch(seed: false, extra: ["-TGClockStart", "2026-12-06T23:30:00Z"])
         waitFor(app.buttons["home.start"], timeout: 15)
         app.buttons["home.start"].tap()
         waitFor(app.buttons["walk.minimize"])
@@ -338,7 +339,7 @@ final class JournalFlowUITests: XCTestCase {
 
         // DAY-03: after midnight Home attributes the Walk to the date it started.
         let title = element("home.today.title")
-        XCTAssertTrue(title.waitForLabel("This Walk counts for Sunday", timeout: 30))
+        XCTAssertTrue(title.waitForLabel("This Walk counts for Sunday", timeout: 60))
         snapshot("66-home-walk-across-midnight")
 
         app.buttons["home.backToWalk"].tap()

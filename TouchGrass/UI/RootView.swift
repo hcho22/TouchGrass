@@ -7,6 +7,7 @@ struct RootView: View {
     let controller: WalkController
     let sync: SyncCoordinator
     let firstLaunch: FirstLaunch
+    let photoSaver: PhotoSaver
     let makeCamera: () -> SightingCamera
     @State private var isWalkScreenShown = true
 
@@ -26,7 +27,7 @@ struct RootView: View {
                 }
                 .transition(.move(edge: .bottom))
             } else {
-                HomeView(controller: controller, sync: sync) {
+                HomeView(controller: controller, sync: sync, photoSaver: photoSaver) {
                     isWalkScreenShown = true
                 }
                 .transition(.opacity)
@@ -46,6 +47,10 @@ struct RootView: View {
             default:
                 break
             }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in
+            // The current date follows the phone's new time zone at once (`DAY-05`, `DAY-08`).
+            controller.noteTimeZone()
         }
         .task {
             // The restore check runs before anything else syncs, then normal syncing takes over (`ONB-06`).

@@ -58,11 +58,15 @@ struct JournalTests {
     }
 
     @Test func theJournalNeedsNoPhotosLibrary() throws {
-        // JRNL-11: Sightings are read from the app's own store and folder only.
-        for file in try StringCatalogTests.swiftSources() {
-            for forbidden in ["import Photos", "PHPhotoLibrary", "PhotosPicker", "UIImagePickerController", "PHPicker"] {
+        // JRNL-11: Sightings are read from the app's own store and folder only. The one file that reaches Photos
+        // only adds copies to it (PhotoSavingTests checks it never reads).
+        for file in try StringCatalogTests.swiftSources() where file.path != "Photos/PhotoLibrary.swift" {
+            for forbidden in ["import Photos\n", "PHPhotoLibrary", "PhotosPicker", "UIImagePickerController", "PHPicker"] {
                 #expect(!file.text.contains(forbidden), "\(file.path) uses \(forbidden)")
             }
+        }
+        for file in try StringCatalogTests.swiftSources() where file.path.hasPrefix("UI/Journal") {
+            #expect(!file.text.contains("PhotoSaver"), "\(file.path) depends on Photos")
         }
     }
 }

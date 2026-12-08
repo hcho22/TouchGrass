@@ -30,8 +30,16 @@ if echo "$keys" | grep -qx 'UIBackgroundModes'; then
   fail "Info.plist declares background modes"
 fi
 
-# Entitlements: only signing basics and CloudKit. An unsigned or simulator build may have none, which passes.
-entitlement_problems=$(codesign -d --entitlements :- "$app" 2>/dev/null | python3 -c '
+# Entitlements: only signing basics and CloudKit. An unsigned or simulator build may have none, which passes:
+# Apple silicon ad-hoc signs every build, but an Intel Mac leaves a CODE_SIGNING_ALLOWED=NO build unsigned.
+signature=$(codesign -d "$app" 2>&1 || true)
+if [[ "$signature" == *"not signed at all"* ]]; then
+  entitlements=""
+elif ! entitlements=$(codesign -d --entitlements :- "$app" 2>/dev/null); then
+  fail "could not read entitlements"
+  entitlements=""
+fi
+entitlement_problems=$(printf '%s' "$entitlements" | python3 -c '
 import plistlib, sys
 data = sys.stdin.buffer.read()
 entitlements = plistlib.loads(data) if data.strip() else {}

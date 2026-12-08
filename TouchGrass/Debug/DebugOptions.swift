@@ -29,6 +29,16 @@ struct DebugOptions {
     var fakeCloudOffline: Bool
     /// Seconds each fetched photo is held back, to show Sightings arriving before their photos.
     var fakeCloudPhotoDelay: Double
+    /// Use a stand-in Photos library with this add-only access state (notDetermined, granted, denied) instead of the
+    /// phone's own library.
+    var fakePhotoLibrary: String?
+    /// What the stand-in Photos library's permission prompt answers (granted or denied).
+    var fakePhotoLibraryAnswer: String?
+    /// Start the app clock at this instant (ISO 8601, such as `2026-12-06T23:55:00Z`) instead of now; with
+    /// `-TGTimeScale` it then runs faster from there.
+    var clockStart: Date?
+    /// Fill an empty Journal with Walks and Sightings over the last few weeks, for screenshots and UI tests.
+    var seedJournal: Bool
 
     static func current(_ defaults: UserDefaults = .standard) -> DebugOptions {
         #if targetEnvironment(simulator)
@@ -48,7 +58,20 @@ struct DebugOptions {
             fakeCloudAccount: defaults.string(forKey: "TGFakeCloudAccount"),
             fakeCloudQuotaFull: defaults.bool(forKey: "TGFakeCloudQuotaFull"),
             fakeCloudOffline: defaults.bool(forKey: "TGFakeCloudOffline"),
-            fakeCloudPhotoDelay: defaults.double(forKey: "TGFakeCloudPhotoDelay")
+            fakeCloudPhotoDelay: defaults.double(forKey: "TGFakeCloudPhotoDelay"),
+            fakePhotoLibrary: defaults.string(forKey: "TGFakePhotoLibrary"),
+            fakePhotoLibraryAnswer: defaults.string(forKey: "TGFakePhotoLibraryAnswer"),
+            clockStart: defaults.string(forKey: "TGClockStart").flatMap { try? Date($0, strategy: .iso8601) },
+            seedJournal: defaults.bool(forKey: "TGSeedJournal")
+        )
+    }
+
+    /// The stand-in Photos library these options ask for, if any.
+    func photoLibrary() -> FakePhotoLibrary? {
+        guard let fakePhotoLibrary else { return nil }
+        return FakePhotoLibrary(
+            access: PhotoLibraryAccess(rawValue: fakePhotoLibrary) ?? .notDetermined,
+            promptAnswer: fakePhotoLibraryAnswer.flatMap(PhotoLibraryAccess.init(rawValue:)) ?? .granted
         )
     }
 

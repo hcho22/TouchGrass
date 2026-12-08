@@ -28,6 +28,16 @@ nonisolated enum L10n {
         static var syncNoticeBody: String { tr("home.syncNotice.body") }
         static var syncNoticeDetails: String { tr("home.syncNotice.details") }
         static var syncNoticeDismiss: String { tr("home.syncNotice.dismiss") }
+        static var todayNotYetTitle: String { tr("home.today.notYet.title") }
+        static var todayNotYetBody: String { format("home.today.notYet.body", WalkRules.barMinutes) }
+        static var todayWalkedTitle: String { tr("home.today.walked.title") }
+        static var todayWalkedBody: String { tr("home.today.walked.body") }
+        static func walkCountsForTitle(_ date: LocalDate) -> String {
+            format("home.walkCountsFor.title", date.representativeInstant().formatted(.dateTime.weekday(.wide)))
+        }
+        static func walkCountsForBody(_ date: LocalDate) -> String {
+            format("home.walkCountsFor.body", Journal.dateTitle(date))
+        }
     }
 
     enum Journal {
@@ -36,6 +46,58 @@ nonisolated enum L10n {
         static var emptyBody: String { tr("journal.empty.body") }
         static var emptyStart: String { tr("journal.empty.start") }
         static var photoPending: String { tr("journal.photoPending") }
+        static var modeLabel: String { tr("journal.mode.label") }
+        static var modeCalendar: String { tr("journal.mode.calendar") }
+        static var modeGrid: String { tr("journal.mode.grid") }
+        static var gridEmpty: String { tr("journal.grid.empty") }
+        static var previousMonth: String { tr("journal.previousMonth") }
+        static var nextMonth: String { tr("journal.nextMonth") }
+        static var today: String { tr("journal.today") }
+        static var walkedDay: String { tr("journal.walkedDay") }
+        static var notWalkedDay: String { tr("journal.notWalkedDay") }
+        static var noSightingsLeft: String { tr("journal.noSightingsLeft") }
+        static var onlyUnfinished: String { tr("journal.onlyUnfinished") }
+        static var favouriteBadge: String { tr("journal.favouriteBadge") }
+        static var openDayHint: String { tr("journal.openDay.hint") }
+        static var openDay: String { tr("journal.openDay") }
+        static var noSightingsLeftBody: String { tr("journal.noSightingsLeft.body") }
+        static var unfinishedBody: String { tr("journal.unfinished.body") }
+        static var walkWithoutSightingsBody: String { tr("journal.walkWithoutSightings.body") }
+        static var nothingYetToday: String { tr("journal.nothingYetToday") }
+        static var nothingOnDate: String { tr("journal.nothingOnDate") }
+        static var noLookalike: String { tr("journal.noLookalike") }
+        static var completedWalk: String { tr("journal.completedWalk") }
+        static var unfinishedWalk: String { tr("journal.unfinishedWalk") }
+        static var walkInProgress: String { tr("journal.walkInProgress") }
+        static var honourWalk: String { tr("journal.honourWalk") }
+
+        /// A calendar month, such as "December 2026".
+        static func monthTitle(_ month: LocalDate) -> String {
+            month.representativeInstant().formatted(.dateTime.month(.wide).year())
+        }
+
+        /// A date in full, such as "Sunday, 6 December 2026" in the Walker's own format.
+        static func dateTitle(_ date: LocalDate) -> String {
+            date.representativeInstant().formatted(.dateTime.weekday(.wide).day().month(.wide).year())
+        }
+
+        /// A date short enough for a navigation bar, such as "Sun, 6 Dec".
+        static func dayTitle(_ date: LocalDate) -> String {
+            date.representativeInstant().formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
+        }
+
+        /// A Favourite Sighting's VoiceOver description: its Lookalike when it has one (`A11Y-01`).
+        static func favouriteAccessibility(_ lookalike: String?) -> String {
+            lookalike.map { format("journal.favourite.accessibility", $0) } ?? tr("journal.favourite.accessibility.noLookalike")
+        }
+
+        static func walkHeading(startTime: Date) -> String {
+            format("journal.walk.heading", startTime.formatted(date: .omitted, time: .shortened))
+        }
+
+        static func walkMinutes(_ walkingSeconds: TimeInterval) -> String {
+            format("journal.walk.minutes", WalkProgress(walkingSeconds: walkingSeconds, sightingCount: 0).walkingMinutes)
+        }
 
         /// A Sighting's VoiceOver description: its Lookalike when it has one, its capture time otherwise (`A11Y-01`).
         static func sightingAccessibility(lookalike: String, capturedAt: Date) -> String {
@@ -51,12 +113,30 @@ nonisolated enum L10n {
             format("sighting.capturedAt", date.formatted(date: .complete, time: .shortened))
         }
         static var lookalikeLabel: String { tr("sighting.lookalike.label") }
+        static func belongsTo(_ date: LocalDate) -> String { format("sighting.belongsTo", Journal.dateTitle(date)) }
+        static var isFavourite: String { tr("sighting.isFavourite") }
+        static var makeFavourite: String { tr("sighting.makeFavourite") }
+        static var saveToPhotos: String { tr("sighting.saveToPhotos") }
+        static var savedToPhotos: String { tr("sighting.savedToPhotos") }
+        static var saveToPhotosFailed: String { tr("sighting.saveToPhotosFailed") }
+    }
+
+    enum Photos {
+        static var explainTitle: String { tr("photos.explain.title") }
+        static var explainBody: String { tr("photos.explain.body") }
+        static var deniedTitle: String { tr("photos.denied.title") }
+        static var deniedBody: String { tr("photos.denied.body") }
+        static var autoSaveDeniedBody: String { tr("photos.autoSaveDenied.body") }
     }
 
     enum Settings {
         static var title: String { tr("settings.title") }
         static var iCloudHeader: String { tr("settings.icloud.header") }
         static var iCloudFooter: String { tr("settings.icloud.footer") }
+        static var sightingsHeader: String { tr("settings.sightings.header") }
+        static var autoSaveTitle: String { tr("settings.autoSave.title") }
+        static var autoSaveBody: String { tr("settings.autoSave.body") }
+        static var autoSaveFooter: String { tr("settings.autoSave.footer") }
     }
 
     enum Sync {
@@ -162,6 +242,9 @@ nonisolated enum L10n {
         static var deleteMessage: String { tr("camera.delete.message") }
         static var deleteConfirm: String { tr("camera.delete.confirm") }
         static var deleteCancel: String { tr("camera.delete.cancel") }
+        static var autoSaved: String { tr("camera.autoSaved") }
+        static var autoSaveDenied: String { tr("camera.autoSaveDenied") }
+        static var autoSaveFailed: String { tr("camera.autoSaveFailed") }
         static func photoAccessibility(capturedAt: Date) -> String {
             format("camera.photo.accessibility", capturedAt.formatted(date: .omitted, time: .shortened))
         }

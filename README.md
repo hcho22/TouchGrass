@@ -4,12 +4,13 @@ An iPhone app that gets people who sit all day to take one real Walk of at least
 The product is defined in [docs/prd/v1.md](docs/prd/v1.md), its language in [GLOSSARY.md](GLOSSARY.md), and its lasting decisions in [docs/adr](docs/adr).
 Every screen and on-screen feature has one name in [FEATURE_MAP.md](FEATURE_MAP.md).
 
-The app covers milestones M1 and M2 of the PRD:
+The app covers milestones M1 to M3 of the PRD:
 
 - **M1, "A real Walk on a real iPhone":** start a Walk, count walking minutes from the phone's motion records while it is locked, end itself after about 5 minutes without walking, take Sightings with the in-app camera, and finish with an outcome.
 - **M2, "Sync that survives a new phone":** every Walk, Sighting, and Lookalike syncs through the Walker's private iCloud, works offline, merges concurrent changes without asking, and comes back after a reinstall or on a new phone.
   The Journal's grid shows every Sighting, with a detail screen for its Lookalike, and Settings shows the iCloud sync status.
   How sync works is recorded in [ADR 0005](docs/adr/0005-sync-through-cksyncengine-with-a-local-outbox.md).
+- **M3, "The Journal and Walked days":** the Walked-day engine (dates in the phone's time zone, Walks across midnight, time-zone changes), a Journal calendar where each Walked day shows its Favourite Sighting, a day view grouped by Walk, the Lookalike on the post-capture card and every Sighting, the complete Sighting detail screen, "Save to Photos" and per-iPhone auto-save with add-only Photos access, and Home saying whether today is a Walked day yet.
 
 ## Requirements
 
@@ -30,7 +31,8 @@ The scheme runs two test bundles:
 
 - `TouchGrassTests`: the walking-minute engine against the JSON fixtures in `TouchGrassTests/Fixtures`, outcome classification, the Walk lifecycle with on-device storage, photo metadata, the platform guardrails, and the string catalog.
   For M2 it adds the data model and its migration from the M1 store, and sync with two or three simulated devices on a fake iCloud: offline changes, conflicting Lookalike edits, deletions racing edits, two Plants, unavailable iCloud, switching iCloud accounts, and restore after a reinstall.
-- `TouchGrassUITests`: end-to-end flows in the simulator: Walks (completed, ended itself, no Sighting, Finish confirmation, motion and camera permissions, survival across termination), the Journal grid and Lookalike editing, restore after a reinstall, and the iCloud status and one-time notice.
+  For M3 it adds the Walked-day engine (midnight, time-zone changes, dates jumped over or shown twice, Walks in progress at midnight), Favourite Sightings with their default and fallback, the calendar's months, deleting Sightings, and saving to a stand-in Photos library.
+- `TouchGrassUITests`: end-to-end flows in the simulator: Walks (completed, ended itself, no Sighting, Finish confirmation, motion and camera permissions, survival across termination), the Journal grid and Lookalike editing, restore after a reinstall, the iCloud status and one-time notice, and for M3 the Journal calendar and day view, picking a Favourite Sighting, Save to Photos and auto-save with Photos access granted or denied, the Lookalike on the post-capture card, and a Walk across midnight.
 
 `scripts/check-guardrails.sh path/to/TouchGrass.app` checks any build, including Release, for location, Health, Watch, background modes, entitlements beyond CloudKit, and anything linked from outside the OS (`PLAT-03`, `PLAT-04`, `PLAT-05`, `BATT-01`, `DATA-01`).
 
@@ -73,13 +75,17 @@ Debug builds add tools that Release builds compile out entirely:
   - `-TGResetState YES` wipes the store, Sighting photos, and debug state at launch, like deleting and reinstalling the app.
   - `-TGFakeCloud /path/to/folder` syncs with a stand-in for iCloud kept in that folder instead of CloudKit, so restore after a reinstall works with `-TGResetState`, and two simulators given the same folder sync like two iPhones on one account.
     With it, `-TGFakeCloudAccount noAccount|restricted|temporarilyUnavailable` sets the account state, `-TGFakeCloudQuotaFull YES` fills the storage, `-TGFakeCloudOffline YES` cuts the connection, and `-TGFakeCloudPhotoDelay 3` holds each downloaded photo back 3 seconds to show the placeholders.
+  - `-TGFakePhotoLibrary notDetermined|granted|denied` replaces the Photos library with an in-memory stand-in in that access state, and `-TGFakePhotoLibraryAnswer granted|denied` sets what its permission prompt answers.
+  - `-TGClockStart 2026-12-06T23:50:00Z` starts the app clock at that instant; with `-TGTimeScale` it runs faster from there, for example to take a Walk across midnight.
+    Set the `TZ` environment variable, such as `TZ=Europe/London`, to choose the time zone.
+  - `-TGSeedJournal YES` fills an empty Journal with a few weeks of Walks and Sightings: Walked days with and without Lookalikes, a date with only an Unfinished Walk, a Walked day whose Sightings were deleted, a picked Favourite Sighting, and a Walk across midnight.
 
 ## Layout
 
-- `TouchGrass/Domain`: pure rules: the walking-minute engine, outcomes, local dates.
+- `TouchGrass/Domain`: pure rules: the walking-minute engine, outcomes, local dates, the Walked-day engine, Favourite Sightings, and the Journal by date.
 - `TouchGrass/Storage`: the versioned SwiftData store (with its migration from M1's version) and Sighting photo files.
 - `TouchGrass/Sync`: the sync coordinator, merge rules, record mapping, and the `CKSyncEngine` transport behind the `CloudTransport` protocol.
-- `TouchGrass/Motion`, `TouchGrass/Camera`: Core Motion and AVFoundation behind small protocols.
+- `TouchGrass/Motion`, `TouchGrass/Camera`, `TouchGrass/Photos`: Core Motion, AVFoundation, and add-only Photos behind small protocols.
 - `TouchGrass/Walk`: `WalkController`, the Walk lifecycle.
 - `TouchGrass/UI`: SwiftUI screens; all copy comes from `TouchGrass/Resources/Localizable.xcstrings` through `L10n` (`VOICE-04`).
 - `TouchGrass/Debug`: debug-only tools, including the fake iCloud.

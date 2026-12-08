@@ -19,13 +19,19 @@ Also called: restore screen, welcome back screen.
 
 ## Home
 Where: the screen the app opens to whenever no Walk is on screen.
-What: start a Walk, or get back to the Walk in progress, and open the Journal and Settings.
+What: start a Walk, or get back to the Walk in progress, see whether today is a Walked day yet, and open the Journal and Settings.
 
 ### Touch Grass hero
 Where: centre of the screen, a green walking figure in a pale circle above the "Touch Grass" title and the one-line tagline.
 What: tells the Walker what a day's Walk takes; it is not tappable.
 Also called: logo, title, tagline.
 Code: TouchGrass/UI/HomeView.swift
+
+### Today status
+Where: grey rounded card below the tagline, an icon in a circle beside a bold title and one line.
+What: says "Today's Walk is still out there" with a sun, or "Today is a Walked day" with a green seal once a Completed Walk started today (Start stays available for a bonus Walk); during a Walk that started before midnight it says "This Walk counts for <weekday>" with a moon, since its outcome goes to the date it started.
+Also called: today card, day status, Walked day status.
+Code: TouchGrass/UI/HomeView.swift (TodayStatusCard)
 
 ### Start a Walk
 Where: full-width green capsule button pinned to the bottom, shown when no Walk is in progress.
@@ -161,9 +167,9 @@ Where: dark rounded box just above the shutter, shown only when the camera fails
 What: says the camera isn't available or the Sighting couldn't be saved.
 
 ### Sighting saved card
-Where: white card in the middle of the camera right after a capture, showing the photo, "Sighting saved", and Delete and Done buttons side by side.
-What: Done keeps the Sighting and returns to the shutter; Delete asks "Delete this Sighting?" and removes it on Delete Sighting.
-Also called: review card, photo card, Sighting card.
+Where: white card in the middle of the camera right after a capture, showing the photo, "Sighting saved", the What does it look like? field, and Delete and Done buttons side by side; with auto-save on, a grey line under "Sighting saved" says "Also saved to Photos" or why it was not.
+What: the field gives the Sighting a Lookalike as the Walker types, and the photo shrinks while typing so Done stays in reach; Done keeps the Sighting and returns to the shutter; Delete asks "Delete this Sighting?" and removes it on Delete Sighting.
+Also called: review card, photo card, Sighting card, post-capture card.
 
 ## Finish screen
 Where: replaces the Walk screen, or Home if the Walk was minimized, when the Walk is finished or ends itself.
@@ -187,27 +193,73 @@ What: closes the finish screen and returns to Home.
 
 ## Journal
 Where: pushed from the Journal button on Home, with a back button to Home in the top-left corner and the large title "Journal".
-What: shows every Sighting as a photo grid, newest first, including Sightings of Unfinished Walks; the calendar arrives in a later milestone.
+What: the Walker's Sightings by date on a month calendar, or all at once in a grid; before the first Walk it shows Your Journal is waiting instead.
 Code: TouchGrass/UI/JournalView.swift
 
+### Calendar and All Sightings switch
+Where: full-width segmented control under the title, "Calendar" on the left and "All Sightings" on the right.
+What: one tap switches between the Journal calendar and the Sighting grid; the Journal opens on Calendar.
+Also called: view switch, mode picker.
+
+### Journal calendar
+Where: the Journal's main view under the switch: the month header, the month grid, and the selected-date panel, scrolling together.
+What: shows each Walked day with its Favourite Sighting, from the first month with a Walk to the current month.
+Also called: calendar, month view.
+Code: TouchGrass/UI/JournalCalendarView.swift
+
+### Month header
+Where: top of the calendar, the month and year centred between round previous and next chevron buttons; at the largest text sizes the buttons sit under the month.
+What: moves one month back or forward; previous stops at the first month with a Walk and next at the current month, each greying out at its end.
+Also called: month switcher, calendar arrows.
+
+### Month grid
+Where: below the month header, weekday initials over the month's dates in rounded square cells, seven to a week.
+What: a Walked day shows its Favourite Sighting as a darkened photo behind a white date number, or a pale green cell with a small leaf when its Sightings were all deleted; a date with only Unfinished Walks has a small grey dot under its number; today has a pale green cell and a green number; later dates are faded and not tappable; the selected date has a dark outline. Tapping a date selects it, and opens its day view when it has Sightings.
+Also called: date cells, calendar cells, day cells.
+
+### Selected-date panel
+Where: grey rounded card under the month grid, headed by the selected date in full with a "Walked day" seal or a "Not a Walked day" dot under it.
+What: shows the date's Favourite Sighting large with a "Favourite" badge and its Lookalike (or "No Lookalike yet"), and tapping it opens the day view; otherwise one line explains the date (only Unfinished Walks, with a See this date's Sightings button; Sightings all deleted; nothing yet today; no Walks). It starts on the most recent Walked day.
+Also called: panel, Favourite panel, preview card.
+
 ### Sighting grid
-Where: fills the screen below the title, square photo cells with thin gaps, three to a row at default text size and fewer at larger sizes.
-What: tapping a cell opens that Sighting's detail screen.
-Also called: Journal grid, photo grid.
+Where: the All Sightings side of the switch, square photo cells with thin gaps, three to a row at default text size and fewer at larger sizes.
+What: every Sighting newest first, Unfinished Walks' included; tapping a cell opens that Sighting's detail screen.
+Also called: Journal grid, photo grid, All Sightings.
 
 ### Photo on its way placeholder
-Where: in place of a photo, in a grid cell or on the Sighting detail screen, a grey square with a cloud-download icon; the detail screen adds a "Photo still on its way from iCloud" pill at the bottom of the photo.
+Where: in place of a photo in a grid cell, a calendar cell, the panel, the day view, or the Sighting detail screen, a grey square with a cloud-download icon; the detail screen adds a "Photo still on its way from iCloud" pill at the bottom of the photo.
 What: shows that a Sighting arrived from iCloud before its photo; the photo replaces it once downloaded.
 Also called: placeholder, downloading photo.
 
 ### Your Journal is waiting
-Where: centre of the Journal when there are no Sightings yet, a book icon above the title and a line about Sightings landing here, with a full-width green "Start a Walk" button.
+Where: centre of the Journal when there are no Walks or Sightings yet, a book icon above the title and a line about Sightings landing here, with a full-width green "Start a Walk" button.
 What: Start a Walk returns to Home and starts a Walk as Home's Start a Walk does.
 Also called: empty Journal.
 
+## Day view
+Where: pushed from a date with Sightings in the Journal calendar, or from the selected-date panel, with a back button and the short date as its title.
+What: every Sighting of one date, grouped by Walk in time order, with the Favourite Sighting marked.
+Also called: date view, day screen.
+Code: TouchGrass/UI/JournalDayView.swift
+
+### Day heading
+Where: top of the screen, the date in full above a "Walked day" seal or a "Not a Walked day" dot.
+What: says whether the date is a Walked day.
+
+### Walk sections
+Where: one per Walk with Sightings, headed "Walk at <time>" above its outcome badge ("Completed Walk", "Unfinished Walk", or "Walk in progress") and its walking minutes, with its Sightings below in two columns (one at the largest text sizes).
+What: tapping a Sighting's photo opens its detail screen; the Favourite Sighting has a "Favourite" badge on its photo.
+Also called: Walk groups.
+
+### Make Favourite star
+Where: right of each Sighting's Lookalike and capture time under its photo, on Walked days only; an outlined green star, or a filled one on the Favourite Sighting.
+What: tapping an outlined star makes that Sighting the date's Favourite Sighting.
+Also called: favourite star, star button.
+
 ## Sighting detail
-Where: pushed from a cell in the Journal grid, titled "Sighting", with a back button in the top-left corner.
-What: look at one Sighting's photo, give it a Lookalike, or delete it.
+Where: pushed from a Sighting in the Sighting grid or the day view, titled "Sighting", with a back button in the top-left corner.
+What: look at one Sighting, see its Walk, give it a Lookalike, save it to Photos, make it the Favourite, or delete it.
 Also called: Sighting screen.
 Code: TouchGrass/UI/SightingDetailView.swift
 
@@ -215,23 +267,58 @@ Code: TouchGrass/UI/SightingDetailView.swift
 Where: large rounded photo filling the width at the top, with "Taken" and the capture date and time below it.
 What: shows the Sighting; it is not tappable.
 
+### Walk outcome
+Where: below the capture time, a capsule badge "Completed Walk" with a green seal, "Unfinished Walk", or "Walk in progress", with an "Honour Walk" badge beside it for an Honour Walk; a Sighting taken after midnight on a Walk that started the day before adds a line "From a Walk on <date>".
+What: says how the Sighting's Walk turned out and which date it belongs to.
+Also called: outcome badge, Honour mark.
+
 ### What does it look like?
-Where: below the capture time, a bold label above a grey rounded text field with the same placeholder.
+Where: below the Walk outcome, a bold label above a grey rounded text field with the same placeholder.
 What: the Lookalike: whatever the Walker types is saved as they type, up to 80 characters, with no suggestions, autocorrection, or judgement.
 Also called: Lookalike field, caption.
 
+### Make Favourite
+Where: below the Lookalike field, a full-width pale green capsule button with a star, on Walked days only; when the Sighting already is the Favourite it reads "Favourite Sighting" with a filled star and is not a button.
+What: makes the Sighting its date's Favourite Sighting.
+Also called: favourite button.
+
+### Save to Photos
+Where: full-width pale green capsule button with a download icon, last on the screen.
+What: adds a copy of the Sighting to the Photos library, confirmed by a green "Saved to Photos" pill that floats up from the bottom; it works again on the same Sighting, and the first time it explains and asks for Photos access.
+Also called: save button, export.
+
 ### Delete Sighting
 Where: top-right corner, a round trash icon whose VoiceOver label is "Delete".
-What: asks "Delete this Sighting?"; Delete Sighting removes it from this iPhone and every other iPhone on the same iCloud and returns to the Journal.
+What: asks "Delete this Sighting?"; Delete Sighting removes it from this iPhone and every other iPhone on the same iCloud and returns to the previous screen; the Walk's outcome and its Walked day stay.
 Also called: trash button.
+
+## Photos access explanations
+Where: a sheet over the Sighting detail screen or Settings, when saving to Photos or turning on auto-save needs Photos access.
+What: explains Touch Grass only adds copies to the photo library, then asks iOS, or points to Settings when access is off.
+Code: TouchGrass/UI/PhotosAccessSheets.swift
+
+### Save Sightings to Photos
+Where: sheet shown the first time Save to Photos or auto-save needs access, with Continue and Not now buttons; it cannot be swiped away.
+What: Continue shows the iOS add-to-Photos prompt and carries on saving or turning auto-save on; Not now closes it.
+Also called: Photos explanation, Photos pre-prompt.
+
+### Photos access is off
+Where: sheet shown when Photos access is denied, with Open Settings and Close buttons; its message says the copy was not saved, or that auto-save is off.
+What: explains how to allow Photos access again; the Sighting stays in the Journal.
+Also called: Photos denied.
 
 ## Settings
 Where: pushed from the Settings button on Home, or from See why on the iCloud sync is off notice, with a back button in the top-left corner and the title "Settings" centred at the top.
-What: shows whether data is syncing with iCloud; the rest of Settings arrives in a later milestone.
+What: auto-save Sightings to Photos and the iCloud sync status; the rest of Settings arrives in a later milestone.
 Code: TouchGrass/UI/SettingsView.swift
 
+### Auto-save Sightings to Photos
+Where: first row, under the "Sightings" header, a switch beside its title and a line about adding each new Sighting, with a footer saying only this iPhone's new Sightings are saved; at the largest text sizes the switch sits under the text.
+What: while on, every Sighting taken on this iPhone is also added to the Photos library right after capture; it is off by default and set per iPhone, and turning it on explains and asks for Photos access first, staying off if access is denied.
+Also called: auto-save, auto-save switch.
+
 ### iCloud sync status
-Where: the only row, under the "iCloud sync" header, an icon beside a bold title and an explanation, with a footer saying the data is in the Walker's private iCloud; at the largest text sizes the icon sits above the text.
+Where: the row under the "iCloud sync" header, an icon beside a bold title and an explanation, with a footer saying the data is in the Walker's private iCloud; at the largest text sizes the icon sits above the text.
 What: says whether data is synced ("Synced with iCloud" with the last sync time), syncing, waiting for a connection, or not syncing and why: signed out or turned off for Touch Grass, restricted, needing attention, storage full, or not set up in this build.
 Also called: sync status, iCloud row.
 

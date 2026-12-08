@@ -1,6 +1,42 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "camera.autoSaveDenied" : {
+      "comment" : "Post-capture card line when auto-save could not add the Sighting because Photos access was taken away (PERM-05).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not saved to Photos: access is off, so auto-save is off now."
+          }
+        }
+      }
+    },
+    "camera.autoSaveFailed" : {
+      "comment" : "Post-capture card line when auto-save failed for another reason.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save a copy to Photos this time."
+          }
+        }
+      }
+    },
+    "camera.autoSaved" : {
+      "comment" : "Post-capture card line when auto-save added the Sighting to Photos (JRNL-10).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Also saved to Photos"
+          }
+        }
+      }
+    },
     "camera.close" : {
       "comment" : "Accessibility label of the camera close button.",
       "extractionState" : "manual",
@@ -613,6 +649,78 @@
         }
       }
     },
+    "home.today.notYet.body" : {
+      "comment" : "Home status line while the current date is not a Walked day yet; the number is the 10-minute bar (section 7.2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld walking minutes and one Sighting make today a Walked day."
+          }
+        }
+      }
+    },
+    "home.today.notYet.title" : {
+      "comment" : "Home status title while the current date is not a Walked day yet (section 7.2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's Walk is still out there"
+          }
+        }
+      }
+    },
+    "home.today.walked.body" : {
+      "comment" : "Home status line once the current date is a Walked day; Start stays available (WALK-13).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grass: touched. Another Walk today is a bonus for your Journal."
+          }
+        }
+      }
+    },
+    "home.today.walked.title" : {
+      "comment" : "Home status title once the current date is a Walked day (section 7.2, WALK-13).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today is a Walked day"
+          }
+        }
+      }
+    },
+    "home.walkCountsFor.body" : {
+      "comment" : "Home status line during a Walk that started before midnight; the argument is the date it started on (DAY-03).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It started before midnight, so it belongs to %@. Today still gets its own Walk."
+          }
+        }
+      }
+    },
+    "home.walkCountsFor.title" : {
+      "comment" : "Home status title during a Walk that started before midnight; the argument is the weekday it started on, such as Sunday (DAY-03).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Walk counts for %@"
+          }
+        }
+      }
+    },
     "home.walkInProgress" : {
       "comment" : "Home bar detail while a Walk is in progress (section 7.2).",
       "extractionState" : "manual",
@@ -633,6 +741,18 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "journal.completedWalk" : {
+      "comment" : "A Walk's outcome on the day view and the Sighting detail screen (JRNL-08).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completed Walk"
           }
         }
       }
@@ -673,6 +793,222 @@
         }
       }
     },
+    "journal.favourite.accessibility" : {
+      "comment" : "VoiceOver description of a date's Favourite Sighting; the argument is its Lookalike (A11Y-01).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favourite Sighting: %@"
+          }
+        }
+      }
+    },
+    "journal.favourite.accessibility.noLookalike" : {
+      "comment" : "VoiceOver description of a date's Favourite Sighting that has no Lookalike (A11Y-01).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favourite Sighting, no Lookalike"
+          }
+        }
+      }
+    },
+    "journal.favouriteBadge" : {
+      "comment" : "Badge on a date's Favourite Sighting in the calendar panel and the day view (JRNL-03).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favourite"
+          }
+        }
+      }
+    },
+    "journal.grid.empty" : {
+      "comment" : "Journal grid when there are Walks but no Sightings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Sightings yet. They land here as soon as you take one on a Walk."
+          }
+        }
+      }
+    },
+    "journal.honourWalk" : {
+      "comment" : "The neutral Honour mark on a Sighting's detail screen and the day view (HON-06); never suggests it counts for less.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Honour Walk"
+          }
+        }
+      }
+    },
+    "journal.mode.calendar" : {
+      "comment" : "Journal view switch: the month calendar (JRNL-01).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendar"
+          }
+        }
+      }
+    },
+    "journal.mode.grid" : {
+      "comment" : "Journal view switch: the grid of every Sighting (JRNL-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All Sightings"
+          }
+        }
+      }
+    },
+    "journal.mode.label" : {
+      "comment" : "Accessibility label of the control that switches the Journal between the calendar and the grid (JRNL-04).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Journal view"
+          }
+        }
+      }
+    },
+    "journal.nextMonth" : {
+      "comment" : "Accessibility label of the calendar's next-month button (JRNL-02).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next month"
+          }
+        }
+      }
+    },
+    "journal.noLookalike" : {
+      "comment" : "Shown in place of a Sighting's Lookalike when it has none; never a prompt to add one.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Lookalike yet"
+          }
+        }
+      }
+    },
+    "journal.noSightingsLeft" : {
+      "comment" : "Part of a calendar date's VoiceOver description for a Walked day whose Sightings were all deleted (JRNL-07).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no Sightings left"
+          }
+        }
+      }
+    },
+    "journal.noSightingsLeft.body" : {
+      "comment" : "Calendar panel for a Walked day whose Sightings were all deleted (JRNL-07, OQ-18).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every Sighting from this date was deleted, but it's still a Walked day. The leaf keeps its spot."
+          }
+        }
+      }
+    },
+    "journal.notWalkedDay" : {
+      "comment" : "Marks a date with only Unfinished Walks in the calendar panel and the day view (JRNL-05).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not a Walked day"
+          }
+        }
+      }
+    },
+    "journal.nothingOnDate" : {
+      "comment" : "Calendar panel for a past date with no Walk.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Walks on this date."
+          }
+        }
+      }
+    },
+    "journal.nothingYetToday" : {
+      "comment" : "Calendar panel for the current date when it has no Walk yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing here yet today. Start a Walk from Home and this square gets a photo."
+          }
+        }
+      }
+    },
+    "journal.onlyUnfinished" : {
+      "comment" : "Part of a calendar date's VoiceOver description for a date with only Unfinished Walks (JRNL-05).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unfinished Walks only, not a Walked day"
+          }
+        }
+      }
+    },
+    "journal.openDay" : {
+      "comment" : "Calendar panel button that opens the day view of a date with only Unfinished Walks (JRNL-03, JRNL-05).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See this date's Sightings"
+          }
+        }
+      }
+    },
+    "journal.openDay.hint" : {
+      "comment" : "VoiceOver hint of the calendar panel's Favourite Sighting, which opens the day view (JRNL-03).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows every Sighting from this date"
+          }
+        }
+      }
+    },
     "journal.photoPending" : {
       "comment" : "VoiceOver hint and caption for a Sighting whose photo has not downloaded yet (SYNC-08).",
       "extractionState" : "manual",
@@ -681,6 +1017,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Photo still on its way from iCloud"
+          }
+        }
+      }
+    },
+    "journal.previousMonth" : {
+      "comment" : "Accessibility label of the calendar's previous-month button (JRNL-02).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous month"
           }
         }
       }
@@ -705,6 +1053,114 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Journal"
+          }
+        }
+      }
+    },
+    "journal.today" : {
+      "comment" : "Part of a calendar date's VoiceOver description when it is the current date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        }
+      }
+    },
+    "journal.unfinished.body" : {
+      "comment" : "Calendar panel for a date with only Unfinished Walks (JRNL-05).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not a Walked day: the Walks here ended as Unfinished Walks. Their Sightings are kept all the same."
+          }
+        }
+      }
+    },
+    "journal.unfinishedWalk" : {
+      "comment" : "A Walk's outcome on the day view and the Sighting detail screen (JRNL-08).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unfinished Walk"
+          }
+        }
+      }
+    },
+    "journal.walk.heading" : {
+      "comment" : "Day view heading for one Walk; the argument is its start time (JRNL-03).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walk at %@"
+          }
+        }
+      }
+    },
+    "journal.walk.minutes" : {
+      "comment" : "Day view line with a Walk's walking minutes (JRNL-03).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld walking minute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld walking minutes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "journal.walkInProgress" : {
+      "comment" : "The outcome of a Walk that has not ended yet, on the day view and the Sighting detail screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walk in progress"
+          }
+        }
+      }
+    },
+    "journal.walkWithoutSightings.body" : {
+      "comment" : "Calendar panel for a date whose Walks have no Sightings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Walk happened here, but no Sightings came home from it."
+          }
+        }
+      }
+    },
+    "journal.walkedDay" : {
+      "comment" : "Marks a Walked day in the calendar panel, the day view, and VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walked day"
           }
         }
       }
@@ -793,6 +1249,102 @@
         }
       }
     },
+    "photos.autoSaveDenied.body" : {
+      "comment" : "Shown when auto-save cannot be turned on, or turned itself off, because Photos access is denied (PERM-05).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto-save is off because Touch Grass can't add to your photo library. Allow Photos access for Touch Grass in Settings, then turn auto-save back on. Your Sightings are safe in your Journal either way."
+          }
+        }
+      }
+    },
+    "photos.denied.body" : {
+      "comment" : "Shown when Save to Photos fails because access is denied (PERM-05).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch Grass can't add this copy to your photo library. To save Sightings there, allow Photos access for Touch Grass in Settings. Your Sightings are safe in your Journal either way."
+          }
+        }
+      }
+    },
+    "photos.denied.title" : {
+      "comment" : "Shown when Photos add-only access is denied (PERM-05).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos access is off"
+          }
+        }
+      }
+    },
+    "photos.explain.body" : {
+      "comment" : "Explanation shown before the Photos add-only permission prompt; clear first, cheeky second (PERM-05, VOICE-03).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next, iOS asks whether Touch Grass may add photos to your library. It can only add copies there: it never sees the photos you already have, and your Sightings stay in your Journal either way."
+          }
+        }
+      }
+    },
+    "photos.explain.title" : {
+      "comment" : "Explanation shown before the Photos add-only permission prompt (PERM-05, PRIV-01).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save Sightings to Photos"
+          }
+        }
+      }
+    },
+    "settings.autoSave.body" : {
+      "comment" : "Settings line under the auto-save switch (JRNL-10).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adds each new Sighting to your photo library right after you take it."
+          }
+        }
+      }
+    },
+    "settings.autoSave.footer" : {
+      "comment" : "Settings footer under the auto-save switch (JRNL-10, OQ-22, PERM-06).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Sightings taken on this iPhone after you turn it on are saved. Touch Grass only ever adds to your photo library and never looks at it."
+          }
+        }
+      }
+    },
+    "settings.autoSave.title" : {
+      "comment" : "Settings switch for auto-saving new Sightings to Photos (JRNL-10).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto-save Sightings to Photos"
+          }
+        }
+      }
+    },
     "settings.icloud.footer" : {
       "comment" : "Footer of the iCloud sync section about privacy (PRIV-02, VOICE-03).",
       "extractionState" : "manual",
@@ -817,6 +1369,18 @@
         }
       }
     },
+    "settings.sightings.header" : {
+      "comment" : "Settings section header for Sighting options.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sightings"
+          }
+        }
+      }
+    },
     "settings.title" : {
       "comment" : "Title of the Settings screen.",
       "extractionState" : "manual",
@@ -825,6 +1389,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Settings"
+          }
+        }
+      }
+    },
+    "sighting.belongsTo" : {
+      "comment" : "Sighting detail line naming the date the Sighting belongs to, the date its Walk started (SIGHT-03).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From a Walk on %@"
           }
         }
       }
@@ -841,6 +1417,18 @@
         }
       }
     },
+    "sighting.isFavourite" : {
+      "comment" : "Sighting detail and day view mark for the date's Favourite Sighting (JRNL-06).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favourite Sighting"
+          }
+        }
+      }
+    },
     "sighting.lookalike.label" : {
       "comment" : "Label and placeholder of the Lookalike field. It never judges (SIGHT-09).",
       "extractionState" : "manual",
@@ -849,6 +1437,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "What does it look like?"
+          }
+        }
+      }
+    },
+    "sighting.makeFavourite" : {
+      "comment" : "Button that makes a Sighting its date's Favourite Sighting (JRNL-06, JRNL-08).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make Favourite"
+          }
+        }
+      }
+    },
+    "sighting.saveToPhotos" : {
+      "comment" : "Sighting detail button that adds a copy to the Photos library (JRNL-09).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save to Photos"
+          }
+        }
+      }
+    },
+    "sighting.saveToPhotosFailed" : {
+      "comment" : "Shown when adding a copy to the Photos library failed for a reason other than access.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save to Photos. Try again in a moment."
+          }
+        }
+      }
+    },
+    "sighting.savedToPhotos" : {
+      "comment" : "Confirmation after a copy was added to the Photos library (JRNL-09).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved to Photos"
           }
         }
       }

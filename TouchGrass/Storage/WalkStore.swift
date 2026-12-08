@@ -290,20 +290,23 @@ final class WalkStore {
         }
     }
 
+    /// What the Walked-day engine needs from every Walk of the current account.
+    func walkedDayEntries() throws -> [WalkedDays.Entry] {
+        try allWalks().compactMap { walk in
+            walk.localStartDate.map { WalkedDays.Entry(startDate: $0, outcome: walk.isInProgress ? nil : walk.outcome ?? .unfinished) }
+        }
+    }
+
     /// The local dates on which a Completed Walk started (`DAY-01`, `WALK-12`).
     ///
     /// Always computed from the Walk records, so a merge from another device is reflected at once (`SYNC-07`).
     func walkedDays() throws -> Set<LocalDate> {
-        let entries = try allWalks().compactMap { walk -> WalkedDays.Entry? in
-            guard let date = walk.localStartDate else { return nil }
-            return WalkedDays.Entry(startDate: date, outcome: walk.outcome)
-        }
-        return WalkedDays.walkedDays(in: entries)
+        WalkedDays.walkedDays(in: try walkedDayEntries())
     }
 
     // MARK: Plant, preferences, Streak Freezes, Favourite Sightings
     //
-    // M2 stores and syncs these; the screens that change them arrive in later milestones.
+    // M2 stores and syncs these; the Favourite Sighting pick has its screens from M3, the rest from later milestones.
 
     func plants() throws -> [Plant] {
         let account = account
@@ -365,21 +368,56 @@ final class WalkStore {
     }
 
     func favouriteSighting(on date: LocalDate) throws -> FavouriteSighting? {
-        let id = StableID.favouriteSighting(on: date), account = account
+        try favouriteSighting(on: date, ownedBy: account)
+    }
+
+    private func favouriteSighting(on date: LocalDate, ownedBy account: String) throws -> FavouriteSighting? {
+        let id = StableID.favouriteSighting(on: date)
         var descriptor = FetchDescriptor<FavouriteSighting>(predicate: #Predicate { $0.account == account && $0.id == id })
         descriptor.fetchLimit = 1
         return try context.fetch(descriptor).first
     }
 
+    /// Makes `sighting` the Favourite Sighting of `date`, the date its Walk started (`JRNL-06`).
+    ///
+    /// The pick belongs to the Sighting's account, like everything recorded for a Walk, and syncs so the most recent
+    /// pick on any device wins (`SYNC-04`).
     func chooseFavourite(_ sighting: Sighting, on date: LocalDate, at instant: Date) throws {
-        if let existing = try favouriteSighting(on: date) {
+        let owner = sighting.account
+        if let existing = try favouriteSighting(on: date, ownedBy: owner) {
+            guard existing.sightingID != sighting.id else { return }
             existing.sightingID = sighting.id
             existing.chosenAt = instant
         } else {
-            insert(FavouriteSighting(date: date, sightingID: sighting.id, chosenAt: instant))
+            insert(FavouriteSighting(date: date, sightingID: sighting.id, chosenAt: instant), ownedBy: owner)
         }
-        markForSave(CloudRecordID(.favouriteSighting, StableID.favouriteSighting(on: date)))
+        markForSave(CloudRecordID(.favouriteSighting, StableID.favouriteSighting(on: date)), ownedBy: owner)
         try commit()
+    }
+
+    // MARK: Journal
+
+    /// The Journal arranged by date, from the current account's Walks, Sightings, and Favourite Sighting picks.
+    func journalIndex() throws -> JournalIndex {
+        let walks = try allWalks().compactMap { walk -> JournalIndex.Walk? in
+            guard let date = walk.localStartDate else { return nil }
+            return JournalIndex.Walk(
+                id: walk.id,
+                startTime: walk.startTime,
+                startDate: date,
+                outcome: walk.isInProgress ? nil : walk.outcome ?? .unfinished,
+                isHonourWalk: walk.isHonourWalk,
+                walkingSeconds: walk.walkingSeconds
+            )
+        }
+        let sightings = try allSightings().map {
+            JournalIndex.Sighting(id: $0.id, walkID: $0.walkID, capturedAt: $0.capturedAt, lookalike: $0.lookalike, photoFileName: $0.photoFileName)
+        }
+        var picks: [LocalDate: UUID] = [:]
+        for pick in try favouriteSightings() {
+            if let date = LocalDate(pick.date) { picks[date] = pick.sightingID }
+        }
+        return JournalIndex(walks: walks, sightings: sightings, picks: picks)
     }
 
     // MARK: Sync outbox

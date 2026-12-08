@@ -17,13 +17,14 @@ struct GuardrailTests {
         #expect(info["UIBackgroundModes"] == nil, "BATT-01: no background execution during a Walk")
     }
 
-    @Test func onlyCameraAndMotionPurposeStrings() {
-        // M1 asks for exactly these two; notifications and Photos adding arrive in later milestones (PERM-06).
+    @Test func onlyCameraMotionAndPhotosAddingPurposeStrings() {
+        // M1 asks for camera and motion, M3 for adding to Photos; notifications arrive in M5. Never Photos reading,
+        // location, contacts, or Health (PERM-06).
         let usage = Set(info.keys.filter { $0.hasSuffix("UsageDescription") })
-        #expect(usage == ["NSCameraUsageDescription", "NSMotionUsageDescription"])
+        #expect(usage == ["NSCameraUsageDescription", "NSMotionUsageDescription", "NSPhotoLibraryAddUsageDescription"])
     }
 
-    @Test(arguments: ["NSCameraUsageDescription", "NSMotionUsageDescription"])
+    @Test(arguments: ["NSCameraUsageDescription", "NSMotionUsageDescription", "NSPhotoLibraryAddUsageDescription"])
     func purposeStringsComeFromTheCatalog(key: String) throws {
         let plain = try #require(info[key] as? String)
         #expect(!plain.isEmpty)
@@ -34,6 +35,7 @@ struct GuardrailTests {
     @Test func purposeStringsSayWhatTheyAreFor() {
         #expect((info["NSCameraUsageDescription"] as? String)?.contains("Sightings") == true)
         #expect((info["NSMotionUsageDescription"] as? String)?.contains("walking minutes") == true)
+        #expect((info["NSPhotoLibraryAddUsageDescription"] as? String)?.contains("Sightings to your photo library") == true)
     }
 
     /// The default build carries no iCloud entitlement, so it must never create a CloudKit container, which would

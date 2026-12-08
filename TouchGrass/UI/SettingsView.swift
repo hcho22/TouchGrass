@@ -1,11 +1,24 @@
 import SwiftUI
 
-/// Settings, minimal version: the iCloud sync status (`SET-04`). M5 adds the rest of `SET-01`.
+/// Settings, so far: auto-save Sightings to Photos (`JRNL-10`) and the iCloud sync status (`SET-04`), in the order
+/// section 7.11 gives. M5 adds the rest of `SET-01`.
 struct SettingsView: View {
     let sync: SyncCoordinator
+    let photoSaver: PhotoSaver
+
+    @State private var photosSheet: PhotosSheet?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         List {
+            Section {
+                autoSaveRow
+            } header: {
+                Text(L10n.Settings.sightingsHeader)
+            } footer: {
+                Text(L10n.Settings.autoSaveFooter)
+            }
+
             Section {
                 SyncStatusRow(status: sync.status, lastSynced: sync.lastSyncedAt)
             } header: {
@@ -16,6 +29,60 @@ struct SettingsView: View {
         }
         .navigationTitle(L10n.Settings.title)
         .task { await sync.refreshAccountStatus() }
+        .photosAccessSheets($photosSheet) {
+            Task { await turnOnAutoSave() }
+        }
+    }
+
+    /// The auto-save switch; at accessibility text sizes it sits under its text so the text keeps the full width
+    /// (`A11Y-02`).
+    @ViewBuilder
+    private var autoSaveRow: some View {
+        let isOn = Binding(get: { photoSaver.isAutoSaveOn }, set: { setAutoSave($0) })
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 10) {
+                autoSaveText
+                Toggle(L10n.Settings.autoSaveTitle, isOn: isOn)
+                    .labelsHidden()
+                    .tint(Theme.grass)
+                    .accessibilityIdentifier("settings.autoSave")
+            }
+            .padding(.vertical, 4)
+        } else {
+            Toggle(isOn: isOn) { autoSaveText }
+                .tint(Theme.grass)
+                .padding(.vertical, 4)
+                .accessibilityIdentifier("settings.autoSave")
+        }
+    }
+
+    private var autoSaveText: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(L10n.Settings.autoSaveTitle)
+            Text(L10n.Settings.autoSaveBody)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    /// Turning auto-save on asks for add-only Photos access the first time, after an explanation, and stays off
+    /// when access is denied (`PERM-05`).
+    private func setAutoSave(_ isOn: Bool) {
+        guard isOn else {
+            Task { await photoSaver.setAutoSave(false) }
+            return
+        }
+        switch photoSaver.access {
+        case .notDetermined: photosSheet = .explanation
+        case .denied: photosSheet = .autoSaveDenied
+        case .granted: Task { await turnOnAutoSave() }
+        }
+    }
+
+    private func turnOnAutoSave() async {
+        if await photoSaver.setAutoSave(true) != .granted {
+            photosSheet = .autoSaveDenied
+        }
     }
 }
 

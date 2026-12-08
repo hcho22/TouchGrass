@@ -21,6 +21,10 @@ final class WalkStore {
 
     /// Goes up with every saved change, from this device or from sync, so screens know to read again.
     private(set) var revision = 0
+    /// Goes up with every saved change to a Walk or a Streak Freeze spend, the only records the Streak, Streak
+    /// Freezes, and Growth are computed from (`DATA-03`), and with every switch of iCloud account, which changes
+    /// whose records those are; they are recomputed only when this changes.
+    private(set) var progressRevision = 0
 
     /// The iCloud account whose records this store shows and changes; empty until the first sign-in.
     /// Every read below only sees this account's records. A new Walk belongs to it; everything recorded for a Walk belongs
@@ -66,6 +70,8 @@ final class WalkStore {
 
     /// Saves the pending changes, then tells observers.
     func commit() throws {
+        let touchesProgress = (context.insertedModelsArray + context.changedModelsArray + context.deletedModelsArray)
+            .contains { $0 is Walk || $0 is StreakFreezeSpend }
         do {
             try context.save()
         } catch {
@@ -75,6 +81,7 @@ final class WalkStore {
             throw error
         }
         revision += 1
+        if touchesProgress { progressRevision += 1 }
         let added = outboxAdded, removed = outboxRemoved
         outboxAdded = []
         outboxRemoved = []
@@ -129,6 +136,7 @@ final class WalkStore {
             account = previous
             throw error
         }
+        progressRevision += 1
         accountObserver?()
     }
 
@@ -360,6 +368,41 @@ final class WalkStore {
         markForSave(CloudRecordID(.streakFreezeSpend, spend.id))
         try commit()
         return spend
+    }
+
+    func streakFreezeSpend(id: UUID) throws -> StreakFreezeSpend? {
+        let account = account
+        var descriptor = FetchDescriptor<StreakFreezeSpend>(predicate: #Predicate { $0.account == account && $0.id == id })
+        descriptor.fetchLimit = 1
+        return try context.fetch(descriptor).first
+    }
+
+    /// Takes back an advance Streak Freeze before its date begins (`FRZ-06`). The record stays, marked with the moment
+    /// it was taken back, so every device agrees on it (`SYNC-06`).
+    func takeBack(_ spend: StreakFreezeSpend, at instant: Date) throws {
+        guard spend.withdrawnAt == nil else { return }
+        spend.withdrawnAt = instant
+        markForSave(CloudRecordID(.streakFreezeSpend, spend.id), ownedBy: spend.account)
+        try commit()
+    }
+
+    /// What the Progress engine needs from every Walk and Streak Freeze spend of the current account (`DATA-03`).
+    func progressRecords() throws -> (walks: [ProgressEngine.Walk], spends: [ProgressEngine.Spend]) {
+        let walks = try allWalks().compactMap { walk -> ProgressEngine.Walk? in
+            guard let date = walk.localStartDate else { return nil }
+            return ProgressEngine.Walk(
+                id: walk.id,
+                startDate: date,
+                endTime: walk.endTime,
+                outcome: walk.isInProgress ? nil : walk.outcome ?? .unfinished,
+                barMetAt: walk.barMetAt
+            )
+        }
+        let spends = try streakFreezeSpends().compactMap { spend -> ProgressEngine.Spend? in
+            guard let date = LocalDate(spend.coveredDate) else { return nil }
+            return ProgressEngine.Spend(id: spend.id, coveredDate: date, spentAt: spend.spentAt, withdrawnAt: spend.withdrawnAt)
+        }
+        return (walks, spends)
     }
 
     func favouriteSightings() throws -> [FavouriteSighting] {

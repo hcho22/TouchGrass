@@ -8,6 +8,18 @@ enum Theme {
     static let onGrass = Color("OnAccent")
     static let ringTrack = Color(uiColor: .systemGray5)
     static let cardBackground = Color(uiColor: .secondarySystemBackground)
+    /// The Wilting badge's text and icon: a dry mustard that meets AA contrast in both appearances (`A11Y-03`).
+    static let wilting = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0.88, green: 0.75, blue: 0.38, alpha: 1)
+            : UIColor(red: 0.50, green: 0.39, blue: 0.0, alpha: 1)
+    })
+    /// Streak Freezes and the Journal's frost mark: an icy blue that meets AA contrast in both appearances (`A11Y-03`).
+    static let frost = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0.49, green: 0.77, blue: 0.96, alpha: 1)
+            : UIColor(red: 0.08, green: 0.41, blue: 0.66, alpha: 1)
+    })
     static let titleFont = Font.system(.largeTitle, design: .rounded, weight: .bold)
     static let headlineFont = Font.system(.title2, design: .rounded, weight: .bold)
 }
@@ -178,12 +190,23 @@ actor ThumbnailLoader {
 /// A number with a label under it, on a card.
 struct StatTile: View {
     let label: String
-    let value: Int
+    let value: String
     let identifier: String
+
+    init(label: String, value: Int, identifier: String) {
+        self.init(label: label, text: value.formatted(), identifier: identifier)
+    }
+
+    /// A tile whose value is already text, such as "+1".
+    init(label: String, text: String, identifier: String) {
+        self.label = label
+        value = text
+        self.identifier = identifier
+    }
 
     var body: some View {
         VStack(spacing: 4) {
-            Text(value, format: .number)
+            Text(value)
                 .font(.system(.title, design: .rounded, weight: .bold))
                 .monospacedDigit()
             Text(label)

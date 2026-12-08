@@ -35,39 +35,73 @@ nonisolated struct TimeZoneTimeline: Equatable, Sendable, Codable {
         return true
     }
 
-    /// Every local date the phone showed between `start` and `end`, as the time zones in effect showed them.
-    ///
-    /// A time zone's own rule changes are included: a zone that skipped a date (as Samoa did in 2011) never shows it.
-    func shownDates(from start: Date, to end: Date, current: TimeZone) -> Set<LocalDate> {
-        guard start <= end else { return [] }
-        var segments: [(from: Date, to: Date, zone: TimeZone)] = []
+    /// One stretch of time and the zone the phone was in during it, as `from ..< to`.
+    nonisolated struct Segment: Equatable, Sendable {
+        var from: Date
+        var to: Date
+        var zone: TimeZone
+    }
+
+    /// The zones in effect over all time: the recorded ones, then the phone's current zone from `now` on when the
+    /// app has not recorded it yet. The first segment also covers everything before it.
+    func segments(now: Date, current: TimeZone) -> [Segment] {
         let all = entries.isEmpty ? [Entry(since: .distantPast, identifier: current.identifier)] : entries
+        var segments: [Segment] = []
         for (index, entry) in all.enumerated() {
             let from = index == 0 ? Date.distantPast : entry.since
             let to = index + 1 < all.count ? all[index + 1].since : Date.distantFuture
-            segments.append((from, to, entry.timeZone))
+            segments.append(Segment(from: from, to: to, zone: entry.timeZone))
         }
         // The phone's zone right now holds from now on, even before the app has recorded it.
         if let last = segments.last, last.zone.identifier != current.identifier {
-            segments[segments.count - 1].to = end
-            segments.append((end, .distantFuture, current))
+            segments[segments.count - 1].to = max(now, last.from)
+            segments.append(Segment(from: max(now, last.from), to: .distantFuture, zone: current))
         }
+        return segments
+    }
 
-        var shown = Set<LocalDate>()
-        for segment in segments {
-            let from = max(segment.from, start)
-            // A segment ends just before the next one starts: the instant of a change already shows the new zone.
-            let to = min(segment.to.addingTimeInterval(-0.001), end)
-            guard from <= to else { continue }
-            var calendar = Calendar(identifier: .gregorian)
-            calendar.timeZone = segment.zone
-            var cursor = from
-            while cursor <= to {
-                shown.insert(LocalDate(cursor, in: segment.zone))
-                guard let day = calendar.dateInterval(of: .day, for: cursor), day.end > cursor else { break }
-                cursor = day.end
-            }
+    /// The zone the phone was in at `instant`, from `segments(now:current:)` (`DAY-05`).
+    static func zone(at instant: Date, segments: [Segment]) -> TimeZone? {
+        segments.last { $0.from <= instant }?.zone
+    }
+
+    /// The end of `date`: the moment after which the phone never shows `date` or an earlier date again (`DAY-05`).
+    ///
+    /// It is local midnight at the end of the date in the zone the phone was in then. A date a time-zone change makes
+    /// the phone show a second time ends after its second occurrence (`DAY-08`), and a date the phone jumped over
+    /// ends at the jump.
+    static func end(of date: LocalDate, segments: [Segment]) -> Date {
+        var end = Date.distantPast
+        for segment in segments where segment.from < segment.to {
+            let next = Self.startOfDay(date.next, in: segment.zone)
+            // This stretch showed `date` or an earlier one for a while: from its start until the next date began.
+            if segment.from < next { end = max(end, min(segment.to, next)) }
         }
-        return shown
+        return end
+    }
+
+    /// The first moment of `date` in `zone`, or of the first date after it that the zone shows.
+    static func startOfDay(_ date: LocalDate, in zone: TimeZone) -> Date {
+        let calendar = LocalDate.calendar(in: zone)
+        let components = DateComponents(year: date.year, month: date.month, day: date.day)
+        guard let guess = calendar.date(from: components) else { return date.representativeInstant(in: zone) }
+        // A date a zone skipped entirely resolves into the next one; the start of that day is still the right
+        // boundary, since every instant before it shows an earlier date.
+        return calendar.startOfDay(for: guess)
+    }
+
+    /// Whether the phone showed `date` at some moment before `now`, as the time zones in effect showed it.
+    ///
+    /// A date a time-zone change jumps over is never shown, and neither is a date a zone's own rules skip (as Samoa
+    /// skipped 30 December 2011).
+    static func wasShown(_ date: LocalDate, segments: [Segment], before now: Date) -> Bool {
+        for segment in segments where segment.from < segment.to {
+            let start = startOfDay(date, in: segment.zone)
+            // The zone skipped this date altogether.
+            guard LocalDate(start, in: segment.zone) == date else { continue }
+            let end = startOfDay(date.next, in: segment.zone)
+            if max(start, segment.from) < min(end, segment.to, now) { return true }
+        }
+        return false
     }
 }

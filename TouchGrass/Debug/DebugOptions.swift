@@ -39,6 +39,10 @@ struct DebugOptions {
     var clockStart: Date?
     /// Fill an empty Journal with Walks and Sightings over the last few weeks, for screenshots and UI tests.
     var seedJournal: Bool
+    /// Fill an empty store with a history of dates ending yesterday, such as `w7 m1`. See `ProgressSeed`.
+    var seedProgress: String?
+    /// Name the Plant, which onboarding does from M5.
+    var plantName: String?
 
     static func current(_ defaults: UserDefaults = .standard) -> DebugOptions {
         #if targetEnvironment(simulator)
@@ -62,7 +66,9 @@ struct DebugOptions {
             fakePhotoLibrary: defaults.string(forKey: "TGFakePhotoLibrary"),
             fakePhotoLibraryAnswer: defaults.string(forKey: "TGFakePhotoLibraryAnswer"),
             clockStart: defaults.string(forKey: "TGClockStart").flatMap { try? Date($0, strategy: .iso8601) },
-            seedJournal: defaults.bool(forKey: "TGSeedJournal")
+            seedJournal: defaults.bool(forKey: "TGSeedJournal"),
+            seedProgress: defaults.string(forKey: "TGSeedProgress"),
+            plantName: defaults.string(forKey: "TGPlantName")
         )
     }
 

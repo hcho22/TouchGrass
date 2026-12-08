@@ -75,6 +75,11 @@ final class AppEnvironment {
             let photos = SightingPhotoStore(directory: SightingPhotoStore.defaultDirectory)
             let photoSaver = PhotoSaver(library: photoLibrary)
             let controller = WalkController(store: store, photos: photos, motion: motion, clock: clock, photoSaver: photoSaver)
+            #if DEBUG
+            if let script = options.seedProgress {
+                ProgressSeed.fill(store: store, script: script, plantName: options.plantName, now: clock.now())
+            }
+            #endif
             controller.restore()
             let firstLaunch = FirstLaunch(store: store)
             // Sync keeps wall-clock time, even when a debug build speeds up the Walk clock.
@@ -96,7 +101,7 @@ final class AppEnvironment {
         try? fileManager.removeItem(at: CloudKitTransport.defaultStateURL)
         for key in [
             WalkController.pendingFinishKey, AppClock.debugAnchorKey, AppClock.debugOriginKey, "TGFieldBattery", FirstLaunch.doneKey,
-            TimeZoneHistory.key, PhotoSaver.autoSaveKey,
+            TimeZoneHistory.key, PhotoSaver.autoSaveKey, StreakFreezeNotices.shownKey, StreakFreezeNotices.dismissedKey,
             SyncCoordinator.noticeSeenKey, SyncCoordinator.lastSyncedKey, "TGFakeCloudToken", "TGFakeCloudZoneGeneration",
         ] {
             UserDefaults.standard.removeObject(forKey: key)

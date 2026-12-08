@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<ellipse cx="256" cy="448" rx="170" ry="24" fill="#6E4526"/>
+<path d="M96 446 Q256 398 416 446 Q256 470 96 446 Z" fill="#8A5A36"/>
+<path d="M150 434 Q200 414 250 420" stroke="#A8744A" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M125.5 440 Q128.0 429.2 128.0 422.0 Q129.5 431.0 130.5 440 Z" fill="#2E7D32"/>
+<path d="M137.5 440 Q140.0 425.6 140.0 416.0 Q141.5 428.0 142.5 440 Z" fill="#2E7D32"/>
+<path d="M373.5 440 Q376.0 428.0 376.0 420.0 Q377.5 430.0 378.5 440 Z" fill="#2E7D32"/>
+<path d="M385.5 440 Q388.0 431.6 388.0 426.0 Q389.5 433.0 390.5 440 Z" fill="#2E7D32"/>
+<path d="M232.6 426 Q185.8 436 154.6 446" stroke="#5E3A1F" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M279.4 426 Q326.2 436 357.4 446" stroke="#5E3A1F" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M217.0 436 C221.0 380 239.0 275 239.0 215 L273.0 215 C273.0 275 291.0 380 295.0 436 Z" fill="#7A4E2C"/>
+<path d="M256.0 293.75 Q207.0 273.75 179.0 213.0" stroke="#7A4E2C" stroke-width="15.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M256.0 293.75 Q305.0 273.75 333.0 213.0" stroke="#7A4E2C" stroke-width="15.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="169.2" cy="199.0" r="77.0" fill="#B94A22"/>
+<circle cx="342.8" cy="199.0" r="77.0" fill="#B94A22"/>
+<circle cx="211.2" cy="119.2" r="84.0" fill="#E0782F"/>
+<circle cx="303.6" cy="122.0" r="81.2" fill="#E0782F"/>
+<circle cx="256.0" cy="171.0" r="100.8" fill="#E0782F"/>
+<circle cx="249.0" cy="236.8" r="70.0" fill="#E0782F"/>
+<circle cx="256.0" cy="91.2" r="63.0" fill="#E0782F"/>
+<circle cx="221.0" cy="129.0" r="28.0" fill="#F2B134" opacity="0.8"/>
+<path d="M150.0 436.0 Q142.1 425.7 129.3 428.5 Q137.3 438.8 150.0 436.0 Z" fill="#E9A23B"/>
+<path d="M330.0 440.0 Q342.4 443.9 351.3 434.3 Q338.8 430.4 330.0 440.0 Z" fill="#E9A23B"/>
+<path d="M390.0 432.0 Q378.0 427.0 368.3 435.8 Q380.4 440.8 390.0 432.0 Z" fill="#E9A23B"/>
+<path d="M120.0 300.0 Q119.4 313.0 131.0 319.1 Q131.6 306.0 120.0 300.0 Z" fill="#E9A23B"/>
+<path d="M400.0 330.0 Q388.4 336.0 389.0 349.1 Q400.6 343.0 400.0 330.0 Z" fill="#E9A23B"/>
+</svg>

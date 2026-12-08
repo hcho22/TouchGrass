@@ -17,7 +17,13 @@ struct RootView: View {
                 FirstLaunchView(firstLaunch: firstLaunch, store: controller.store)
                     .transition(.opacity)
             } else if let finished = controller.finishedWalk {
-                FinishView(finished: finished) {
+                let progress = controller.walkerProgress()
+                FinishView(
+                    finished: finished,
+                    moment: progress.moment(forWalk: finished.id),
+                    today: progress.today,
+                    plantName: controller.plantName()
+                ) {
                     controller.acknowledgeFinish()
                 }
                 .transition(.opacity)

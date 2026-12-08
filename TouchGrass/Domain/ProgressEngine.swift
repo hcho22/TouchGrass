@@ -299,7 +299,8 @@ nonisolated struct WalkerProgress: Equatable, Sendable {
     /// How many times the Streak broke.
     var breaks: Int
     /// The dates that ended without being a Walked day while a Streak Freeze could keep the Streak alive: covered in
-    /// advance, or missed while the Streak was alive and at least one Streak Freeze was held. The share of them a Streak
+    /// advance, or missed while the Streak was above zero and at least one Streak Freeze was held. Misses after the
+    /// Streak has already broken are not counted, because no Streak Freeze can save them. The share of them a Streak
     /// Freeze covers is `MEAS-08`.
     var savableMisses: Set<LocalDate>
 

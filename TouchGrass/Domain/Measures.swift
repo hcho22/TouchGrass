@@ -132,7 +132,7 @@ nonisolated struct MeasuresSnapshot: Sendable, Equatable {
     /// `MEAS-07`: Sightings, and how many of them have a Lookalike.
     var sightings: Int
     var sightingsWithLookalike: Int
-    /// `MEAS-08`: missed dates a Streak Freeze could have covered, and how many one did.
+    /// `MEAS-08`: missed dates on which a Streak Freeze could have kept the Streak alive, and how many one covered.
     var savableMisses: Int
     var streakFreezeSaves: Int
 

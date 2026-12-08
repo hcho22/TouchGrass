@@ -5,24 +5,16 @@ import SwiftUI
 //
 // It exists only in Debug and Beta builds: the Beta configuration, used for TestFlight, adds the `BETA` compilation
 // condition, and the Release configuration, used for the App Store, compiles everything in this folder out.
-// `scripts/check-beta-build.sh` proves it on the built binaries.
+// `scripts/check-build-flavour.sh` proves it on the built binaries.
 
 extension WalkController {
     /// The success measures right now, from this Walker's records on this iPhone (`MEAS-01` to `MEAS-08`).
     func measures() -> MeasuresSnapshot {
         noteTimeZone()
-        let walks = ((try? store.allWalks()) ?? []).compactMap { walk -> Measures.Walk? in
-            guard let date = walk.localStartDate else { return nil }
-            let progress = ProgressEngine.Walk(
-                id: walk.id,
-                startDate: date,
-                endTime: walk.endTime,
-                outcome: walk.isInProgress ? nil : walk.outcome ?? .unfinished,
-                barMetAt: walk.barMetAt
-            )
-            return Measures.Walk(progress: progress, isHonourWalk: walk.isHonourWalk)
-        }
-        let spends = (try? store.progressRecords().spends) ?? []
+        let records = try? store.progressRecords()
+        let honour = (try? store.honourWalkIDs()) ?? []
+        let walks = (records?.walks ?? []).map { Measures.Walk(progress: $0, isHonourWalk: honour.contains($0.id)) }
+        let spends = records?.spends ?? []
         let lookalikes = ((try? store.allSightings()) ?? []).map { !$0.lookalike.isEmpty }
         let onboarding = (try? store.preferences()?.onboardingDate).flatMap { $0 }.flatMap(LocalDate.init)
         return Measures.evaluate(
@@ -177,15 +169,6 @@ private struct MeasureRow: View {
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier(identifier)
-    }
-}
-
-extension Bundle {
-    /// The app's version and build, such as "1.0 (3)".
-    var versionDescription: String {
-        let short = infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
-        let build = infoDictionary?["CFBundleVersion"] as? String ?? "1"
-        return L10n.Settings.versionValue(short, build: build)
     }
 }
 #endif

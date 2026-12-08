@@ -308,7 +308,7 @@ struct SettingsView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.vertical, 4)
                 .accessibilityIdentifier("settings.privacy")
-            LabeledContent(L10n.Settings.version, value: Self.version)
+            LabeledContent(L10n.Settings.version, value: Bundle.main.versionDescription)
                 .accessibilityIdentifier("settings.version")
         } header: {
             Text(L10n.Settings.aboutHeader)
@@ -336,13 +336,6 @@ struct SettingsView: View {
         }
     }
     #endif
-
-    private static var version: String {
-        let info = Bundle.main.infoDictionary
-        let short = info?["CFBundleShortVersionString"] as? String ?? "1.0"
-        let build = info?["CFBundleVersion"] as? String ?? "1"
-        return L10n.Settings.versionValue(short, build: build)
-    }
 
     // MARK: Rows
 

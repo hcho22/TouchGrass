@@ -27,7 +27,13 @@ nonisolated enum L10n {
         static var syncNoticeDetails: String { tr("home.syncNotice.details") }
         static var syncNoticeDismiss: String { tr("home.syncNotice.dismiss") }
         static var todayNotYetTitle: String { tr("home.today.notYet.title") }
-        static var todayNotYetBody: String { format("home.today.notYet.body", WalkRules.barMinutes) }
+        /// What makes today a Walked day: walking minutes, or elapsed minutes when the Walker's Walks are Honour Walks
+        /// (`HON-08`).
+        static func todayNotYetBody(countsElapsedTime: Bool) -> String {
+            countsElapsedTime
+                ? format("home.today.notYet.honour.body", WalkRules.barMinutes)
+                : format("home.today.notYet.body", WalkRules.barMinutes)
+        }
         static var todayWalkedTitle: String { tr("home.today.walked.title") }
         static var todayWalkedBody: String { tr("home.today.walked.body") }
         static func walkCountsForTitle(_ date: LocalDate) -> String {
@@ -425,7 +431,10 @@ nonisolated enum L10n {
 
     enum Finish {
         static var completedTitle: String { tr("finish.completed.title") }
-        static var completedBody: String { tr("finish.completed.body") }
+        /// An Honour Walk counts elapsed minutes, so its copy never mentions walking (`HON-06`, `VOICE-02`).
+        static func completedBody(honour: Bool) -> String {
+            honour ? tr("finish.honour.completed.body") : tr("finish.completed.body")
+        }
         static var shortTitle: String { tr("finish.short.title") }
         static func shortBody(minutes: Int, honour: Bool = false) -> String {
             honour
@@ -441,7 +450,9 @@ nonisolated enum L10n {
             count == 1 ? tr("finish.short.sightingKept") : tr("finish.short.sightingsKept")
         }
         static var noSightingTitle: String { tr("finish.noSighting.title") }
-        static var noSightingBody: String { tr("finish.noSighting.body") }
+        static func noSightingBody(honour: Bool) -> String {
+            honour ? tr("finish.honour.noSighting.body") : tr("finish.noSighting.body")
+        }
         static func autoEnded(at endTime: Date) -> String {
             format(
                 "finish.autoEnded",
@@ -579,4 +590,83 @@ nonisolated enum L10n {
         static var storageTitle: String { tr("error.storage.title") }
         static var storageBody: String { tr("error.storage.body") }
     }
+
+    #if DEBUG || BETA
+    /// The beta-only measures screen and its counts-only summary (M6-T5, `OQ-31`); compiled out of App Store builds.
+    enum Beta {
+        static var settingsHeader: String { tr("beta.settings.header") }
+        static var settingsRow: String { tr("beta.settings.row") }
+        static var settingsFooter: String { tr("beta.settings.footer") }
+
+        static var title: String { tr("beta.title") }
+        static var intro: String { tr("beta.intro") }
+
+        static var startHeader: String { tr("beta.start.header") }
+        static var startUnknown: String { tr("beta.start.unknown") }
+        static var activationTitle: String { tr("beta.activation.title") }
+        static var activationDetail: String { tr("beta.activation.detail") }
+        static var day7Title: String { tr("beta.day7.title") }
+        static var day7Detail: String { tr("beta.day7.detail") }
+        static var day30Title: String { tr("beta.day30.title") }
+        static var day30Detail: String { tr("beta.day30.detail") }
+        static var weeklyTitle: String { tr("beta.weekly.title") }
+        static func weeklyDetail(weeks: Int) -> String {
+            weeks == 0 ? tr("beta.weekly.detail.none") : format("beta.weekly.detail", weeks)
+        }
+        static func weeklyValue(_ mean: Double?) -> String {
+            guard let mean else { return tr("beta.check.notYet") }
+            return mean.formatted(.number.precision(.fractionLength(0...1)))
+        }
+
+        static var walksHeader: String { tr("beta.walks.header") }
+        static var completedTitle: String { tr("beta.completed.title") }
+        static var completedDetail: String { tr("beta.completed.detail") }
+        static var honourTitle: String { tr("beta.honour.title") }
+        static var honourDetail: String { tr("beta.honour.detail") }
+        static var lookalikesTitle: String { tr("beta.lookalikes.title") }
+        static var lookalikesDetail: String { tr("beta.lookalikes.detail") }
+        static var savesTitle: String { tr("beta.saves.title") }
+        static var savesDetail: String { tr("beta.saves.detail") }
+
+        static var shareHeader: String { tr("beta.share.header") }
+        static var shareFooter: String { tr("beta.share.footer") }
+        static var share: String { tr("beta.share.button") }
+
+        static func check(_ check: Measures.DayCheck) -> String {
+            switch check {
+            case .yes: tr("beta.check.yes")
+            case .no: tr("beta.check.no")
+            case .notYet: tr("beta.check.notYet")
+            }
+        }
+
+        static func ofTotal(_ part: Int, _ whole: Int) -> String {
+            format("beta.ofTotal", part, whole)
+        }
+
+        /// The text the Walker may share: counts only, one per line in a fixed order, with no Sightings, no Lookalikes,
+        /// and no dates (`OQ-31`).
+        static func summary(_ measures: MeasuresSnapshot, version: String) -> String {
+            var lines = [format("beta.summary.title", version)]
+            if let retention = measures.retention {
+                lines += [
+                    format("beta.summary.line", activationTitle, check(retention.activation)),
+                    format("beta.summary.line", day7Title, check(retention.day7)),
+                    format("beta.summary.line", day30Title, check(retention.day30)),
+                    format("beta.summary.weeks", retention.weeksWithWalkedDay),
+                    format("beta.summary.weekDays", retention.walkedDaysInThoseWeeks),
+                ]
+            } else {
+                lines.append(tr("beta.summary.startUnknown"))
+            }
+            lines += [
+                format("beta.summary.line", completedTitle, ofTotal(measures.completedWalks, measures.walksEnded)),
+                format("beta.summary.line", honourTitle, ofTotal(measures.completedHonourWalks, measures.completedWalks)),
+                format("beta.summary.line", lookalikesTitle, ofTotal(measures.sightingsWithLookalike, measures.sightings)),
+                format("beta.summary.line", savesTitle, ofTotal(measures.streakFreezeSaves, measures.savableMisses)),
+            ]
+            return lines.joined(separator: "\n")
+        }
+    }
+    #endif
 }

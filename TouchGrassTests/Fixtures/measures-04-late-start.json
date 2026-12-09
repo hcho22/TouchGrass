@@ -1,0 +1,17 @@
+{
+  "summary": "In New York: MEAS-01 and MEAS-02 are no once their dates have ended without a Walked day, and a miss with no Streak Freeze held is not a miss one could have covered.",
+  "timeZone": "America/New_York",
+  "now": "2026-12-12T17:00:00Z",
+  "onboardingDate": "2026-12-01",
+  "walks": [
+    { "from": "2026-12-04", "through": "2026-12-05", "outcome": "completed" },
+    { "dates": ["2026-12-06"], "outcome": "unfinished" }
+  ],
+  "lookalikes": [false],
+  "spends": [],
+  "expect": {
+    "activation": "no", "day7": "no", "day30": "notYet", "weeksWithWalkedDay": 1, "walkedDaysInThoseWeeks": 2,
+    "walksEnded": 3, "completedWalks": 2, "completedHonourWalks": 0,
+    "sightings": 1, "sightingsWithLookalike": 0, "savableMisses": 0, "streakFreezeSaves": 0
+  }
+}

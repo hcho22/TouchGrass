@@ -408,6 +408,13 @@ final class WalkStore {
         return (walks, spends)
     }
 
+    /// The ids of the current account's Honour Walks (`MEAS-06`).
+    func honourWalkIDs() throws -> Set<UUID> {
+        let account = account
+        let walks = try context.fetch(FetchDescriptor<Walk>(predicate: #Predicate { $0.account == account && $0.isHonourWalk }))
+        return Set(walks.map(\.id))
+    }
+
     func favouriteSightings() throws -> [FavouriteSighting] {
         let account = account
         return try context.fetch(FetchDescriptor<FavouriteSighting>(predicate: #Predicate { $0.account == account }, sortBy: [SortDescriptor(\.date)]))

@@ -112,13 +112,13 @@ struct StorageErrorView: View {
         VStack(spacing: 16) {
             Image(systemName: "externaldrive.badge.exclamationmark")
                 .font(.system(size: 48))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
                 .accessibilityHidden(true)
             Text(L10n.Errors.storageTitle)
                 .font(Theme.headlineFont)
                 .multilineTextAlignment(.center)
             Text(L10n.Errors.storageBody)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
                 .multilineTextAlignment(.center)
         }
         .padding(32)

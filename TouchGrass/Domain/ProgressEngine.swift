@@ -298,10 +298,16 @@ nonisolated struct WalkerProgress: Equatable, Sendable {
     var walkedDayMoments: [LocalDate: WalkedDayMoment]
     /// How many times the Streak broke.
     var breaks: Int
+    /// The dates that ended without being a Walked day while a Streak Freeze could keep the Streak alive: covered in
+    /// advance, or missed while the Streak was above zero and at least one Streak Freeze was held. Misses after the
+    /// Streak has already broken are not counted, because no Streak Freeze can save them. The share of them a Streak
+    /// Freeze covers is `MEAS-08`.
+    var savableMisses: Set<LocalDate>
 
     static let empty = WalkerProgress(
         today: LocalDate(year: 1970, month: 1, day: 1), walkedDays: [], streak: 0, longestStreak: 0, heldStreakFreezes: 0,
-        coveredDates: [:], coverableMisses: [], spendOutcomes: [:], undoneSpends: [:], growth: 0, isWilting: false, walkedDayMoments: [:], breaks: 0
+        coveredDates: [:], coverableMisses: [], spendOutcomes: [:], undoneSpends: [:], growth: 0, isWilting: false, walkedDayMoments: [:], breaks: 0,
+        savableMisses: []
     )
 
     /// `nil` while the Plant is a seed (`PLANT-04`).
@@ -368,6 +374,7 @@ extension ProgressEngine {
         private var outcomes: [UUID: SpendOutcome] = [:]
         private var undone: [UUID: LocalDate] = [:]
         private var moments: [LocalDate: WalkedDayMoment] = [:]
+        private var savable: Set<LocalDate> = []
 
         init(timeZones: TimeZoneTimeline, now: Date, currentTimeZone: TimeZone) {
             self.timeZones = timeZones
@@ -448,11 +455,15 @@ extension ProgressEngine {
         /// A date ended without being a Walked day.
         private mutating func judge(_ date: LocalDate, endedAt instant: Date, deadline: Date) {
             // Covered, in advance or not: it keeps the Streak alive and makes nothing wilt (`STRK-01`, `PLANT-06`).
-            guard covered[date] == nil else { return }
+            guard covered[date] == nil else {
+                savable.insert(date)
+                return
+            }
             uncoveredMisses[date] = instant
             if streak > 0, held > 0 {
                 // It becomes final at the end of the following date, unless a Streak Freeze covers it (`STRK-03`).
                 coverable[date] = deadline
+                savable.insert(date)
             } else {
                 // No Streak Freeze held when it ended: final at once (`STRK-03`).
                 finalize(date)
@@ -529,7 +540,8 @@ extension ProgressEngine {
                 growth: growth,
                 isWilting: isWilting,
                 walkedDayMoments: moments,
-                breaks: breaks
+                breaks: breaks,
+                savableMisses: savable
             )
         }
     }

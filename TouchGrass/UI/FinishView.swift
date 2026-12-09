@@ -32,7 +32,7 @@ struct FinishView: View {
                     ForEach(lines, id: \.self) { line in
                         Text(line)
                             .font(.body)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.secondaryText)
                             .multilineTextAlignment(.center)
                     }
                 }
@@ -79,7 +79,7 @@ struct FinishView: View {
         } else {
             Image(systemName: symbol)
                 .font(.system(size: 54, weight: .semibold))
-                .foregroundStyle(isCompleted ? Theme.grass : .secondary)
+                .foregroundStyle(isCompleted ? Theme.grass : Theme.secondaryText)
                 .frame(width: 112, height: 112)
                 .background((isCompleted ? Theme.grass : Color.secondary).opacity(0.12), in: Circle())
                 .symbolEffect(.bounce, value: appeared && isCompleted && !reduceMotion)
@@ -162,7 +162,7 @@ struct FinishView: View {
         switch finished.result {
         case .completed:
             if moment != nil {
-                lines.append(L10n.Finish.completedBody)
+                lines.append(L10n.Finish.completedBody(honour: finished.isHonourWalk))
             } else {
                 lines.append(L10n.Finish.bonus(date: finished.startDate ?? today, today: today))
             }
@@ -172,7 +172,7 @@ struct FinishView: View {
                 lines.append(L10n.Finish.sightingsKept(finished.sightingCount))
             }
         case .unfinishedWithoutSighting:
-            lines.append(L10n.Finish.noSightingBody)
+            lines.append(L10n.Finish.noSightingBody(honour: finished.isHonourWalk))
         }
         switch finished.endReason {
         case .noWalkingMotion: lines.append(L10n.Finish.autoEnded(at: finished.endTime))

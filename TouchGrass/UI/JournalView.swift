@@ -107,7 +107,7 @@ struct SightingGrid: View {
             if sightings.isEmpty {
                 Text(L10n.Journal.gridEmpty)
                     .font(.body)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                     .multilineTextAlignment(.center)
                     .padding(32)
                     .accessibilityIdentifier("journal.grid.empty")
@@ -182,7 +182,7 @@ struct PhotoPlaceholder: View {
             Theme.cardBackground
             Image(systemName: isDownloading ? "icloud.and.arrow.down" : "photo")
                 .font(.title2)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
                 .accessibilityHidden(true)
         }
     }

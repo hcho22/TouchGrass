@@ -4,7 +4,7 @@ import XCTest
 /// scripted motion, accelerated clock, generated camera images, and a fake iCloud kept in a folder, which survives
 /// the app being deleted and reinstalled like the Walker's real iCloud does.
 @MainActor
-final class SyncFlowUITests: XCTestCase {
+final class SyncFlowUITests: ScreenshotUITestCase {
     private var app: XCUIApplication!
     private var cloudFolder: String!
 
@@ -19,7 +19,7 @@ final class SyncFlowUITests: XCTestCase {
     }
 
     private func launch(reset: Bool = true, cloud: Bool = true, onboarded: Bool = true, extra: [String] = []) {
-        var arguments: [String] = ["-TGMotionScript", "w100000", "-TGTimeScale", "60", "-TGSimulatedCamera", "YES"]
+        var arguments: [String] = ["-TGMotionScript", "w100000", "-TGTimeScale", "60", "-TGClockStart", UITestClock.noonToday, "-TGSimulatedCamera", "YES"]
         if onboarded { arguments += ["-TGOnboarded", "YES"] }
         if reset { arguments += ["-TGResetState", "YES"] }
         if cloud { arguments += ["-TGFakeCloud", cloudFolder] }
@@ -29,13 +29,6 @@ final class SyncFlowUITests: XCTestCase {
 
     private func waitFor(_ element: XCUIElement, timeout: TimeInterval = 10, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(element.waitForExistence(timeout: timeout), "\(element) did not appear", file: file, line: line)
-    }
-
-    private func snapshot(_ name: String) {
-        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        attachment.name = name
-        attachment.lifetime = .keepAlways
-        add(attachment)
     }
 
     /// Opens Settings and scrolls to the iCloud sync status, which sits below the reminder, Plant, and permissions.

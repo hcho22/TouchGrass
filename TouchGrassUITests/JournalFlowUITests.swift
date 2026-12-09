@@ -6,7 +6,7 @@ import XCTest
 /// Every tap waits for its destination screen's own element first, so a slow transition never taps the screen
 /// before it.
 @MainActor
-final class JournalFlowUITests: XCTestCase {
+final class JournalFlowUITests: ScreenshotUITestCase {
     private var app: XCUIApplication!
 
     override func setUp() async throws {
@@ -14,9 +14,12 @@ final class JournalFlowUITests: XCTestCase {
         app = XCUIApplication()
     }
 
-    private func launch(seed: Bool = true, photos: String = "notDetermined", photosAnswer: String = "granted", extra: [String] = []) {
+    private func launch(
+        seed: Bool = true, photos: String = "notDetermined", photosAnswer: String = "granted", clockStart: String = UITestClock.noonToday,
+        extra: [String] = []
+    ) {
         app.launchArguments = [
-            "-TGOnboarded", "YES", "-TGMotionScript", "w100000", "-TGTimeScale", "60", "-TGSimulatedCamera", "YES", "-TGResetState", "YES",
+            "-TGOnboarded", "YES", "-TGMotionScript", "w100000", "-TGTimeScale", "60", "-TGClockStart", clockStart, "-TGSimulatedCamera", "YES", "-TGResetState", "YES",
             "-TGFakePhotoLibrary", photos, "-TGFakePhotoLibraryAnswer", photosAnswer,
         ] + (seed ? ["-TGSeedJournal", "YES"] : []) + extra + Self.appearanceArguments
         app.launch()
@@ -30,13 +33,6 @@ final class JournalFlowUITests: XCTestCase {
 
     private func waitFor(_ element: XCUIElement, timeout: TimeInterval = 10, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(element.waitForExistence(timeout: timeout), "\(element) did not appear", file: file, line: line)
-    }
-
-    private func snapshot(_ name: String) {
-        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        attachment.name = name
-        attachment.lifetime = .keepAlways
-        add(attachment)
     }
 
     private func element(_ identifier: String) -> XCUIElement {
@@ -330,7 +326,7 @@ final class JournalFlowUITests: XCTestCase {
         app.launchEnvironment["TZ"] = "Europe/London"
         // 30 minutes before midnight at 60 times real speed: 30 seconds to start the Walk, which a slow CI
         // simulator needs (launch to the Start tap alone has taken 13 seconds there).
-        launch(seed: false, extra: ["-TGClockStart", "2026-12-06T23:30:00Z"])
+        launch(seed: false, clockStart: "2026-12-06T23:30:00Z")
         waitFor(app.buttons["home.start"], timeout: 15)
         app.buttons["home.start"].tap()
         waitFor(app.buttons["walk.minimize"])

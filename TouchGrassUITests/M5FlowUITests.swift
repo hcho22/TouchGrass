@@ -2,7 +2,7 @@ import XCTest
 
 /// Shared steps for the M5 flows: launching, waiting on each destination's own element, and keeping screenshots.
 @MainActor
-class M5UITestCase: XCTestCase {
+class M5UITestCase: ScreenshotUITestCase {
     var app: XCUIApplication!
 
     override func setUp() async throws {
@@ -17,9 +17,10 @@ class M5UITestCase: XCTestCase {
         onboarded: Bool,
         notifications: String = "notDetermined",
         notificationAnswer: String = "granted",
+        clockStart: String = UITestClock.noonToday,
         extra: [String] = []
     ) {
-        app.launchArguments = ["-TGMotionScript", "w100000", "-TGTimeScale", "60", "-TGSimulatedCamera", "YES",
+        app.launchArguments = ["-TGMotionScript", "w100000", "-TGTimeScale", "60", "-TGClockStart", clockStart, "-TGSimulatedCamera", "YES",
                                "-TGFakeNotifications", notifications, "-TGFakeNotificationsAnswer", notificationAnswer]
             + (reset ? ["-TGResetState", "YES"] : [])
             + (onboarded ? ["-TGOnboarded", "YES"] : [])
@@ -41,14 +42,6 @@ class M5UITestCase: XCTestCase {
 
     func element(_ identifier: String) -> XCUIElement {
         app.descendants(matching: .any)[identifier].firstMatch
-    }
-
-    /// Keeps a screenshot in the result bundle so every screen can be reviewed by eye.
-    func snapshot(_ name: String) {
-        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        attachment.name = name
-        attachment.lifetime = .keepAlways
-        add(attachment)
     }
 
     /// Scrolls until `element` is on screen, for long screens at the largest text sizes.

@@ -1,0 +1,21 @@
+{
+  "summary": "MEAS-08: a missed date covered after it ended and a date covered in advance both count as saves; a later miss with no Streak Freeze held does not count; day 7 covered by a Streak Freeze is not a Walked day.",
+  "timeZone": "Europe/London",
+  "now": "2026-12-20T12:00:00Z",
+  "onboardingDate": "2026-12-01",
+  "walks": [
+    { "from": "2026-12-01", "through": "2026-12-07", "outcome": "completed" },
+    { "from": "2026-12-09", "through": "2026-12-15", "outcome": "completed" },
+    { "dates": ["2026-12-17"], "outcome": "completed" }
+  ],
+  "lookalikes": [],
+  "spends": [
+    { "covers": "2026-12-08", "spentAt": "2026-12-09T09:00:00Z" },
+    { "covers": "2026-12-16", "spentAt": "2026-12-15T20:00:00Z" }
+  ],
+  "expect": {
+    "activation": "yes", "day7": "no", "day30": "notYet", "weeksWithWalkedDay": 2, "walkedDaysInThoseWeeks": 13,
+    "walksEnded": 15, "completedWalks": 15, "completedHonourWalks": 0,
+    "sightings": 0, "sightingsWithLookalike": 0, "savableMisses": 2, "streakFreezeSaves": 2
+  }
+}

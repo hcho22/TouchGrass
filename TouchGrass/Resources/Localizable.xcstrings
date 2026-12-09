@@ -1,6 +1,462 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "beta.activation.detail" : {
+      "comment" : "Beta measure MEAS-01 explanation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Walked day on the date you started or the next one"
+          }
+        }
+      }
+    },
+    "beta.activation.title" : {
+      "comment" : "Beta measure MEAS-01 title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First two dates"
+          }
+        }
+      }
+    },
+    "beta.check.no" : {
+      "comment" : "Beta measure value: the date ended without a Walked day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No"
+          }
+        }
+      }
+    },
+    "beta.check.notYet" : {
+      "comment" : "Beta measure value: the date has not ended, or there is nothing to count yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not yet"
+          }
+        }
+      }
+    },
+    "beta.check.yes" : {
+      "comment" : "Beta measure value: the date is a Walked day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes"
+          }
+        }
+      }
+    },
+    "beta.completed.detail" : {
+      "comment" : "Beta measure MEAS-05 explanation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Out of every Walk that has ended"
+          }
+        }
+      }
+    },
+    "beta.completed.title" : {
+      "comment" : "Beta measure MEAS-05 title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completed Walks"
+          }
+        }
+      }
+    },
+    "beta.day30.detail" : {
+      "comment" : "Beta measure MEAS-03 explanation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Walked day 30 days after the date you started"
+          }
+        }
+      }
+    },
+    "beta.day30.title" : {
+      "comment" : "Beta measure MEAS-03 title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day 30"
+          }
+        }
+      }
+    },
+    "beta.day7.detail" : {
+      "comment" : "Beta measure MEAS-02 explanation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Walked day 7 days after the date you started"
+          }
+        }
+      }
+    },
+    "beta.day7.title" : {
+      "comment" : "Beta measure MEAS-02 title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day 7"
+          }
+        }
+      }
+    },
+    "beta.honour.detail" : {
+      "comment" : "Beta measure MEAS-06 explanation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Out of your Completed Walks"
+          }
+        }
+      }
+    },
+    "beta.honour.title" : {
+      "comment" : "Beta measure MEAS-06 title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Honour Walks"
+          }
+        }
+      }
+    },
+    "beta.intro" : {
+      "comment" : "Beta measures screen introduction (PRIV-02, VOICE-03).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thanks for trying the Touch Grass beta! These counts come from your own Walks on this iPhone. Nothing leaves it unless you share the summary below yourself."
+          }
+        }
+      }
+    },
+    "beta.lookalikes.detail" : {
+      "comment" : "Beta measure MEAS-07 explanation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Out of the Sightings in your Journal"
+          }
+        }
+      }
+    },
+    "beta.lookalikes.title" : {
+      "comment" : "Beta measure MEAS-07 title. Never pushed as a goal (SIGHT-09).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sightings with a Lookalike"
+          }
+        }
+      }
+    },
+    "beta.ofTotal" : {
+      "comment" : "Beta measure value: a count out of a total, such as 12 of 13.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "beta.saves.detail" : {
+      "comment" : "Beta measure MEAS-08 explanation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Covered by a Streak Freeze, out of the missed dates one could have saved"
+          }
+        }
+      }
+    },
+    "beta.saves.title" : {
+      "comment" : "Beta measure MEAS-08 title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Missed dates saved"
+          }
+        }
+      }
+    },
+    "beta.settings.footer" : {
+      "comment" : "Settings footer under the beta measures row (OQ-31, PRIV-02). Beta builds only.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only in beta builds. Counts worked out on this iPhone, which you can share if you like."
+          }
+        }
+      }
+    },
+    "beta.settings.header" : {
+      "comment" : "Settings section header for the beta-only measures (OQ-31). Beta builds only.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TestFlight beta"
+          }
+        }
+      }
+    },
+    "beta.settings.row" : {
+      "comment" : "Settings row that opens the beta measures screen (OQ-31). Beta builds only.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beta measures"
+          }
+        }
+      }
+    },
+    "beta.share.button" : {
+      "comment" : "Beta measures button that opens the share sheet with the counts-only summary (OQ-31).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share these counts"
+          }
+        }
+      }
+    },
+    "beta.share.footer" : {
+      "comment" : "Beta measures footer under the share button (OQ-31, PRIV-02, VOICE-03).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Counts only: no Sightings, no Lookalikes, and no dates. You pick where it goes, and nothing is sent until you do."
+          }
+        }
+      }
+    },
+    "beta.share.header" : {
+      "comment" : "Beta measures section header above the exact text sharing sends (OQ-31).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What sharing sends"
+          }
+        }
+      }
+    },
+    "beta.start.header" : {
+      "comment" : "Beta measures section header for MEAS-01 to MEAS-04.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Since you started"
+          }
+        }
+      }
+    },
+    "beta.start.unknown" : {
+      "comment" : "Beta measures, when this iPhone does not know the onboarding date (ONB-08).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This iPhone doesn't know when you started yet. It finds out once your settings arrive from iCloud."
+          }
+        }
+      }
+    },
+    "beta.summary.line" : {
+      "comment" : "One line of the shared beta summary: a measure's title and its value.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "beta.summary.startUnknown" : {
+      "comment" : "Shared beta summary line when the onboarding date is not known.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start date not known on this iPhone yet"
+          }
+        }
+      }
+    },
+    "beta.summary.title" : {
+      "comment" : "First line of the shared beta summary, with the app version and build.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch Grass beta measures, version %@"
+          }
+        }
+      }
+    },
+    "beta.summary.weekDays" : {
+      "comment" : "Shared beta summary line for MEAS-04: Walked days in those weeks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walked days in those weeks: %lld"
+          }
+        }
+      }
+    },
+    "beta.summary.weeks" : {
+      "comment" : "Shared beta summary line for MEAS-04: full weeks with a Walked day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full weeks with a Walked day: %lld"
+          }
+        }
+      }
+    },
+    "beta.title" : {
+      "comment" : "Beta measures screen title (OQ-31).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beta measures"
+          }
+        }
+      }
+    },
+    "beta.walks.header" : {
+      "comment" : "Beta measures section header for MEAS-05 to MEAS-08.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Walks"
+          }
+        }
+      }
+    },
+    "beta.weekly.detail" : {
+      "comment" : "Beta measure MEAS-04 explanation, with the number of full weeks that had a Walked day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Average over the %lld full week that had a Walked day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Average over the %lld full weeks that had a Walked day"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "beta.weekly.detail.none" : {
+      "comment" : "Beta measure MEAS-04 explanation before any full week with a Walked day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Counted once a full week with a Walked day is over"
+          }
+        }
+      }
+    },
+    "beta.weekly.title" : {
+      "comment" : "Beta measure MEAS-04 title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walked days per week"
+          }
+        }
+      }
+    },
     "camera.autoSaveDenied" : {
       "comment" : "Post-capture card line when auto-save could not add the Sighting because Photos access was taken away (PERM-05).",
       "extractionState" : "manual",
@@ -489,6 +945,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Back to Home"
+          }
+        }
+      }
+    },
+    "finish.honour.completed.body" : {
+      "comment" : "Finish screen body for a Completed Honour Walk: it counts elapsed minutes, so it never mentions walking (HON-06, VOICE-02, M6-T2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten minutes out and a Sighting to prove it. Your grass is delighted."
+          }
+        }
+      }
+    },
+    "finish.honour.noSighting.body" : {
+      "comment" : "Finish screen body for an Honour Walk with enough minutes but no Sighting (WALK-11, HON-06, M6-T2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plenty of minutes, but a Walk needs a Sighting to count. Next time, take one of anything that catches your eye."
           }
         }
       }
@@ -1101,6 +1581,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld walking minutes and one Sighting make today a Walked day."
+          }
+        }
+      }
+    },
+    "home.today.notYet.honour.body" : {
+      "comment" : "Home today card body before today is a Walked day, when the Walker's Walks are Honour Walks that count elapsed minutes (HON-08, M6-T2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld minutes and one Sighting make today a Walked day."
           }
         }
       }
@@ -2336,7 +2828,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You earn a Streak Freeze each time your Streak reaches a multiple of 7. Hold one to cover a date ahead."
+            "value" : "You earn a Streak Freeze each time your Streak reaches 7, 14, 21, and so on. Hold one to cover a date ahead."
           }
         }
       }
@@ -2948,7 +3440,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Psst. %@ would love to see daylight. A short Walk does it."
+            "value" : "Psst. %@ would love to see daylight. A short Walk and a Sighting do it."
           }
         }
       }
@@ -3020,7 +3512,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ is a little floppy today. A Walk is all it takes."
+            "value" : "%@ is a little floppy today. A Walk and a Sighting are all it takes."
           }
         }
       }

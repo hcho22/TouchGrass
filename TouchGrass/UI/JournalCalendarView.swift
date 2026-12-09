@@ -139,7 +139,7 @@ private struct MonthGridView: View {
                 ForEach(Array(weekdaySymbols(calendar).enumerated()), id: \.offset) { _, symbol in
                     Text(symbol)
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                         .frame(maxWidth: .infinity)
                 }
             }
@@ -197,6 +197,8 @@ private struct DayCell: View {
 
     private var favourite: JournalIndex.Sighting? { day?.favouriteSighting }
     private var isWalkedDay: Bool { day?.isWalkedDay == true }
+    /// A Walked day shows its Favourite Sighting's photo behind the date.
+    private var hasPhoto: Bool { isWalkedDay && favourite != nil }
 
     var body: some View {
         Button(action: select) {
@@ -211,7 +213,11 @@ private struct DayCell: View {
                             .font(.system(.callout, design: .rounded, weight: isToday || isWalkedDay ? .bold : .medium))
                             .monospacedDigit()
                             .foregroundStyle(numberColor)
-                            .shadow(color: isWalkedDay && favourite != nil ? .black.opacity(0.5) : .clear, radius: 2)
+                            .padding(.horizontal, hasPhoto ? 6 : 0)
+                            .padding(.vertical, hasPhoto ? 1 : 0)
+                            // Over a photo the white number sits on its own dark backing, so no part of the photo, even a
+                            // white one, lies directly behind it (`A11Y-03`).
+                            .background(.black.opacity(hasPhoto ? 0.5 : 0), in: Capsule())
                         if day?.hasOnlyUnfinishedWalks == true {
                             Circle()
                                 .fill(Color.secondary)
@@ -226,7 +232,7 @@ private struct DayCell: View {
                         Image(systemName: "hand.raised.fill")
                             // A fixed size keeps the mark in its corner, clear of the date number, at every text size.
                             .font(.system(size: 8, weight: .bold))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.secondaryText)
                             .frame(width: 15, height: 15)
                             .background(.background, in: Circle())
                             .padding(3)
@@ -268,8 +274,8 @@ private struct DayCell: View {
                     } else {
                         PhotoPlaceholder(isDownloading: favourite.photoFileName.isEmpty)
                     }
-                    // Keeps the white date number readable on any photo (`A11Y-03`).
-                    Color.black.opacity(0.28)
+                    // With the date number's own backing, keeps the white number at 10:1 or more over any photo (`A11Y-03`).
+                    Color.black.opacity(0.5)
                 }
             } else {
                 // A Walked day with no Sightings left: the leaf placeholder (`JRNL-07`, `OQ-18`).
@@ -302,7 +308,7 @@ private struct DayCell: View {
     }
 
     private var numberColor: Color {
-        if isWalkedDay { return favourite != nil ? .white : .primary }
+        if isWalkedDay { return hasPhoto ? .white : .primary }
         if isToday { return Theme.grass }
         return isFuture ? Color.secondary.opacity(0.6) : .primary
     }
@@ -376,7 +382,7 @@ private struct SelectedDatePanel: View {
             FlowRow {
                 Label(L10n.Journal.notWalkedDay, systemImage: "circle.fill")
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                     .labelStyle(SmallIconLabelStyle())
                 if isCovered { coveredBadge }
             }
@@ -457,7 +463,7 @@ private struct SelectedDatePanel: View {
             if sighting.lookalike.isEmpty {
                 Text(L10n.Journal.noLookalike)
                     .font(.body)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
             } else {
                 Text(sighting.lookalike)
                     .font(.system(.title3, design: .rounded, weight: .semibold))
@@ -476,7 +482,7 @@ private struct SelectedDatePanel: View {
             }
             Text(text)
                 .font(.body)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)

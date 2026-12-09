@@ -128,7 +128,7 @@ struct HomeView: View {
             }
             Text(L10n.Home.syncNoticeBody)
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 10) { noticeButtons }
@@ -198,10 +198,16 @@ struct HomeView: View {
                     .font(Theme.titleFont)
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.primary)
-                HStack(spacing: 8) {
+                // At accessibility text sizes the Growth Stage and the Wilting badge stack, so neither breaks mid-word
+                // (`A11Y-02`).
+                let stageLayout = dynamicTypeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(spacing: 8))
+                    : AnyLayout(HStackLayout(spacing: 8))
+                stageLayout {
                     Text(L10n.Plant.stageLabel(look.stage))
                         .font(.title3)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
+                        .multilineTextAlignment(.center)
                     if look.isWilting { WiltingBadge() }
                 }
             }
@@ -229,7 +235,7 @@ struct HomeView: View {
             }
             Text(L10n.Home.freezeBannerBody(miss.date, until: lastDate, today: today))
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
             Button(L10n.Freeze.spend) {
                 freezeQuestion = .spend(miss.date, missedDate: true)
@@ -256,7 +262,7 @@ struct HomeView: View {
             }
             Text(L10n.Home.undoneBody(date))
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
             Button(L10n.Home.undoneDismiss) { controller.dismissUndoneStreakFreeze(spendID) }
                 .buttonStyle(SecondaryButtonStyle())
@@ -284,7 +290,6 @@ struct HomeView: View {
                             .font(.system(.headline, design: .rounded))
                         Text(L10n.Home.walkInProgress(minutes: controller.progress.walkingMinutes))
                             .font(.subheadline)
-                            .opacity(0.85)
                     }
                     Spacer(minLength: 0)
                     if !dynamicTypeSize.isAccessibilitySize {
@@ -385,21 +390,24 @@ private struct TodayStatusCard: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
+        // Read once per saved change, not every second: the declaration only changes with a saved change.
+        let _ = controller.store.revision
+        let countsElapsedTime = countsElapsedTime
         // The current date moves on at midnight even while Home stays open (`DAY-05`).
         TimelineView(.periodic(from: .now, by: 1)) { _ in
-            content(controller.walkedDays())
+            content(controller.walkedDays(), countsElapsedTime: countsElapsedTime)
         }
     }
 
-    private func content(_ days: WalkedDays.Evaluation) -> some View {
-        let status = Status(days: days, walkStartDate: controller.activeWalk?.localStartDate)
+    private func content(_ days: WalkedDays.Evaluation, countsElapsedTime: Bool) -> some View {
+        let status = Status(days: days, walkStartDate: controller.activeWalk?.localStartDate, countsElapsedTime: countsElapsedTime)
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
             : AnyLayout(HStackLayout(alignment: .center, spacing: 14))
         return layout {
             Image(systemName: status.symbol)
                 .font(.title2.weight(.semibold))
-                .foregroundStyle(status.isDone ? Theme.grass : .secondary)
+                .foregroundStyle(status.isDone ? Theme.grass : Theme.secondaryText)
                 .frame(width: 48, height: 48)
                 .background((status.isDone ? Theme.grass : Color.secondary).opacity(0.12), in: Circle())
                 .accessibilityHidden(true)
@@ -409,7 +417,7 @@ private struct TodayStatusCard: View {
                     .accessibilityIdentifier("home.today.title")
                 Text(status.body)
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -421,18 +429,26 @@ private struct TodayStatusCard: View {
         .accessibilityIdentifier("home.today")
     }
 
+    /// Whether today's Walk counts elapsed minutes rather than walking minutes: the Walk in progress is an Honour Walk,
+    /// or the next one will be (`HON-01`, `HON-08`), so the card never asks a Walker who does not walk on foot for walking.
+    private var countsElapsedTime: Bool {
+        if controller.activeWalk != nil { return controller.isHonourWalk }
+        if case .readyForHonourWalk = controller.startReadiness { return true }
+        return false
+    }
+
     private enum Status {
         /// A Walk in progress started on an earlier date, so its outcome goes to that date (`DAY-03`).
         case walkCountsFor(LocalDate)
         /// The current date is a Walked day; more Walks are a bonus (`WALK-13`).
         case walked
-        case notYet
+        case notYet(countsElapsedTime: Bool)
 
-        init(days: WalkedDays.Evaluation, walkStartDate: LocalDate?) {
+        init(days: WalkedDays.Evaluation, walkStartDate: LocalDate?, countsElapsedTime: Bool) {
             if let walkStartDate, walkStartDate < days.today {
                 self = .walkCountsFor(walkStartDate)
             } else {
-                self = days.isTodayWalked ? .walked : .notYet
+                self = days.isTodayWalked ? .walked : .notYet(countsElapsedTime: countsElapsedTime)
             }
         }
 
@@ -458,7 +474,7 @@ private struct TodayStatusCard: View {
             switch self {
             case .walkCountsFor(let date): L10n.Home.walkCountsForBody(date)
             case .walked: L10n.Home.todayWalkedBody
-            case .notYet: L10n.Home.todayNotYetBody
+            case .notYet(let countsElapsedTime): L10n.Home.todayNotYetBody(countsElapsedTime: countsElapsedTime)
             }
         }
     }

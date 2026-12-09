@@ -8,6 +8,13 @@ enum Theme {
     static let onGrass = Color("OnAccent")
     static let ringTrack = Color(uiColor: .systemGray5)
     static let cardBackground = Color(uiColor: .secondarySystemBackground)
+    /// Secondary text and icons: darker than the system's secondary label in light appearance and lighter in dark, so
+    /// they meet WCAG 2.2 AA contrast on the grey cards as well as on the screen's background (`A11Y-03`, M6-T1).
+    static let secondaryText = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0.68, green: 0.68, blue: 0.70, alpha: 1)
+            : UIColor(red: 0.33, green: 0.33, blue: 0.35, alpha: 1)
+    })
     /// The Wilting badge's text and icon: a dry mustard that meets AA contrast in both appearances (`A11Y-03`).
     static let wilting = Color(uiColor: UIColor { traits in
         traits.userInterfaceStyle == .dark
@@ -19,6 +26,13 @@ enum Theme {
         traits.userInterfaceStyle == .dark
             ? UIColor(red: 0.49, green: 0.77, blue: 0.96, alpha: 1)
             : UIColor(red: 0.08, green: 0.41, blue: 0.66, alpha: 1)
+    })
+    /// Destructive actions: a red that meets AA contrast on the screen's background and its own pale tint in both
+    /// appearances, where the system red does not in light appearance (`A11Y-03`, M6-T1).
+    static let destructive = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 1.0, green: 0.45, blue: 0.42, alpha: 1)
+            : UIColor(red: 0.75, green: 0.13, blue: 0.11, alpha: 1)
     })
     static let titleFont = Font.system(.largeTitle, design: .rounded, weight: .bold)
     static let headlineFont = Font.system(.title2, design: .rounded, weight: .bold)
@@ -90,7 +104,7 @@ struct ExplanationView: View {
                     .accessibilityAddTraits(.isHeader)
                 Text(message)
                     .font(.body)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                     .multilineTextAlignment(.center)
             }
             .padding(.horizontal, 28)
@@ -211,7 +225,7 @@ struct StatTile: View {
                 .monospacedDigit()
             Text(label)
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)

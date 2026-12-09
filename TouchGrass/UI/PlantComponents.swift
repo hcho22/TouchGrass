@@ -36,16 +36,18 @@ struct WiltingBadge: View {
     }
 }
 
-/// How many Streak Freezes are held, 0 to 2, as filled and empty snowflakes (`FRZ-02`, `FRZ-10`).
+/// How many Streak Freezes are held, 0 to 2: a blue snowflake for each one held and an empty dashed slot for the rest,
+/// so the shape says it as well as the colour, and the slot meets the 3:1 contrast of a graphic (`FRZ-02`, `FRZ-10`,
+/// `A11Y-03`).
 struct FreezeMeter: View {
     let held: Int
 
     var body: some View {
         HStack(spacing: 4) {
             ForEach(0..<StreakFreezeRules.maximumHeld, id: \.self) { index in
-                Image(systemName: "snowflake")
+                Image(systemName: index < held ? "snowflake" : "circle.dashed")
                     .font(.system(.title3, design: .rounded, weight: .bold))
-                    .foregroundStyle(index < held ? Theme.frost : Color.secondary.opacity(0.35))
+                    .foregroundStyle(index < held ? Theme.frost : Theme.secondaryText)
             }
         }
         .accessibilityHidden(true)
@@ -65,7 +67,7 @@ struct ProgressTile<Value: View>: View {
                 .frame(minHeight: 34)
             Text(label)
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }

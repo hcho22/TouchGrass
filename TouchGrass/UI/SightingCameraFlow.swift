@@ -78,7 +78,7 @@ private struct CameraCaptureView: View {
                             .font(.title3.weight(.semibold))
                             .foregroundStyle(.white)
                             .frame(width: 48, height: 48)
-                            .background(.black.opacity(0.45), in: Circle())
+                            .background(.black.opacity(0.6), in: Circle())
                     }
                     .accessibilityLabel(L10n.Camera.close)
                     .accessibilityIdentifier("camera.closeButton")
@@ -88,7 +88,7 @@ private struct CameraCaptureView: View {
                         .foregroundStyle(.white)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 10)
-                        .background(.black.opacity(0.45), in: Capsule())
+                        .background(.black.opacity(0.6), in: Capsule())
                         .accessibilityIdentifier("camera.sightingCount")
                 }
                 .padding(.horizontal, 16)
@@ -228,7 +228,7 @@ private struct SightingCard: View {
                 if let line = autoSaveLine {
                     Text(line)
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                         .multilineTextAlignment(.center)
                         .accessibilityIdentifier("camera.card.autoSave")
                 }
@@ -268,8 +268,8 @@ private struct SightingCard: View {
                 .frame(maxWidth: .infinity, minHeight: 52)
                 .contentShape(Capsule())
         }
-        .foregroundStyle(.red)
-        .background(Color.red.opacity(0.12), in: Capsule())
+        .foregroundStyle(Theme.destructive)
+        .background(Theme.destructive.opacity(0.12), in: Capsule())
         .accessibilityIdentifier("camera.card.delete")
 
         Button(L10n.Camera.done, action: done)

@@ -1,0 +1,14 @@
+{
+  "summary": "Before any record, every count is 0, and without an onboarding date MEAS-01 to MEAS-04 are not known.",
+  "timeZone": "Europe/London",
+  "now": "2026-12-10T12:00:00Z",
+  "onboardingDate": null,
+  "walks": [],
+  "lookalikes": [],
+  "spends": [],
+  "expect": {
+    "activation": null,
+    "walksEnded": 0, "completedWalks": 0, "completedHonourWalks": 0,
+    "sightings": 0, "sightingsWithLookalike": 0, "savableMisses": 0, "streakFreezeSaves": 0
+  }
+}

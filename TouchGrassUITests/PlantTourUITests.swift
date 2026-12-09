@@ -8,7 +8,7 @@ import XCTest
 /// `TEST_RUNNER_TG_CONTENT_SIZE=UICTContentSizeCategoryAccessibilityXXXL` for the largest text, and switching the
 /// simulator to dark appearance with `xcrun simctl ui <device> appearance dark` beforehand.
 @MainActor
-final class PlantTourUITests: XCTestCase {
+final class PlantTourUITests: ScreenshotUITestCase {
     /// Histories ending yesterday (see `ProgressSeed`), each named for what it shows.
     private static let stops: [(name: String, history: String)] = [
         ("seed", ""),
@@ -49,12 +49,5 @@ final class PlantTourUITests: XCTestCase {
             snapshot("plant-\(stop.name)-lower")
             app.terminate()
         }
-    }
-
-    private func snapshot(_ name: String) {
-        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        attachment.name = name
-        attachment.lifetime = .keepAlways
-        add(attachment)
     }
 }

@@ -6,7 +6,7 @@ import XCTest
 /// Every tap waits for its destination screen's own element first, so a slow transition never taps the screen
 /// before it.
 @MainActor
-final class ProgressFlowUITests: XCTestCase {
+final class ProgressFlowUITests: ScreenshotUITestCase {
     private var app: XCUIApplication!
 
     override func setUp() async throws {
@@ -17,7 +17,7 @@ final class ProgressFlowUITests: XCTestCase {
     /// Launches with a history of dates ending yesterday, such as `w7 m1` (see `ProgressSeed`).
     private func launch(history: String, extra: [String] = []) {
         app.launchArguments = [
-            "-TGOnboarded", "YES", "-TGMotionScript", "w100000", "-TGTimeScale", "60", "-TGSimulatedCamera", "YES", "-TGResetState", "YES",
+            "-TGOnboarded", "YES", "-TGMotionScript", "w100000", "-TGTimeScale", "60", "-TGClockStart", UITestClock.noonToday, "-TGSimulatedCamera", "YES", "-TGResetState", "YES",
             "-TGSeedProgress", history, "-TGPlantName", "Fern",
         ] + extra + Self.contentSizeArguments
         app.launch()
@@ -38,13 +38,6 @@ final class ProgressFlowUITests: XCTestCase {
         let deadline = Date().addingTimeInterval(timeout)
         while !condition(), Date() < deadline { RunLoop.current.run(until: Date().addingTimeInterval(0.2)) }
         XCTAssertTrue(condition(), "condition not met in \(timeout) s", file: file, line: line)
-    }
-
-    private func snapshot(_ name: String) {
-        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        attachment.name = name
-        attachment.lifetime = .keepAlways
-        add(attachment)
     }
 
     private func element(_ identifier: String) -> XCUIElement {

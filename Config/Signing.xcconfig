@@ -7,6 +7,8 @@
 // bundle identifier is not available to your team.
 // To sync through iCloud, also include iCloud.xcconfig from it (see the README).
 
+#include "Version.xcconfig"
+
 CODE_SIGN_STYLE = Automatic
 DEVELOPMENT_TEAM =
 TG_BUNDLE_ID_PREFIX = app.touchgrass

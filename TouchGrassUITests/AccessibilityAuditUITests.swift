@@ -102,30 +102,50 @@ final class AccessibilityAuditUITests: M5UITestCase {
         ProcessInfo.processInfo.environment["TG_APPEARANCE"] == "dark" ? "dark" : "light"
     }
 
+    /// How many times an audit is run before its time-out fails the test.
+    private static let auditAttempts = 3
+
     /// Audits the screen on show, keeping a screenshot of it.
+    ///
+    /// A strained simulator can stop an audit before it finishes ("Audit failed to complete in time") while the screen on
+    /// show is fine. That audit is run again after a pause, and only one that times out on every attempt fails the test.
+    /// An audit that completes reports its issues exactly once, however many attempts it took.
     private func audit(_ screen: String, file: StaticString = #filePath, line: UInt = #line) {
         // Let the screen settle before it is read.
         RunLoop.current.run(until: Date().addingTimeInterval(0.6))
         let name = "\(screen) (\(Self.appearanceName)\(isLargestText ? ", largest text" : ""))"
         snapshot("a11y-\(name)")
-        do {
-            try app.performAccessibilityAudit(for: auditTypes) { issue in
-                let description = "\(issue.auditType.name): \(issue.compactDescription) [\(issue.element?.debugDescriptionLine ?? "no element")]"
-                    + (issue.element == nil ? " \(issue.detailedDescription)" : "")
-                if issue.auditType == .contrast, let element = issue.element, self.isUnderScrollEdge(element) {
-                    print("Accepted on \(name): \(description) (under the scroll edge effect)")
-                } else if let accepted = Self.accepted.first(where: {
-                    $0.type == issue.auditType && name.hasPrefix($0.screen)
-                        && ($0.matching.isEmpty || description.contains($0.matching))
-                }) {
-                    print("Accepted on \(name): \(description) (\(accepted.reason))")
-                } else {
-                    self.issues.append("\(name): \(description)")
+        for attempt in 1...Self.auditAttempts {
+            var found: [String] = []
+            do {
+                try app.performAccessibilityAudit(for: auditTypes) { issue in
+                    let description = "\(issue.auditType.name): \(issue.compactDescription) [\(issue.element?.debugDescriptionLine ?? "no element")]"
+                        + (issue.element == nil ? " \(issue.detailedDescription)" : "")
+                    if issue.auditType == .contrast, let element = issue.element, self.isUnderScrollEdge(element) {
+                        print("Accepted on \(name): \(description) (under the scroll edge effect)")
+                    } else if let accepted = Self.accepted.first(where: {
+                        $0.type == issue.auditType && name.hasPrefix($0.screen)
+                            && ($0.matching.isEmpty || description.contains($0.matching))
+                    }) {
+                        print("Accepted on \(name): \(description) (\(accepted.reason))")
+                    } else {
+                        found.append("\(name): \(description)")
+                    }
+                    return true
                 }
-                return true
+                issues += found
+                return
+            } catch let error as NSError
+                where error.domain == "com.apple.xcode.xctest.accessibilityAudit" && error.code == -56
+                && attempt < Self.auditAttempts
+            {
+                print("The audit of \(name) timed out on attempt \(attempt); running it again.")
+                RunLoop.current.run(until: Date().addingTimeInterval(5))
+            } catch {
+                issues += found
+                XCTFail("The audit could not run on \(name): \(error)", file: file, line: line)
+                return
             }
-        } catch {
-            XCTFail("The audit could not run on \(name): \(error)", file: file, line: line)
         }
     }
 

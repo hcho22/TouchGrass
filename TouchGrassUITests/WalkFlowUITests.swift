@@ -3,7 +3,7 @@ import XCTest
 /// End-to-end Walk flows in the simulator, driven by the debug build's scripted motion, accelerated clock,
 /// and generated camera images.
 @MainActor
-final class WalkFlowUITests: XCTestCase {
+final class WalkFlowUITests: ScreenshotUITestCase {
     private var app: XCUIApplication!
 
     override func setUp() async throws {
@@ -21,14 +21,6 @@ final class WalkFlowUITests: XCTestCase {
 
     private func waitFor(_ element: XCUIElement, timeout: TimeInterval = 10, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(element.waitForExistence(timeout: timeout), "\(element) did not appear", file: file, line: line)
-    }
-
-    /// Keeps a screenshot in the result bundle so every screen can be reviewed by eye.
-    private func snapshot(_ name: String) {
-        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        attachment.name = name
-        attachment.lifetime = .keepAlways
-        add(attachment)
     }
 
     private func answerSystemAlert(allow: Bool) {

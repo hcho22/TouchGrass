@@ -6,7 +6,7 @@ import XCTest
 /// Every tap waits for its destination screen's own element first, so a slow transition never taps the screen
 /// before it.
 @MainActor
-final class ProgressFlowUITests: XCTestCase {
+final class ProgressFlowUITests: ScreenshotUITestCase {
     private var app: XCUIApplication!
 
     override func setUp() async throws {
@@ -38,13 +38,6 @@ final class ProgressFlowUITests: XCTestCase {
         let deadline = Date().addingTimeInterval(timeout)
         while !condition(), Date() < deadline { RunLoop.current.run(until: Date().addingTimeInterval(0.2)) }
         XCTAssertTrue(condition(), "condition not met in \(timeout) s", file: file, line: line)
-    }
-
-    private func snapshot(_ name: String) {
-        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        attachment.name = name
-        attachment.lifetime = .keepAlways
-        add(attachment)
     }
 
     private func element(_ identifier: String) -> XCUIElement {

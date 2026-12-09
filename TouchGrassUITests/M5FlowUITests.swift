@@ -19,7 +19,7 @@ class M5UITestCase: XCTestCase {
         notificationAnswer: String = "granted",
         extra: [String] = []
     ) {
-        app.launchArguments = ["-TGMotionScript", "w100000", "-TGTimeScale", "60", "-TGSimulatedCamera", "YES",
+        app.launchArguments = ["-TGMotionScript", "w100000", "-TGTimeScale", "60", "-TGClockStart", UITestClock.noonToday, "-TGSimulatedCamera", "YES",
                                "-TGFakeNotifications", notifications, "-TGFakeNotificationsAnswer", notificationAnswer]
             + (reset ? ["-TGResetState", "YES"] : [])
             + (onboarded ? ["-TGOnboarded", "YES"] : [])

@@ -19,7 +19,7 @@ final class SyncFlowUITests: XCTestCase {
     }
 
     private func launch(reset: Bool = true, cloud: Bool = true, onboarded: Bool = true, extra: [String] = []) {
-        var arguments: [String] = ["-TGMotionScript", "w100000", "-TGTimeScale", "60", "-TGSimulatedCamera", "YES"]
+        var arguments: [String] = ["-TGMotionScript", "w100000", "-TGTimeScale", "60", "-TGClockStart", UITestClock.noonToday, "-TGSimulatedCamera", "YES"]
         if onboarded { arguments += ["-TGOnboarded", "YES"] }
         if reset { arguments += ["-TGResetState", "YES"] }
         if cloud { arguments += ["-TGFakeCloud", cloudFolder] }

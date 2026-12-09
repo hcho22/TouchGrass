@@ -14,9 +14,12 @@ final class JournalFlowUITests: XCTestCase {
         app = XCUIApplication()
     }
 
-    private func launch(seed: Bool = true, photos: String = "notDetermined", photosAnswer: String = "granted", extra: [String] = []) {
+    private func launch(
+        seed: Bool = true, photos: String = "notDetermined", photosAnswer: String = "granted", clockStart: String = UITestClock.noonToday,
+        extra: [String] = []
+    ) {
         app.launchArguments = [
-            "-TGOnboarded", "YES", "-TGMotionScript", "w100000", "-TGTimeScale", "60", "-TGSimulatedCamera", "YES", "-TGResetState", "YES",
+            "-TGOnboarded", "YES", "-TGMotionScript", "w100000", "-TGTimeScale", "60", "-TGClockStart", clockStart, "-TGSimulatedCamera", "YES", "-TGResetState", "YES",
             "-TGFakePhotoLibrary", photos, "-TGFakePhotoLibraryAnswer", photosAnswer,
         ] + (seed ? ["-TGSeedJournal", "YES"] : []) + extra + Self.appearanceArguments
         app.launch()
@@ -330,7 +333,7 @@ final class JournalFlowUITests: XCTestCase {
         app.launchEnvironment["TZ"] = "Europe/London"
         // 30 minutes before midnight at 60 times real speed: 30 seconds to start the Walk, which a slow CI
         // simulator needs (launch to the Start tap alone has taken 13 seconds there).
-        launch(seed: false, extra: ["-TGClockStart", "2026-12-06T23:30:00Z"])
+        launch(seed: false, clockStart: "2026-12-06T23:30:00Z")
         waitFor(app.buttons["home.start"], timeout: 15)
         app.buttons["home.start"].tap()
         waitFor(app.buttons["walk.minimize"])

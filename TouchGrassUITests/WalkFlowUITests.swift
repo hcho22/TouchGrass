@@ -12,7 +12,8 @@ final class WalkFlowUITests: XCTestCase {
     }
 
     private func launch(script: String, timeScale: Double = 60, extra: [String] = [], reset: Bool = true) {
-        app.launchArguments = ["-TGOnboarded", "YES", "-TGMotionScript", script, "-TGTimeScale", String(timeScale), "-TGSimulatedCamera", "YES"]
+        app.launchArguments = ["-TGOnboarded", "YES", "-TGMotionScript", script, "-TGTimeScale", String(timeScale), "-TGClockStart", UITestClock.noonToday,
+                               "-TGSimulatedCamera", "YES"]
             + (reset ? ["-TGResetState", "YES"] : [])
             + extra
         app.launch()

@@ -197,6 +197,8 @@ private struct DayCell: View {
 
     private var favourite: JournalIndex.Sighting? { day?.favouriteSighting }
     private var isWalkedDay: Bool { day?.isWalkedDay == true }
+    /// A Walked day shows its Favourite Sighting's photo behind the date.
+    private var hasPhoto: Bool { isWalkedDay && favourite != nil }
 
     var body: some View {
         Button(action: select) {
@@ -211,7 +213,11 @@ private struct DayCell: View {
                             .font(.system(.callout, design: .rounded, weight: isToday || isWalkedDay ? .bold : .medium))
                             .monospacedDigit()
                             .foregroundStyle(numberColor)
-                            .shadow(color: isWalkedDay && favourite != nil ? .black.opacity(0.5) : .clear, radius: 2)
+                            .padding(.horizontal, hasPhoto ? 6 : 0)
+                            .padding(.vertical, hasPhoto ? 1 : 0)
+                            // Over a photo the white number sits on its own dark backing, so no part of the photo, even a
+                            // white one, lies directly behind it (`A11Y-03`).
+                            .background(.black.opacity(hasPhoto ? 0.5 : 0), in: Capsule())
                         if day?.hasOnlyUnfinishedWalks == true {
                             Circle()
                                 .fill(Color.secondary)
@@ -268,7 +274,7 @@ private struct DayCell: View {
                     } else {
                         PhotoPlaceholder(isDownloading: favourite.photoFileName.isEmpty)
                     }
-                    // Keeps the white date number at 3:1 or more over any photo, even a white one (`A11Y-03`).
+                    // With the date number's own backing, keeps the white number at 10:1 or more over any photo (`A11Y-03`).
                     Color.black.opacity(0.5)
                 }
             } else {
@@ -302,7 +308,7 @@ private struct DayCell: View {
     }
 
     private var numberColor: Color {
-        if isWalkedDay { return favourite != nil ? .white : .primary }
+        if isWalkedDay { return hasPhoto ? .white : .primary }
         if isToday { return Theme.grass }
         return isFuture ? Color.secondary.opacity(0.6) : .primary
     }

@@ -17,9 +17,10 @@ class M5UITestCase: XCTestCase {
         onboarded: Bool,
         notifications: String = "notDetermined",
         notificationAnswer: String = "granted",
+        clockStart: String = UITestClock.noonToday,
         extra: [String] = []
     ) {
-        app.launchArguments = ["-TGMotionScript", "w100000", "-TGTimeScale", "60", "-TGClockStart", UITestClock.noonToday, "-TGSimulatedCamera", "YES",
+        app.launchArguments = ["-TGMotionScript", "w100000", "-TGTimeScale", "60", "-TGClockStart", clockStart, "-TGSimulatedCamera", "YES",
                                "-TGFakeNotifications", notifications, "-TGFakeNotificationsAnswer", notificationAnswer]
             + (reset ? ["-TGResetState", "YES"] : [])
             + (onboarded ? ["-TGOnboarded", "YES"] : [])

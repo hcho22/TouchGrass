@@ -75,11 +75,6 @@ final class AccessibilityAuditUITests: M5UITestCase {
                 + "is the screen then, and the count reads at full contrast as soon as the card closes."
         ),
         Accepted(
-            type: .contrast, screen: "Journal calendar", matching: "nearly passed",
-            reason: "A Walked day's date number is bold white over its darkened photo: large text, which needs 3:1, and the "
-                + "scrim keeps it at 3.9:1 or more even over a white photo (A11Y-03)."
-        ),
-        Accepted(
             type: .dynamicType, screen: "Journal calendar", matching: "partially unsupported",
             reason: "The month grid keeps seven columns, so its date numbers stop growing at xxxLarge; each date's VoiceOver "
                 + "label and the selected-date panel under the grid say everything a cell shows, at every text size (A11Y-02)."
@@ -268,7 +263,12 @@ final class AccessibilityAuditUITests: M5UITestCase {
     }
 
     private func journalScreens() {
-        launch(onboarded: true, extra: ["-TGSeedJournal", "YES", "-TGFakePhotoLibrary", "notDetermined"])
+        // A fixed date, so the calendar audited is the same month on every run: its seeded Walked days with photos, a
+        // Walked day with no Sightings left, a date with only an Unfinished Walk, today, and future dates.
+        launch(
+            onboarded: true, clockStart: "2026-12-09T12:00:00Z",
+            extra: ["-TGSeedJournal", "YES", "-TGFakePhotoLibrary", "notDetermined"]
+        )
         waitFor(app.buttons["home.journal"], timeout: 20)
         app.buttons["home.journal"].tap()
         waitFor(element("journal.calendar"))
